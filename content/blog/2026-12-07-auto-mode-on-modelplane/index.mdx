@@ -341,35 +341,51 @@ types, is their baseline.
 </details>
 
 {/* AUTO:benchmark */}
-2,348 items, nested cross-validation; 469 in the test split. Cheap model: Qwen2.5-Coder-7B-Instruct. Strong model: gpt-5-chat.
+The benchmark has 2,348 items. The nines use the 1,598 outside arenahard, whose labels are partial credit. The cheap model is Qwen2.5-Coder-7B-Instruct and the strong model is gpt-5-chat. On a second pair, deepseek-v3.1-terminus to gpt-5 (1,434 items without arenahard), random already saves 31% at one nine and the routers save 20% to 51%.
 {/* /AUTO:benchmark */}
 
 {/* AUTO:chart-curves */}
-![Regression rate in nines and net shortfall against cost for each router's threshold sweep, with 90% refit-bootstrap bands, the frontier, random routing and the oracle](/blog/auto-mode-on-modelplane/pareto.svg)
+![Regression rate in nines against cost: the frontier, karpo 4B and Semantic Router with 90% bootstrap bands, random routing, and always cheap, always strong and the oracle](/blog/auto-mode-on-modelplane/pareto.svg)
 {/* /AUTO:chart-curves */}
 
 {/* AUTO:chart-cost80 */}
-![Saving at the cheapest threshold whose 95% Clopper-Pearson bound on regressions meets each target, with 90% refit-bootstrap intervals](/blog/auto-mode-on-modelplane/saving-by-nines.svg)
+![Saving at one nine per router with 90% intervals, against random and the oracle, and what two and three nines show](/blog/auto-mode-on-modelplane/saving-by-nines.svg)
+
+| Target | Best router | Semantic Router | Random | Oracle |
+|---|---|---|---|---|
+| 1 nine (90%) | karpo-decision 4B, 31% | 26%, unresolved | 12%, unresolved | 61% |
+| 2 nines (99%) | not reached | not reached | not reached | 61% |
+| 3 nines (99.9%) | can't resolve | can't resolve | can't resolve | 61% |
 {/* /AUTO:chart-cost80 */}
 
 {/* AUTO:table-public */}
-| Router | CPT(80%): cost share of always-strong (90% interval) | vs Semantic Router (paired) | vs random (paired) | Saving at the validation threshold | Gap recovered there | ROC AUC | Cost-curve area | Test split CPT(80%) | Decision time p50 / p95 |
-|---|---|---|---|---|---|---|---|---|---|
-| karpo-decision 4B + dataset | 58% (56%–62%) |  |  | 39% (37%–42%) | 81% (79%–83%) | 0.69 | 0.67 |  |  |
-| OTel-2.0-Decision-26B-A4B + dataset | 59% (56%–62%) |  |  | 40% (38%–42%) | 80% (78%–82%) | 0.68 | 0.67 |  |  |
-| Prompt features + dataset | 62% (60%–65%) |  |  | 39% (38%–41%) | 79% (77%–81%) | 0.67 | 0.62 |  |  |
-| karpo-decision 4B | 63% (61%–68%) | -4% (-7% to +5%) | -17% (-21% to -10%) | 36% (34%–38%) | 81% (79%–83%) | 0.66 | 0.63 | 68% |  |
-| Dataset only | 64% (60%–66%) | -3% (-8% to +2%) | -16% (-21% to -12%) | 31% (30%–32%) | 86% (84%–88%) | 0.66 | 0.60 | 63% |  |
-| OTel-2.0-Decision-26B-A4B | 64% (61%–67%) | -3% (-7% to +4%) | -16% (-21% to -11%) | 35% (32%–37%) | 81% (79%–83%) | 0.66 | 0.62 | 62% |  |
-| BGE embedding + dataset | 66% (62%–68%) |  |  | 36% (34%–38%) | 80% (78%–82%) | 0.65 | 0.62 |  |  |
-| BGE embedding | 66% (64%–72%) | -1% (-3% to +7%) | -14% (-17% to -7%) | 34% (32%–36%) | 80% (77%–82%) | 0.64 | 0.62 | 60% |  |
-| Semantic Router classifier | 67% (61%–71%) |  | -13% (-21% to -9%) | 36% (33%–38%) | 78% (76%–80%) | 0.65 | 0.62 | 60% |  |
-| Semantic Router classifier + dataset | 67% (63%–70%) |  |  | 37% (35%–39%) | 78% (75%–80%) | 0.66 | 0.63 |  |  |
-| Prompt features | 70% (67%–74%) | +3% (-1% to +9%) | -10% (-15% to -5%) | 29% (27%–31%) | 80% (77%–82%) | 0.58 | 0.59 | 70% |  |
+| Router | Saving at one nine (90% interval) | Status | Regression rate there | Net quality vs strong | CPT(80%) saving | ROC AUC |
+|---|---|---|---|---|---|---|
+| karpo-decision 4B | 31% (19% to 39%) | meets | 7% (3% to 10%) | 95% (92% to 97%) | 37% (32% to 39%) | 0.66 |
+| OTel-2.0-Decision-26B-A4B | 30% (19% to 38%) | meets | 7% (3% to 10%) | 94% (91% to 97%) | 36% (33% to 39%) | 0.66 |
+| Semantic Router classifier | 26% (13% to 33%) | unresolved | 7% (3% to 10%) | 94% (91% to 98%) | 33% (29% to 39%) | 0.65 |
+| BGE embedding | 25% (14% to 32%) | unresolved | 7% (3% to 10%) | 94% (91% to 97%) | 34% (28% to 36%) | 0.64 |
+| Prompt features | 24% (12% to 30%) | unresolved | 7% (3% to 10%) | 95% (93% to 99%) | 30% (26% to 33%) | 0.58 |
+| Dataset only | 20% (7% to 26%) | meets | 5% (2% to 8%) | 96% (93% to 100%) | 36% (34% to 40%) | 0.66 |
+| Random | 12% (6% to 18%) | unresolved | 7% (3% to 11%) | 93% (90% to 97%) | 20% (17% to 23%) |  |
+| Oracle | 61% | reference | 0% | 105% | 74% (73% to 75%) |  |
+
+<details>
+<summary>Exploratory: each router with the dataset added as a feature</summary>
+
+| Router | CPT(80%) saving | ROC AUC |
+|---|---|---|
+| karpo-decision 4B + dataset | 42% (38% to 44%) | 0.69 |
+| OTel-2.0-Decision-26B-A4B + dataset | 41% (38% to 44%) | 0.68 |
+| Prompt features + dataset | 38% (35% to 40%) | 0.67 |
+| BGE embedding + dataset | 34% (32% to 38%) | 0.65 |
+| Semantic Router classifier + dataset | 33% (30% to 37%) | 0.66 |
+
+</details>
 {/* /AUTO:table-public */}
 
 {/* AUTO:chart-asking */}
-![Cost to recover 80% of the gap for each way of asking karpo and OTel, test split, with 90% intervals](/blog/auto-mode-on-modelplane/ways-of-asking.svg)
+![Saving at 80% of the gap for each way of asking karpo and OTel, test split, with 90% intervals](/blog/auto-mode-on-modelplane/ways-of-asking.svg)
 {/* /AUTO:chart-asking */}
 
 ### SWE-bench Verified

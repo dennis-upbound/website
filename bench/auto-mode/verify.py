@@ -160,7 +160,7 @@ def charts():
                            capture_output=True, text=True)
         check(r.returncode == 0, "nines_charts.py renders" + ("" if r.returncode == 0 else ": " + r.stderr[-300:]))
         outs.append(d)
-    names = ["pareto", "pareto-second-pair", "saving-by-nines", "threshold-transfer"]
+    names = ["pareto", "saving-by-nines"]
     for n in names:
         check(all((d / f"{n}.{x}").exists() for d in outs for x in ("svg", "png", "csv")), f"chart {n} has SVG, PNG and table")
         check((outs[0] / f"{n}.csv").exists() and (outs[0] / f"{n}.csv").read_bytes() == (outs[1] / f"{n}.csv").read_bytes(),

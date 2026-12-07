@@ -19,7 +19,7 @@ SLUG_URL = "/blog/auto-mode-on-modelplane"
 
 
 def pct(e):
-    return "never reaches 80%" if e is None else f"{e['est']:.0%} ({e['lo']:.0%}–{e['hi']:.0%})"
+    return "never reaches 80%" if e is None else f"{e['est']:.0%} ({e['lo']:.0%} to {e['hi']:.0%})"
 
 
 def signed(e):
@@ -97,6 +97,63 @@ def table(res):
     return "\n".join(out)
 
 
+STATUS = {"ok": "meets", "unresolved": "unresolved", "not reached": "not reached", "not resolvable": "can't resolve"}
+SHOWN = ["karpo-4b/nine", "otel-26b/nine", "sr", "bge", "features", "dataset"]  # the post's routers
+
+
+def ci(v, lohi):
+    return f"{v:.0%}" if not lohi else f"{v:.0%} ({lohi[0]:.0%} to {lohi[1]:.0%})"
+
+
+def nines_table(pub):
+    """The post's results table: one nine first, CPT(80%) and ROC AUC after; dataset one-hot variants folded away."""
+    run, cv = pub["nines"]["frozen pair"], {r["id"]: r for r in pub["routers"]}
+    keys = sorted((k for k in SHOWN if k in run["rows"]), key=lambda k: -run["rows"][k]["targets"]["0.1"]["saving"])
+    out = ["| Router | Saving at one nine (90% interval) | Status | Regression rate there | Net quality vs strong | CPT(80%) saving | ROC AUC |",
+           "|---|---|---|---|---|---|---|"]
+    cpt = lambda e: "" if e is None else ci(1 - e["est"], (1 - e["hi"], 1 - e["lo"]))
+    for k in keys + ["random", "oracle"]:
+        r = run["rows"][k]; s = r["targets"]["0.1"]; c = cv.get(k, {})
+        if k == "random":
+            c = {"cpt80": pub["meta"]["random_cpt80"]}
+        out.append(f"| {r['label'] if k not in ('random', 'oracle') else k.capitalize()} | {ci(s['saving'], s.get('saving_ci90'))} | "
+                   f"{STATUS.get(s.get('status'), 'reference')} | {ci(s['regression'], s.get('regression_ci90'))} | "
+                   f"{ci(s['net'], s.get('net_ci90'))} | {cpt(c.get('cpt80'))} | "
+                   f"{'' if c.get('roc_auc') is None else format(c['roc_auc'], '.2f')} |")
+    plus = sorted((r for r in pub["routers"] if r["id"].endswith("+dataset")), key=lambda r: r["cpt80"]["est"])
+    if plus:
+        out += ["", "<details>", "<summary>Exploratory: each router with the dataset added as a feature</summary>", "",
+                "| Router | CPT(80%) saving | ROC AUC |", "|---|---|---|"]
+        out += [f"| {r['label']} | {cpt(r['cpt80'])} | {r['roc_auc']:.2f} |" for r in plus]
+        out += ["", "</details>"]
+    return "\n".join(out)
+
+
+def ladder(pub):
+    """Nines ladder: best router, Semantic Router, random and the oracle at one, two and three nines."""
+    rows = pub["nines"]["frozen pair"]["rows"]
+    cell = lambda s: (f"{s['saving']:.0%}" + ("" if s.get("status") in (None, "ok") else f", {STATUS[s['status']]}")
+                      if s.get("status") not in ("not reached", "not resolvable") else STATUS[s["status"]])
+    out = ["| Target | Best router | Semantic Router | Random | Oracle |", "|---|---|---|---|---|"]
+    for t, name in (("0.1", "1 nine (90%)"), ("0.01", "2 nines (99%)"), ("0.001", "3 nines (99.9%)")):
+        best = max((k for k in SHOWN if k in rows), key=lambda k: rows[k]["targets"][t]["saving"])
+        b = rows[best]["targets"][t]
+        bc = cell(b) if b.get("status") in ("not reached", "not resolvable") else f"{rows[best]['label']}, {cell(b)}"
+        out.append(f"| {name} | {bc} | {cell(rows['sr']['targets'][t])} | {cell(rows['random']['targets'][t])} | "
+                   f"{cell(rows['oracle']['targets'][t])} |")
+    return "\n".join(out)
+
+
+def benchmark(pub):
+    m, nn = pub["meta"], pub["nines"]
+    f, s2 = nn["frozen pair"], nn["second pair"]
+    keep = [s2["rows"][k]["targets"]["0.1"]["saving"] for k in SHOWN if k in s2["rows"]]
+    return (f"The benchmark has {m['n']:,} items. The nines use the {f['n']:,} outside {', '.join(f['excluded'])}, "
+            f"whose labels are partial credit. The cheap model is {m['cheap']} and the strong model is {m['strong']}. "
+            f"On a second pair, {s2['pair']['cheap']} to {s2['pair']['strong']} ({s2['n']:,} items without {', '.join(s2['excluded'])}), random already saves "
+            f"{s2['rows']['random']['targets']['0.1']['saving']:.0%} at one nine and the routers save {min(keep):.0%} to {max(keep):.0%}.")
+
+
 def image(name, alt):
     return f"![{alt}]({SLUG_URL}/{name}.svg)"
 
@@ -116,29 +173,31 @@ def main():
     if a.bench:
         b = pathlib.Path(a.bench)
         a.public = str(b / "public.json")
-        pathlib.Path(a.public).write_text(json.dumps(adapt(json.loads((b / "cv.json").read_text()),
-                                                           json.loads((b / "results.json").read_text())), indent=1, sort_keys=True) + "\n")
+        pub = adapt(json.loads((b / "cv.json").read_text()), json.loads((b / "results.json").read_text()))
+        if (b / "nines.json").exists():
+            pub["nines"] = json.loads((b / "nines.json").read_text())
+        pathlib.Path(a.public).write_text(json.dumps(pub, indent=1, sort_keys=True) + "\n")
     pub = plots.demo() if a.demo else json.load(open(a.public))
     if pub["meta"].get("illustrative") and "auto-mode-on-modelplane/index.mdx" in a.post:
         sys.exit("refusing to put illustrative data in the real post")
     args = ["--demo"] if a.demo else ["--public", a.public] + (["--champagne", a.champagne] if a.champagne else [])
     subprocess.run([sys.executable, str(pathlib.Path(__file__).with_name("plots.py")), *args, "--out", a.assets], check=True)
-    nines = a.bench and (pathlib.Path(a.bench) / "nines.json").exists()
-    if nines:  # the Pareto and saving-by-nines charts, from nines.json and threshold-transfer.json
+    if pub.get("nines"):  # the Pareto and saving-by-nines charts
         subprocess.run([sys.executable, str(pathlib.Path(__file__).with_name("nines_charts.py")), "--bench", a.bench, "--out", a.assets], check=True)
     m = pub["meta"]
     t = pathlib.Path(a.post).read_text()
-    t = fill(t, "benchmark", f"{m.get('n', m['n_test']):,} items, nested cross-validation; {m['n_test']:,} in the test split. Cheap model: {m['cheap']}. Strong model: {m['strong']}."
-                             + (f" Pipeline `{m['pipeline_hash']}`." if m.get("pipeline_hash") else ""))
-    if nines:
-        t = fill(t, "chart-curves", image("pareto", "Regression rate in nines and net shortfall against cost for each router's threshold sweep, with 90% refit-bootstrap bands, the frontier, random routing and the oracle"))
-        t = fill(t, "chart-cost80", image("saving-by-nines", "Saving at the cheapest threshold whose 95% Clopper-Pearson bound on regressions meets each target, with 90% refit-bootstrap intervals"))
+    if pub.get("nines"):
+        t = fill(t, "benchmark", benchmark(pub))
+        t = fill(t, "chart-curves", image("pareto", "Regression rate in nines against cost: the frontier, karpo 4B and Semantic Router with 90% bootstrap bands, random routing, and always cheap, always strong and the oracle"))
+        t = fill(t, "chart-cost80", image("saving-by-nines", "Saving at one nine per router with 90% intervals, against random and the oracle, and what two and three nines show") + "\n\n" + ladder(pub))
+        t = fill(t, "table-public", nines_table(pub))
     else:
+        t = fill(t, "benchmark", f"{m.get('n', m['n_test']):,} items. Cheap model: {m['cheap']}. Strong model: {m['strong']}.")
         t = fill(t, "chart-curves", image("cost-vs-quality", "Quality gap recovered against cost for each router, with random routing and the oracle for reference"))
         t = fill(t, "chart-cost80", image("cost-at-80", "Each router's cost to recover 80% of the quality gap, with 90% intervals"))
-    t = fill(t, "table-public", table(pub))
+        t = fill(t, "table-public", table(pub))
     if pub.get("asking"):
-        t = fill(t, "chart-asking", image("ways-of-asking", "Cost to recover 80% of the gap for each way of asking karpo and OTel, test split, with 90% intervals"))
+        t = fill(t, "chart-asking", image("ways-of-asking", "Saving at 80% of the gap for each way of asking karpo and OTel, test split, with 90% intervals"))
     if a.champagne:
         ch = json.load(open(a.champagne))
         t = fill(t, "chart-agent", image("agent-traffic", "Cost to recover 80% of the gap on our agent traffic, with 90% intervals"))

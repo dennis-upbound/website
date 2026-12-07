@@ -32,3 +32,9 @@ the refit bootstrap (fit on in-bag items, scored out of bag).
 
 Cost is a share of always-strong cost (always-cheap sits at its own cost, near 0). Quality is the
 performance gap recovered: 0 at always-cheap, 1 at always-strong; the oracle can exceed 1.
+
+With `--bench`, public.json also carries `nines`: the bench's `nines.json` as written (per pair: `rows`
+keyed by router id, each with `targets` "0.1" / "0.05" / "0.01" / "0.001" holding `saving`,
+`regression`, `net`, their `*_ci90`, and `status`: ok, unresolved, not reached or not resolvable).
+fill.py builds the post's results table, the nines ladder and the benchmark sentence from it, and
+nines_charts.py draws pareto and saving-by-nines from the same file.

@@ -27,7 +27,7 @@ Random,0.001,0.0,0.0,0.0,0.0,not resolvable
 Random,0.01,0.0,0.0,0.0,0.0,not reached
 Random,0.05,0.042277,0.012079,0.085603,0.028736,unresolved
 Random,0.1,0.116724,0.055195,0.182691,0.071839,unresolved
-Oracle,0.001,0.608828,,,0.0,bound
-Oracle,0.01,0.608828,,,0.0,bound
-Oracle,0.05,0.608828,,,0.0,bound
-Oracle,0.1,0.608828,,,0.0,bound
+Oracle,0.001,0.608828,,,0.0,reference
+Oracle,0.01,0.608828,,,0.0,reference
+Oracle,0.05,0.608828,,,0.0,reference
+Oracle,0.1,0.608828,,,0.0,reference
