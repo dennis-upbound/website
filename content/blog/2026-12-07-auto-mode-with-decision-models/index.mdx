@@ -1,5 +1,5 @@
 ---
-title: "Routing Between a Cheap Model and Opus with a Decision Model on Modelplane"
+title: "Prototyping Auto Mode on Modelplane with a Decision Model"
 description: "TBD: one sentence with the main result."
 date: "2026-12-07"
 authors:
@@ -15,10 +15,16 @@ draft: true
 
 {/* DRAFT. Every number marked TBD comes from the committed bench. Pipeline hash: TBD. */}
 
-Most requests an agent sends don't need the strongest model. A router sends
-each request to a cheap model when that's good enough and to a strong one when
-it isn't. The hard part is knowing which requests are which before you send
+Most requests an agent sends don't need the strongest model. Auto mode lets a
+caller send `model: auto` and leave the choice to the platform: the gateway
+sends each request to a cheap model when that's good enough and to a strong one
+when it isn't. The hard part is knowing which requests are which before you send
 them.
+
+This post prototypes auto mode on Modelplane. A decision model makes the call,
+running as one more ModelDeployment, and the gateway asks it through an
+[Envoy external processor](https://www.envoyproxy.io/docs/envoy/latest/configuration/http/http_filters/ext_proc_filter)
+before routing the request.
 
 In [our last post](/blog/decision-models-on-modelplane) we served a decision
 model on Modelplane and found that asking it several narrow questions beat
