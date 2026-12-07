@@ -411,10 +411,10 @@ blocks the stop with the reason. The subagent then carries on with Opus and
 the failure in view. That's what we measure next, and we have no results for it yet.
 
 Any harness that sets a base URL and model name can use `model: auto`.
-Savings depend on a cheap role to route, such as Claude Code subagents,
+Savings depend on a cheap role to route, like Claude Code subagents,
 Aider's [weak and editor models](https://aider.chat/docs/config/options.html)
 or OpenCode's [per-agent models](https://opencode.ai/docs/agents/). Harnesses
-with one model route whole sessions, which pays less. Modelplane's
+with one model route whole sessions and save less. Modelplane's
 [session affinity](https://github.com/modelplaneai/modelplane/issues/693)
 design keys a conversation on the session id Claude Code, Codex or OpenCode
 sends, or on how it starts, and the pin would share that key. Gateway checks
