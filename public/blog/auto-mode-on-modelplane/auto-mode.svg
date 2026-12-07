@@ -32,7 +32,7 @@
   <!-- Gateway -->
   <rect x="320" y="150" width="270" height="90" rx="12" fill="#183D54" stroke="#9A5EFC" stroke-width="2"/>
   <text x="455" y="188" class="title" text-anchor="middle">Auto router</text>
-  <text x="455" y="212" class="sub" text-anchor="middle">ext_proc · sets the model</text>
+  <text x="455" y="212" class="sub" text-anchor="middle">ext_proc · picks and pins the model</text>
   <rect x="320" y="440" width="270" height="90" rx="12" fill="#183D54" stroke="#2C5067" stroke-width="1.5"/>
   <text x="455" y="478" class="title" text-anchor="middle">Agent Router</text>
   <text x="455" y="502" class="sub" text-anchor="middle">routes on the model name</text>
@@ -109,6 +109,6 @@
   <text x="638" y="665" class="note">Router sets the model</text>
   <circle cx="826" cy="660" r="10" fill="#35D0BA"/><text x="826" y="664.5" class="step" text-anchor="middle">4</text>
   <text x="844" y="665" class="note">Gateway forwards to MiMo or Opus</text>
-  <text x="30" y="706" class="fine">MiMo, Opus and gpt-6-luna are ModelServices the gateway routes by name; the gateway forwards /v1/decisions to OpenAI. The self-hosted</text>
-  <text x="30" y="724" class="fine">decision models answer System One on their Service. Requests that name a model skip the router; if the router fails, the conversation goes to Opus.</text>
+  <text x="30" y="706" class="fine">MiMo, Opus and gpt-6-luna are ModelServices the gateway routes by name. Self-hosted decision models answer System One on their</text>
+  <text x="30" y="724" class="fine">Service, and gpt-6-luna goes to OpenAI. A request that names a model skips the router. If the router fails, the conversation goes to Opus, up to an hourly cap.</text>
 </svg>
