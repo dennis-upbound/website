@@ -37,6 +37,23 @@ plt.rcParams.update({
     "axes.titlelocation": "left", "axes.titlepad": 16, "svg.fonttype": "path",
 })
 PCT = matplotlib.ticker.PercentFormatter(1.0, decimals=0)
+GOOD, BAD = "#0aac23", "#dc3c3d"  # dataviz status palette: good, critical; always with a marker and a label
+W = 7.2                           # inches; at 100 px per inch, the blog's 720 px
+TEXT, SMALL, HEAD = 11, 10.5, 13.5  # points; 10.5 pt is 14.6 px at 720 px
+
+
+def bare(ax):
+    """No gridlines, no top or right spine."""
+    for s in ("top", "right"):
+        ax.spines[s].set_visible(False)
+    ax.grid(False)
+    ax.tick_params(length=0, pad=6, labelsize=TEXT)
+
+
+def heading(fig, title, caption, top=0.97):
+    """A one-line finding as the title, a small caption under it."""
+    fig.text(0.03, top, title, fontfamily=TITLE_FONT, fontsize=HEAD, color=INK, va="top")
+    fig.text(0.03, top - 0.055 * 6.4 / fig.get_figheight(), caption, fontsize=SMALL, color=INK2, va="top")
 
 
 def frame(ax, xlabel, ylabel):
@@ -55,9 +72,9 @@ def watermark(fig, meta):
                  fontsize=26, color="#E0645E", alpha=0.35, rotation=20, weight="bold")
 
 
-def save(fig, out, name):
+def save(fig, out, name, tight=True):
     for ext in ("svg", "png"):
-        fig.savefig(out / f"{name}.{ext}", dpi=200, bbox_inches="tight", pad_inches=0.25)
+        fig.savefig(out / f"{name}.{ext}", dpi=200, **({"bbox_inches": "tight", "pad_inches": 0.25} if tight else {}))
     plt.close(fig)
 
 
@@ -117,6 +134,38 @@ def dots(routers, meta, out, name, title, key="cpt80"):
     save(fig, out, name)
 
 
+def asking(rows, meta, out, name):
+    """Each way of asking, karpo and OTel side by side per row: saving at 80% of the gap, test split."""
+    forms = ["nine questions", "nine questions as scores", "direct question, choice", "direct question, yes/no", "direct question, score"]
+    fig = plt.figure(figsize=(W, 5.2))
+    ax = fig.add_axes([0.36, 0.14, 0.58, 0.62])
+    bare(ax)
+    marks = {"karpo-4b": ("o", INK, INK, -0.14), "otel-26b": ("D", BG, INK2, 0.14)}
+    lo_all, hi_all = [], []
+    for r in rows:
+        model, form = r["model"], r["label"].split(", ", 1)[1]
+        if form not in forms or r.get("cpt80") is None:
+            continue
+        m, face, edge, dy = marks[model]
+        e = r["cpt80"]  # a cost share; plot the saving
+        s, lo, hi = 1 - e["est"], 1 - e["hi"], 1 - e["lo"]
+        y = forms.index(form) + dy
+        ax.plot([lo, hi], [y, y], color=INK3, linewidth=1.5, solid_capstyle="round", zorder=1)
+        ax.scatter([s], [y], marker=m, s=55, color=face, edgecolor=edge, linewidth=1.8, zorder=3)
+        lo_all.append(s); hi_all.append(s)
+    ax.set_yticks(range(len(forms))); ax.set_yticklabels(forms, color=INK, fontsize=TEXT)
+    ax.set_ylim(len(forms) - 0.5, -0.5)
+    ax.set_xlim(0, 0.6); ax.set_xticks([0, .2, .4, .6]); ax.xaxis.set_major_formatter(PCT)
+    ax.set_xlabel(f"Saving vs always using {meta['strong']}, at 80% of the gap", fontsize=TEXT, color=INK2, labelpad=8)
+    from matplotlib.lines import Line2D
+    ax.legend([Line2D([], [], marker=marks[k][0], color="none", markerfacecolor=marks[k][1], markeredgecolor=marks[k][2],
+                      markersize=8, markeredgewidth=1.8) for k in marks], ["karpo 4B", "OTel 26B"], loc="lower left",
+              bbox_to_anchor=(-0.02, 1.0), ncol=2, frameon=False, labelcolor=INK2, fontsize=SMALL)
+    heading(fig, f"Every way of asking saves {min(lo_all):.0%} to {max(hi_all):.0%}; none stands out",
+            f"Test split, {meta['n_test']:,} items. Bars: 90% intervals.")
+    save(fig, out, name, tight=False)
+
+
 def demo():
     """Illustrative results with the real shape, for checking the charts. Not data."""
     random.seed(7)
@@ -145,10 +194,11 @@ def main():
     a = ap.parse_args()
     out = pathlib.Path(a.out); out.mkdir(parents=True, exist_ok=True)
     pub = demo() if a.demo else json.load(open(a.public))
-    curves(pub, out, "cost-vs-quality")
-    dots(pub["routers"], pub["meta"], out, "cost-at-80", "Cost to reach 80% of the gap, by router")
+    if a.demo:  # the post's nines charts come from nines_charts.py; these check the look only
+        curves(pub, out, "cost-vs-quality")
+        dots(pub["routers"], pub["meta"], out, "cost-at-80", "Cost to reach 80% of the gap, by router")
     if pub.get("asking"):  # the narrow questions against the direct question's forms, test split
-        dots(pub["asking"], pub["meta"], out, "ways-of-asking", "Ways of asking the decision model")
+        asking(pub["asking"], pub["meta"], out, "ways-of-asking")
     if a.champagne:
         ch = json.load(open(a.champagne))
         dots(ch["routers"], ch["meta"], out, "agent-traffic", "On our agent traffic")

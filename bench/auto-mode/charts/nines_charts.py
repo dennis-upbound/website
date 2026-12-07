@@ -2,28 +2,29 @@
 # requires-python = ">=3.11"
 # dependencies = ["matplotlib>=3.9", "numpy"]
 # ///
-"""Quality-target charts for the auto mode post, from the bench's results/nines.json and
-results/threshold-transfer.json.
+"""Quality-target charts for the auto mode post, from the bench's results/nines.json.
 
 uv run nines_charts.py --bench ../results --out DIR
 
-Writes, each as SVG (hover tooltips through <title>) and PNG, with a CSV table view beside it:
-  pareto           cost share of always-strong against regression rate in nines, per router, with 90%
-                   refit-bootstrap bands, the frontier across routers, and reference points; a second
-                   panel shows the net shortfall. pareto-second-pair is the same for the second pair.
-  saving-by-nines  saving vs always-strong at each regression target, routers x targets.
-  threshold-transfer  target strong share against the realized share, per cut method.
+Writes, each as SVG (hover tooltips through <title>) and PNG at 2x of the blog's 720 px width, with a
+CSV table view beside it:
+  pareto           cost share of always-strong against regression rate in nines (one panel): the
+                   frontier, karpo and Semantic Router with 90% refit-bootstrap bands, random, the
+                   other routers in grey, and always cheap, always strong and the oracle.
+  saving-by-nines  saving at one nine per router with 90% intervals, random and the oracle as
+                   reference lines, and what two and three nines show.
+Color carries meaning only: green meets the target or is the frontier, red misses it, grey is
+reference. Every status color is paired with a marker shape and a text label (red and green fail the
+colorblind check alone).
 """
-import argparse, csv, json, pathlib, re
+import argparse, csv, json, pathlib
 import numpy as np
-import plots  # the site's surfaces, inks, fonts and frame()
-from plots import AXIS, BG, GRID, INK, INK2, INK3, PCT, TITLE_FONT, frame, plt
+import plots  # the site's surfaces, inks and fonts
+from plots import BAD, BG, GOOD, HEAD, INK, INK2, INK3, PCT, SMALL, TEXT, TITLE_FONT, W, bare, heading, plt
 
-# Fixed categorical order, validated on the dark surface #001D2F with the dataviz validator.
-ROUTER = {"karpo-4b/nine": "#AD7BFC", "otel-26b/nine": "#e76624", "sr": "#1FA897", "bge": "#d28e05",
-          "features": "#338ced", "dataset": "#e24d8b"}
-FLOOR = 1e-3  # three nines; anything better is drawn at the floor and marked
-NINES = [(1, "0 nines"), (0.1, "1 nine (90%)"), (0.01, "2 nines (99%)"), (0.001, "3 nines (99.9%)")]
+DIM = "#3E5A70"                   # other routers: present, not read
+FLOOR = 1e-3                      # three nines; anything better is drawn at the floor
+SHOWN = ["karpo-4b/nine", "otel-26b/nine", "sr", "bge", "features", "dataset"]  # the post's routers
 TIPS = {}
 
 
@@ -35,7 +36,7 @@ def tip(artist, text):
 
 def save(fig, out, name):
     for ext in ("svg", "png"):
-        fig.savefig(out / f"{name}.{ext}", dpi=200, bbox_inches="tight", pad_inches=0.25)
+        fig.savefig(out / f"{name}.{ext}", dpi=200)
     plt.close(fig)
     svg = out / f"{name}.svg"
     s = svg.read_text()
@@ -45,145 +46,127 @@ def save(fig, out, name):
     TIPS.clear()
 
 
-def nines_of(r):
-    return "≥ 3" if r <= FLOOR else f"{-np.log10(max(r, 1e-9)):.1f}"
+def pct(v):
+    return f"{v:.0%}"
 
 
-def nines_axis(ax, ylabel):
-    ax.set_yscale("log")
-    ax.set_ylim(1, FLOOR * 0.7)  # inverted: fewer regressions is up
-    ax.set_yticks([v for v, _ in NINES]); ax.set_yticklabels([l for _, l in NINES])
-    ax.yaxis.set_minor_locator(plt.matplotlib.ticker.NullLocator())
-    for i, (hi, _) in enumerate(NINES[:-1]):  # one band per nine, alternating
-        if i % 2 == 0:
-            ax.axhspan(hi, NINES[i + 1][0], color=GRID, alpha=0.35, zorder=0, linewidth=0)
-    ax.set_xlim(0, 1.0); ax.xaxis.set_major_formatter(PCT); ax.set_xticks([0, .2, .4, .6, .8, 1])
-    ax.set_ylabel(ylabel)
-
-
-def pareto(run, out, name, title):
+def pareto(run, out, name):
     grid = np.array(run["grid"])
     rows = run["rows"]
-    fig, axes = plt.subplots(1, 2, figsize=(14, 6.6), sharex=True, sharey=True)
-    fig.subplots_adjust(wspace=0.06)
-    for p, (ax, sub) in enumerate(zip(axes, ["Regression rate: strong passes, the router fails", "Net shortfall: 1 − quality / always strong"])):
-        frame(ax, f"Cost, as a share of always using {run['pair']['strong']}", "")
-        nines_axis(ax, "Quality, in nines" if p == 0 else "")
-        ax.set_title(sub, fontsize=12, color=INK2, fontweight="normal")
-        if p == 1:  # keep the panels' 100% and 0% from touching
-            ax.set_xticks([.2, .4, .6, .8, 1])
-        handles, labels = [], []
-        for k, color in ROUTER.items():
-            if k not in rows:
-                continue
-            r = rows[k]
-            y = np.clip(np.array(r["grid"][p], float), FLOOR, 1)
-            lo, hi = (np.clip(np.array(b, float), FLOOR, 1) for b in r["grid_band"][p])
-            ax.fill_between(grid, lo, hi, color=color, alpha=0.08, linewidth=0, step="post", zorder=1)
-            ln, = ax.step(grid, y, where="post", color=color, linewidth=2, zorder=3)
-            tip(ln, f"{r['label']}: regression at each cost, 90% refit-bootstrap band")
-            handles.append(ln); labels.append(r["label"])
-        rnd = np.clip(np.array(rows["random"]["grid"][p], float), FLOOR, 1)
-        ln, = ax.step(grid, rnd, where="post", color=INK3, linewidth=1.5, linestyle=(0, (4, 4)), zorder=2)
-        tip(ln, "Random routing"); handles.append(ln); labels.append("Random")
-        if p == 0:  # the frontier across routers, with its per-draw band
-            f = np.clip(np.array(run["frontier"]["regression"], float), FLOOR, 1)
-            flo, fhi = (np.clip(np.array(b, float), FLOOR, 1) for b in run["frontier"]["band"])
-            ax.fill_between(grid, flo, fhi, color=INK, alpha=0.10, linewidth=0, step="post", zorder=1)
-            ln, = ax.step(grid, f, where="post", color=INK, linewidth=4, alpha=0.85, zorder=4)
-            tip(ln, "Pareto frontier across routers (per-draw 90% band)"); handles.append(ln); labels.append("Frontier")
-        pts = [("Always cheap", run["always_cheap"]), ("Always strong", run["always_strong"]),
-               ("Oracle", rows["oracle"]["targets"]["0.1"])]
-        for lab, a in pts:
-            x = 1 - a["saving"]
-            yv = a["regression"] if p == 0 else 1 - a["net"]
-            sc = ax.scatter([x], [max(yv, FLOOR)], s=80, marker="D", color=INK2, edgecolor=BG, linewidth=2, zorder=5)
-            tip(sc, f"{lab}: cost {x:.0%}, {'regression' if p == 0 else 'net shortfall'} {yv:.2%}, nines {nines_of(yv)}")
-            off = {"Always cheap": (10, -16), "Always strong": (-10, -16), "Oracle": (10, -16)}[lab]
-            ax.annotate(lab + (" (≥ 3 nines)" if yv <= FLOOR else ""), (x, max(yv, FLOOR)), xytext=off,
-                        textcoords="offset points", fontsize=10, color=INK2, ha="right" if off[0] < 0 else "left")
-        if p == 0:
-            fig.legend(handles, labels, loc="lower center", bbox_to_anchor=(0.5, -0.1), ncol=len(labels),
-                       frameon=False, labelcolor=INK2, fontsize=10)
-    fig.suptitle(title, x=0.06, ha="left", fontfamily=TITLE_FONT, fontsize=15, color=INK)
+    clip = lambda a: np.clip(np.array(a, float), FLOOR, 1)
+    fig = plt.figure(figsize=(W, 6.4))
+    ax = fig.add_axes([0.17, 0.12, 0.79, 0.70])
+    bare(ax)
+    ax.set_yscale("log"); ax.set_ylim(1, FLOOR * 0.75)  # inverted: fewer regressions is up
+    ax.set_yticks([1, 0.1, 0.01, 0.001]); ax.set_yticklabels(["0 nines", "1 nine", "2 nines", "3 nines"])
+    ax.yaxis.set_minor_locator(plt.matplotlib.ticker.NullLocator())
+    ax.set_xlim(0, 1.02); ax.set_xticks([0, .25, .5, .75, 1]); ax.xaxis.set_major_formatter(PCT)
+    ax.set_xlabel(f"Cost, share of always using {run['pair']['strong']}", fontsize=TEXT, color=INK2, labelpad=8)
+    ax.set_ylabel("Regression rate, in nines", fontsize=TEXT, color=INK2, labelpad=8)
+    ax.axhline(0.1, color=INK3, linewidth=1, zorder=0)
+    ax.text(0.01, 0.1, "one nine", fontsize=SMALL, color=INK3, va="bottom", ha="left",
+            transform=ax.get_yaxis_transform())
+    for k in SHOWN:  # every router in grey first
+        if k in rows and k not in ("karpo-4b/nine", "sr"):
+            ln, = ax.step(grid, clip(rows[k]["grid"][0]), where="post", color=DIM, linewidth=1.2, zorder=1)
+            tip(ln, rows[k]["label"])
+    rnd, = ax.step(grid, clip(rows["random"]["grid"][0]), where="post", color=INK3, linewidth=1.5,
+                   linestyle=(0, (4, 3)), zorder=2)
+    tip(rnd, "Random routing")
+    styles = {"karpo-4b/nine": ("-", INK), "sr": ((0, (6, 2, 1.5, 2)), INK2)}
+    for k, (ls, c) in styles.items():
+        r = rows[k]
+        lo, hi = (clip(b) for b in r["grid_band"][0])
+        ax.fill_between(grid, lo, hi, color=c, alpha=0.10, linewidth=0, step="post", zorder=1)
+        ln, = ax.step(grid, clip(r["grid"][0]), where="post", color=c, linewidth=2, linestyle=ls, zorder=3)
+        tip(ln, f"{r['label']}: regression at each cost, 90% refit-bootstrap band")
+    f, = ax.step(grid, clip(run["frontier"]["regression"]), where="post", color=GOOD, linewidth=2.5, zorder=4, alpha=0.9)
+    tip(f, "Frontier: the cheapest router at each regression rate")
+
+    from matplotlib.lines import Line2D
+    ax.legend([Line2D([], [], color=GOOD, linewidth=2.5), Line2D([], [], color=INK, linewidth=2),
+               Line2D([], [], color=INK2, linewidth=2, linestyle=(0, (6, 2, 1.5, 2))),
+               Line2D([], [], color=INK3, linewidth=1.5, linestyle=(0, (4, 3)))],
+              ["frontier", rows["karpo-4b/nine"]["label"], rows["sr"]["label"], "random"],
+              loc="upper left", bbox_to_anchor=(0.0, 0.90), frameon=False, labelcolor=INK2, fontsize=SMALL, handlelength=2.4)
+    pts = [("Always cheap", run["always_cheap"], (8, -10), "left"),
+           ("Oracle", rows["oracle"]["targets"]["0.1"], (10, -5), "left"),
+           ("Always strong", run["always_strong"], (-10, -14), "right")]
+    for lab, a, off, ha in pts:
+        x, y = 1 - a["saving"], max(a["regression"], FLOOR)
+        sc = ax.scatter([x], [y], s=60, marker="D", color=INK2, edgecolor=BG, linewidth=1.5, zorder=5, clip_on=False)
+        tip(sc, f"{lab}: cost {x:.0%}, regression {a['regression']:.1%}")
+        ax.annotate(lab, (x, y), xytext=off, textcoords="offset points", fontsize=SMALL, color=INK2, ha=ha,
+                    va="top" if off[1] < 0 else "bottom")
+    keep = [rows[k]["targets"]["0.1"]["saving"] for k in SHOWN if k in rows and k != "dataset"]
+    heading(fig, f"At one nine, routers save {pct(min(keep))} to {pct(max(keep))}; random saves "
+                 f"{pct(rows['random']['targets']['0.1']['saving'])}",
+            f"{run['pair']['cheap']} to {run['pair']['strong']}, {run['n']:,} items without "
+            f"{', '.join(run['excluded'])}.\nShaded: 90% bootstrap bands. Grey: other routers. Up is better.", 0.97)
     save(fig, out, name)
     with open(out / f"{name}.csv", "w", newline="") as fh:  # the table view
         w = csv.writer(fh)
-        w.writerow(["router", "cost_share", "regression", "regression_lo90", "regression_hi90", "net_shortfall"])
-        for k in list(ROUTER) + ["random"]:
+        w.writerow(["router", "cost_share", "regression", "regression_lo90", "regression_hi90"])
+        for k in SHOWN + ["random"]:
             if k in rows:
                 r = rows[k]
-                band = r.get("grid_band", [[[None] * len(grid)] * 2] * 2)[0]
+                band = r.get("grid_band", [[[None] * len(grid)] * 2])[0]
                 for i, c in enumerate(grid):
-                    w.writerow([r["label"], c, r["grid"][0][i], band[0][i], band[1][i], r["grid"][1][i]])
+                    w.writerow([r["label"], c, r["grid"][0][i], band[0][i], band[1][i]])
 
 
 def saving_by_nines(run, out, name):
-    targets = [t for t in ("0.1", "0.05", "0.01")]
-    keys = [k for k in ROUTER if k in run["rows"]] + ["random", "oracle"]
-    fig, axes = plt.subplots(1, len(targets), figsize=(15, 0.5 * len(keys) + 1.8), sharey=True)
-    for ax, t in zip(axes, targets):
-        frame(ax, "Saving vs always-strong", "")
-        ax.grid(True, axis="x", color=GRID); ax.grid(False, axis="y")
-        for i, k in enumerate(keys):
-            r = run["rows"][k]; s = r["targets"][t]
-            color = ROUTER.get(k, INK2)
-            if "saving_ci90" in s:
-                lo, hi = s["saving_ci90"]
-                ax.plot([lo, hi], [i, i], color=color, linewidth=2, solid_capstyle="round", zorder=2)
-            dot = ax.scatter([s["saving"]], [i], s=70, color=color, edgecolor=BG, linewidth=2, zorder=3)
-            status = s.get("status", "bound")
-            tip(dot, f"{r['label']}, target {float(t):.0%} regression: saving {s['saving']:.1%}"
-                     + (f" [{s['saving_ci90'][0]:.1%}, {s['saving_ci90'][1]:.1%}] 90%" if "saving_ci90" in s else "")
-                     + f", regression {s['regression']:.2%}, {status}")
-            if status not in ("ok", "bound"):
-                ax.text(0.98, i, status, va="center", ha="right", fontsize=10, color=INK3)
-        ax.set_yticks(range(len(keys))); ax.set_yticklabels([run["rows"][k]["label"] for k in keys], color=INK)
-        ax.set_ylim(len(keys) - 0.5, -0.5)
-        ax.set_xlim(0, 1); ax.xaxis.set_major_formatter(PCT); ax.set_xticks([0, .25, .5, .75, 1])
-        n = {"0.1": "1 nine, under 10% regressed", "0.05": "under 5% regressed", "0.01": "2 nines, under 1% regressed"}[t]
-        ax.set_title(n.capitalize(), fontfamily=TITLE_FONT, fontsize=13)
-    fig.suptitle("Saving at each quality target (cut: 95% Clopper-Pearson bound; bars: 90% bootstrap)",
-                 x=0.06, ha="left", fontfamily=TITLE_FONT, fontsize=15, color=INK, y=1.02)
+    rows = run["rows"]
+    keys = sorted((k for k in SHOWN if k in rows), key=lambda k: -rows[k]["targets"]["0.1"]["saving"])
+    n = len(keys)
+    fig = plt.figure(figsize=(W, 6.2))
+    ax = fig.add_axes([0.33, 0.33, 0.62, 0.45])
+    bare(ax)
+    ax.set_xlim(0, 0.7); ax.set_xticks([0, .2, .4, .6]); ax.xaxis.set_major_formatter(PCT)
+    ax.set_xlabel(f"Saving vs always using {run['pair']['strong']}, at one nine", fontsize=TEXT, color=INK2, labelpad=8)
+    ax.set_ylim(n - 0.4, -1.1)
+    for ref, lab in (("random", "random"), ("oracle", "oracle")):
+        s = rows[ref]["targets"]["0.1"]["saving"]
+        ax.axvline(s, color=INK3, linewidth=1.2, linestyle=(0, (4, 3)), zorder=0)
+        ax.text(s, -0.85, f"{lab} {pct(s)}", fontsize=SMALL, color=INK3, ha="center", va="center",
+                bbox=dict(boxstyle="square,pad=0.2", facecolor=BG, edgecolor="none"))
+    for i, k in enumerate(keys):
+        s = rows[k]["targets"]["0.1"]
+        lo, hi = s["saving_ci90"]
+        ax.plot([lo, hi], [i, i], color=INK3, linewidth=1.5, solid_capstyle="round", zorder=1)
+        ok = s["status"] == "ok"
+        dot = ax.scatter([s["saving"]], [i], s=70, zorder=3, linewidth=2,
+                         color=GOOD if ok else BG, edgecolor=GOOD if ok else INK2)
+        tip(dot, f"{rows[k]['label']}: saving {pct(s['saving'])} ({pct(lo)} to {pct(hi)}), "
+                 f"regression {pct(s['regression'])}, {'meets one nine' if ok else s['status']}")
+        ax.text(hi + 0.015, i, pct(s["saving"]), fontsize=SMALL, color=INK2, va="center")
+    ax.set_yticks(range(n)); ax.set_yticklabels([rows[k]["label"] for k in keys], color=INK, fontsize=TEXT)
+    # the legend for the dots, then two and three nines as text badges
+    y0 = 0.17
+    fig.text(0.33, y0 + 0.055, "●", color=GOOD, fontsize=TEXT, va="center")
+    fig.text(0.36, y0 + 0.055, "meets one nine", color=INK2, fontsize=SMALL, va="center")
+    fig.text(0.58, y0 + 0.055, "○", color=INK2, fontsize=TEXT + 2, va="center")
+    fig.text(0.61, y0 + 0.055, "unresolved: interval crosses 10%", color=INK2, fontsize=SMALL, va="center")
+    reached = [k for k in keys if rows[k]["targets"]["0.01"]["status"] != "not reached"]
+    two = (f"{len(reached)} routers reach it" if reached else "no router reaches it") + \
+          f", oracle {pct(rows['oracle']['targets']['0.01']['saving'])}"
+    three = f"can't resolve: needs ~3,000 items strong passes (we have {run['n_strong_pass']:,})"
+    for j, (lab, text, edge) in enumerate((("2 nines", two, BAD), ("3 nines", three, INK3))):
+        y = y0 - 0.075 * j - 0.02
+        fig.text(0.03, y, lab, color=INK, fontsize=SMALL, va="center", fontweight="semibold")
+        fig.text(0.16, y, text, color=INK2, fontsize=SMALL, va="center",
+                 bbox=dict(boxstyle="round,pad=0.35", facecolor=BG, edgecolor=edge, linewidth=1.2))
+    best = rows[keys[0]]["targets"]["0.1"]["saving"]
+    heading(fig, f"Routing saves up to {pct(best)} at one nine, nothing at two",
+            f"Threshold: cheapest whose 95% Clopper-Pearson bound is under 10%. Bars: 90% intervals.", 0.97)
     save(fig, out, name)
     with open(out / f"{name}.csv", "w", newline="") as fh:
         w = csv.writer(fh)
         w.writerow(["router", "target_regression", "saving", "saving_lo90", "saving_hi90", "regression", "status"])
-        for k in keys:
-            for t, s in run["rows"][k]["targets"].items():
-                ci = s.get("saving_ci90", [None, None])
-                w.writerow([run["rows"][k]["label"], t, s["saving"], ci[0], ci[1], s["regression"], s.get("status", "bound")])
-
-
-def transfer(tt, out, name, names):
-    methods = ["raw", "fitted", "quantile"]
-    fig, axes = plt.subplots(1, 3, figsize=(15, 5.2), sharey=True)
-    for ax, m in zip(axes, methods):
-        frame(ax, "Target share sent to strong (fit half)", "Realized share (scoring half)" if m == "raw" else "")
-        ax.plot([0, 1], [0, 1], color=INK3, linewidth=1.2, linestyle=(0, (4, 4)))
-        hs, ls = [], []
-        for k, color in ROUTER.items():
-            runs = tt["runs"].get(k, {}).get(m, [])
-            if not runs:
-                continue
-            sc = ax.scatter([r["target_share"] for r in runs], [r["share"] for r in runs], s=40, color=color,
-                            edgecolor=BG, linewidth=1, alpha=0.9, zorder=3)
-            tip(sc, f"{names.get(k, k)}, {m}: mean realized − target {np.mean([r['share'] - r['target_share'] for r in runs]):+.0%} over {len(runs)} directions")
-            hs.append(sc); ls.append(names.get(k, k))
-        ax.set_xlim(0, 1); ax.set_ylim(0, 1)
-        ax.xaxis.set_major_formatter(PCT); ax.yaxis.set_major_formatter(PCT)
-        ax.set_title({"raw": "P(frontier) at least 0.5, unfitted", "fitted": "Fitted threshold", "quantile": "Same share, by quantile"}[m],
-                     fontfamily=TITLE_FONT, fontsize=13)
-        ax.legend(hs, ls, loc="upper left", frameon=False, labelcolor=INK2, fontsize=9)
-    fig.suptitle("Does a cut carry over to other datasets?", x=0.06, ha="left", fontfamily=TITLE_FONT, fontsize=15, color=INK, y=1.02)
-    save(fig, out, name)
-    with open(out / f"{name}.csv", "w", newline="") as fh:
-        w = csv.writer(fh)
-        w.writerow(["router", "method", "fit_datasets", "target_share", "realized_share", "saving", "gap"])
-        for k, ms in tt["runs"].items():
-            for m, runs in ms.items():
-                for r in runs:
-                    w.writerow([k, m, "+".join(r["fit"]), r["target_share"], r["share"], r["saving"], r["gap"]])
+        for k in keys + ["random", "oracle"]:
+            for t, s in rows[k]["targets"].items():
+                ci = s.get("saving_ci90") or [None, None]
+                w.writerow([rows[k]["label"], t, s["saving"], ci[0], ci[1], s["regression"], s.get("status") or "reference"])
 
 
 def main():
@@ -192,15 +175,10 @@ def main():
     a = ap.parse_args()
     b, out = pathlib.Path(a.bench), pathlib.Path(a.out)
     out.mkdir(parents=True, exist_ok=True)
-    nines = json.loads((b / "nines.json").read_text())
-    main_run = nines["frozen pair"]
-    pareto(main_run, out, "pareto", f"Cost against quality in nines: {main_run['pair']['cheap']} to {main_run['pair']['strong']}")
-    second = nines["second pair"]
-    pareto(second, out, "pareto-second-pair", f"Second pair: {second['pair']['cheap']} to {second['pair']['strong']}")
-    saving_by_nines(main_run, out, "saving-by-nines")
-    transfer(json.loads((b / "threshold-transfer.json").read_text()), out, "threshold-transfer",
-             {k: r["label"] for k, r in main_run["rows"].items()})
-    print("wrote", sorted(p.name for p in out.iterdir()))
+    run = json.loads((b / "nines.json").read_text())["frozen pair"]
+    pareto(run, out, "pareto")
+    saving_by_nines(run, out, "saving-by-nines")
+    print("wrote pareto, saving-by-nines")
 
 
 if __name__ == "__main__":

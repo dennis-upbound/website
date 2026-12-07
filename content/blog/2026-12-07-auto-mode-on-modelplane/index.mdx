@@ -28,7 +28,7 @@ offer a version.
 Modelplane doesn't have one yet. This is how we built one from parts it
 mostly already has, and how we chose the router. Auto mode gives up quality to save
 cost, so we state the trade the way an SRE states availability: in nines of
-Opus's quality ([defined below](#part-5-set-a-quality-target)), each with its
+Opus's quality ([defined below](#setting-a-quality-target)), each with its
 price.
 
 {/* AUTO:headline */}
@@ -44,16 +44,11 @@ nines. SWE-bench Verified is running.
 
 ![Auto mode on Modelplane: an auto router in the fleet gateway sends each request to MiMo or Claude Opus](/blog/auto-mode-on-modelplane/auto-mode.svg)
 
-That's the target. We built it in parts:
+That's the target. The prototype is a proxy in front of the gateway.
 
-1. [Route `auto`](#part-1-route-auto) to a cheap or a strong model.
-2. [Ask a decision model](#part-2-ask-a-decision-model) which one.
-3. [Serve the decision model](#part-3-serve-the-decision-model) like any other model.
-4. [Try it](#part-4-try-it) on requests and subagents.
-5. [Set a quality target](#part-5-set-a-quality-target).
-6. [Measure it](#part-6-measure-it).
+## Building it
 
-## Part 1: Route `auto`
+### Route `auto`
 
 Every model on Modelplane is a
 [ModelService](https://docs.modelplane.ai/models/model-service/) that the
@@ -73,8 +68,7 @@ before the gateway routes the request. In Modelplane that belongs in the
 [fleet gateway](https://docs.modelplane.ai/platform/inference-gateway/) as an
 [Envoy external processor](https://www.envoyproxy.io/docs/envoy/latest/configuration/http/http_filters/ext_proc_filter),
 the hook vLLM Semantic Router uses. The prototype is a
-[small proxy](https://github.com/modelplaneai/website/tree/main/bench/auto-mode/proxy)
-in front of the gateway.
+[small proxy](https://github.com/modelplaneai/website/tree/main/bench/auto-mode/proxy).
 
 The router picks a model on a conversation's first request and pins the rest
 of the conversation to it, keyed on a hash of its system prompt and first
@@ -92,7 +86,7 @@ conversation on the replica with its cache needs
 [session affinity](https://github.com/modelplaneai/modelplane/issues/693),
 which Modelplane is designing.
 
-## Part 2: Ask a decision model
+### Ask a decision model
 
 The router sends the conversation's first user message, trimmed to its first
 2,000 and last 6,000 tokens, to a
@@ -129,8 +123,6 @@ OTel-Decision below.
 For the proof request, `frontier` gets 1.00. At 0.5 or above the router picks
 Opus.
 
-## Part 3: Serve the decision model
-
 A decision model belongs behind a ModelService like any other model, so the
 gateway handles its keys, metrics and fallbacks, and swapping decision models
 doesn't touch the router. The gateway can't route decision models yet
@@ -145,9 +137,7 @@ then the proxy calls the decision model's server directly. The
 include gpt-6-luna as a ModelEndpoint, though OpenAI's 50 requests a day are
 too few to benchmark it.
 
-## Part 4: Try it
-
-### On requests
+### Try it
 
 We sent ten requests, from arithmetic and a rename to a proof and a rollout
 plan, through OTel-Decision and through
@@ -211,14 +201,12 @@ They disagree on the SQL query and the vague request. The
 [requests and answers](https://github.com/modelplaneai/website/tree/main/bench/auto-mode/examples)
 are in the repo.
 
-### On subagents
-
 We want auto mode for [subagents](https://code.claude.com/docs/en/sub-agents)
-first. The main conversation stays on Opus, and sessions set
+first: the main conversation stays on Opus, and sessions set
 [`CLAUDE_CODE_SUBAGENT_MODEL=auto`](https://code.claude.com/docs/en/model-config).
-The main agent writes a subagent's task, so it's longer and more detailed than
-a person's request. We had Claude Code start a subagent to list the request ids
-in a file and another to explain how the proxy pins a subagent. OTel-Decision sent both
+A subagent's task is written by the main agent, so it's longer than a person's
+request. We had Claude Code start a subagent to list the request ids in a file
+and another to explain how the proxy pins a subagent. OTel-Decision sent both
 to Opus in each of three runs. The others scored them lower:
 
 | Subagent task | OTel-Decision 26B | karpo 4B | gpt-6-luna |
@@ -235,7 +223,7 @@ The same runs with the fitted router: running.
 
 {/* /AUTO:takes */}
 
-## Part 5: Set a quality target
+## Setting a quality target
 
 A 0.5 cut says nothing about how much quality auto mode gives up. We'd rather
 an operator set that and the router meet it as cheaply as it can.
@@ -252,7 +240,7 @@ Opus passes, and Opus's extra cost. Requests rank by the first divided by the
 second. The threshold is the cheapest one whose 95% upper bound on regression
 rate, on validation, meets the target, as in
 [routing with safety guarantees](https://arxiv.org/abs/2603.14623). Auto mode
-uses the router that scores best in Part 6.
+uses the router that scores best below.
 
 | Type | Router | Signals | Runs on |
 |---|---|---|---|
@@ -277,14 +265,14 @@ and alerts when the bound crosses the target. Showing one nine takes about 30
 marked tasks that Opus passes. The share sets how fast drift shows up, and
 every rerun costs Opus tokens.
 
-## Part 6: Measure it
+## Results
 
 We measure on two public benchmarks that anyone can rerun: LLMRouterBench,
 scored offline against stored outcomes, and SWE-bench Verified, run end to end
 with Claude Code. Our own agent traffic is a third check. It's private and
 small, so it shows direction only.
 
-### On a public benchmark
+### LLMRouterBench
 
 [LLMRouterBench](https://arxiv.org/abs/2601.07206) records how 33 models did on
 over 400,000 items from 21
@@ -330,12 +318,10 @@ benchmark is exploratory, and the
 records every change. The traffic test below was written down before anyone
 opened it.
 
-#### Narrow questions
-
-Our [last post](/blog/decision-models-on-modelplane) found narrow questions
-can beat asking for the decision directly, though not always. So on the
-benchmark, decision models also get nine narrow questions, such as whether a
-request needs an exact result or specialist knowledge.
+Decision models also get nine narrow questions, because our
+[last post](/blog/decision-models-on-modelplane) found they can beat asking for
+the decision directly. The direct question, in each of System One's answer
+types, is their baseline.
 
 <details>
 <summary>The questions</summary>
@@ -353,10 +339,6 @@ request needs an exact result or specialist knowledge.
 | `expert_time` | Would a skilled expert need more than ten minutes to do this well? |
 
 </details>
-
-The baseline is the direct question, in each answer type System One offers,
-from yes/no to a score. Each set of questions goes in its own request, because karpo answers a
-request's questions jointly.
 
 {/* AUTO:benchmark */}
 2,348 items, nested cross-validation; 469 in the test split. Cheap model: Qwen2.5-Coder-7B-Instruct. Strong model: gpt-5-chat.
@@ -390,7 +372,7 @@ request's questions jointly.
 ![Cost to recover 80% of the gap for each way of asking karpo and OTel, test split, with 90% intervals](/blog/auto-mode-on-modelplane/ways-of-asking.svg)
 {/* /AUTO:chart-asking */}
 
-### End to end
+### SWE-bench Verified
 
 The benchmark scores decisions against stored outcomes. To check real work, we
 run Claude Code on [SWE-bench Verified](https://www.swebench.com/) tasks as
@@ -408,7 +390,7 @@ Running.
 
 {/* /AUTO:table-e2e */}
 
-### On our agent traffic
+### Our agent traffic
 
 We reran gradable subagent tasks from our own agents in fresh worktrees. MiMo
 ran each task three times, which gives its pass rate per task, and Opus ran it
@@ -426,7 +408,7 @@ Running. The set is small and from one team: read it for direction.
 
 {/* /AUTO:table-agent */}
 
-### Cost
+### Router cost
 
 A GPU router has to save more than it costs, and it adds latency once per
 subagent. Semantic Router's classifier on a CPU is the comparison.
