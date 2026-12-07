@@ -75,7 +75,7 @@ in front of the gateway.
 The router picks a model on a conversation's first request and pins the rest
 of the conversation to it, keyed on a hash of its system prompt and first
 user message, which keeps its prompt cache warm. Without any shared state,
-every proxy replica asks the decision model the same question about the same
+every proxy replica sends the decision model the same question about the same
 text and gets the same pin. That needs the decision model to score a request the same way
 whatever it's batched with, which is what vLLM's
 [batch invariance](https://docs.vllm.ai/en/stable/features/batch_invariance/)
