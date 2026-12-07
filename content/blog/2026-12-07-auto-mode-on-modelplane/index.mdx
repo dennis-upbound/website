@@ -30,10 +30,9 @@ Modelplane already has, to show how you could build your own. The cheap model,
 MiMo-V2.6-Flash, and the decision model that routes are ordinary
 ModelDeployments. Claude Opus 5.5 is a ModelService backed by Anthropic's API.
 The gateway routes all three by name, and a small auto router picks the name.
-We compared ways to route: the
-classifier in
-[vLLM Semantic Router](https://github.com/vllm-project/semantic-router), an
-embedding, the karpo-decision models from 0.8B to 26B, OTel-2.0-Decision-26B
+We compared ways to route: the classifier in
+[vLLM Semantic Router](https://github.com/vllm-project/semantic-router), a
+ModernBERT classifier fine-tuned on our data, an embedding, the karpo-decision models from 0.8B to 26B, OTel-2.0-Decision-26B
 from [our last post](/blog/decision-models-on-modelplane), Semantic Router's own
 d3 decision model, and NVIDIA's [Nemotron decision models](TBD) on release
 day.
