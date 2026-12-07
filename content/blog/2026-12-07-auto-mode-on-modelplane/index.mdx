@@ -131,6 +131,22 @@ hedges. Decision times include a port-forward from a laptop
 to the cluster. The [requests and answers](https://github.com/modelplaneai/website/tree/main/bench/auto-mode/examples)
 are in the repo.
 
+In Claude Code the subagent's task arrives as written by the main agent, which
+is longer and more careful than a person's request. We ran Claude Code with
+subagents on `model: auto` and had it start two: one to list the request ids in
+a file, one to explain how the proxy pins a subagent to a model. With OTel
+deciding, both went to Opus in each of three runs. The other decision models
+score those same task texts differently:
+
+| Subagent task | OTel 26B | karpo 4B | gpt-6-luna |
+|---|---|---|---|
+| List the request ids in a file | 1.00 | 0.08 | 0.35 |
+| Explain how the proxy pins a subagent | 1.00 | 0.24 | 0.46 |
+
+None splits the two at 0.5, though karpo and gpt-6-luna rank them the right
+way round. A threshold learned from outcomes can split them, which is what the
+benchmark's routers do. TBD: the same runs with the fitted router.
+
 ## Types of routers we tried
 
 The prototype routes on one answer and a fixed threshold. The benchmark compares
