@@ -1,0 +1,144 @@
+---
+title: "Routing Between a Cheap Model and Opus with a Decision Model on Modelplane"
+description: "TBD: one sentence with the main result."
+date: "2026-12-07"
+authors:
+  - name: "Dennis Ramdass"
+    title: "Principal AI Engineer, Upbound"
+    url: "https://github.com/dennis-upbound"
+    avatar: "/authors/dennis.jpg"
+    github: "https://github.com/dennis-upbound"
+    bio: "Dennis is a Principal AI Engineer at Upbound and a core maintainer of Modelplane. He's spent the last two decades on cloud infrastructure and, more recently, AI agents, and is now bringing that work to AI inference with Modelplane."
+tags: ["inference", "models", "benchmarks", "agents", "routing"]
+draft: true
+---
+
+{/* DRAFT. Every number marked TBD comes from the committed bench. Pipeline hash: TBD. */}
+
+Most requests an agent sends don't need the strongest model. A router sends
+each request to a cheap model when that's good enough and to a strong one when
+it isn't. The hard part is knowing which requests are which before you send
+them.
+
+In [our last post](/blog/decision-models-on-modelplane) we served a decision
+model on Modelplane and found that asking it several narrow questions beat
+asking for the decision itself. Here we use the same idea to route between
+[GLM](TBD) and Claude Opus, and compare it with
+[vLLM Semantic Router](https://github.com/vllm-project/semantic-router), with
+simpler routers that run on a CPU, and with NVIDIA's new
+[Nemotron decision models](TBD), served on Modelplane the day NVIDIA released them.
+
+TBD: the result in two or three sentences, including where it lost.
+
+## Features and two heads
+
+A router predicts whether the cheap model will be good enough for a request. A
+decision model has never seen GLM's results, so on its own it can only judge how
+hard a request is in general. We fit what is specific to the pair of models on
+examples where we know how each model did.
+
+Every router in this post learns it the same way. Each turns a request into
+features, and two small logistic regressions on those features estimate the
+chance the cheap model passes and the chance the strong model passes when the
+cheap one fails. The router sends a request to the strong model when the
+expected gain is above a threshold, and sweeping the threshold traces a curve
+of quality against cost. The routers differ only in their features:
+
+| Router | Features | Runs On |
+|---|---|---|
+| Prompt features | Length, code blocks, tool count, turn count | CPU |
+| Sentence embedding | A frozen BGE embedding | CPU |
+| vLLM Semantic Router | Its ModernBERT category probabilities and embedding | CPU |
+| Decision model | Its yes/no answers to TBD questions about the request | One GPU |
+
+We ask the decision model questions like these, each answered with one token
+and its probability:
+
+```text
+TBD: the frozen question list
+```
+
+## Serving the router
+
+TBD: one paragraph on serving karpo-decision-4B as a standalone
+ModelDeployment behind the same gateway as GLM, with the questions sharing one
+cached prompt prefix.
+
+```yaml
+apiVersion: modelplane.ai/v1alpha1
+kind: ModelDeployment
+metadata:
+  name: karpo-decision-4b
+spec:
+  replicas: 1
+  template:
+    spec:
+      engines:
+      - name: vllm
+        members:
+        - role: Standalone
+          nodeSelector:
+            devices:
+            - name: gpu
+              count: 1
+              selectors:
+              - cel: device.driver == "gpu.nvidia.com" && device.attributes["gpu.nvidia.com"].productName.startsWith("NVIDIA RTX PRO 6000")
+          template:
+            spec:
+              containers:
+              - name: engine
+                image: vllm/vllm-openai:v0.31.0
+                command: [vllm, serve, MachinePulseAI/karpo-decision-4B]
+                args:
+                - --served-model-name=$(MODELPLANE_SERVED_MODEL_NAME)
+                - --max-model-len=32768
+                - --gpu-memory-utilization=0.90
+                - --enable-prefix-caching
+                - --max-logprobs=20
+                - --port=8000
+```
+
+## The benchmark
+
+TBD: [LLMRouterBench](https://arxiv.org/abs/2601.07206), every dataset except
+MMLU-Pro, the model pair closest to GLM and Opus, train/validation/test sizes.
+
+We score each router by its cost to recover 80% of the quality gap between
+always using the cheap model and always using the strong one, the measure
+[RouteLLM](https://arxiv.org/abs/2406.18665) uses. The router's own serving cost
+counts. We also show an oracle that knows every outcome, to show how much
+routing can save at most, and random routing, which
+[many routers fail to beat](https://arxiv.org/abs/2610.02762).
+
+## Results
+
+TBD: cost-vs-quality chart.
+
+TBD: a table of each router's cost at 80% gap recovered, with 95% intervals.
+
+TBD: the questions against the direct question.
+
+TBD: decision model sizes, 0.8B to 26B, as a curve.
+
+## Nemotron
+
+TBD: deployed on day 0, the same questions, results.
+
+## On our own agent traffic
+
+TBD: about N subagent tasks from our own agents, each rerun on GLM and Opus and
+graded by its checks. Direction and intervals, not a verdict.
+
+## What it costs to run
+
+TBD: router cost per request at 10% and 50% GPU utilization and the break-even
+request rate. Compare with Semantic Router on a CPU.
+
+## Caveats
+
+TBD: public benchmarks the decision models may have seen; a small agent-traffic
+set from one team. Every router needs retraining for a new model pair.
+
+## Try it
+
+TBD: link to the bench script, the recipes and the question list.
