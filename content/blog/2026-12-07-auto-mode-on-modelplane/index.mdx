@@ -221,8 +221,12 @@ and intervals are 95% bootstrap intervals resampled within each dataset.
 The score is the cost to recover 80% of the quality gap between always cheap
 and always strong, including the router's own cost. It adapts
 [RouteLLM](https://arxiv.org/abs/2406.18665)'s CPT(80%) from strong-model calls
-to dollars. We set the bar before testing. A decision model passes if it's at
-most 3% of the cost gap worse than tuned Semantic Router and better than random.
+to dollars. A GPU router's cost comes from its measured throughput with the
+GPU half busy, and gpt-6-luna's from its token bill. Every router sees the same
+text, cut the same way when it's long. We wrote the rules down before testing:
+the reported cost uses the threshold chosen on validation, and a decision
+model passes if it's at most 3% of the cost gap worse than tuned Semantic
+Router and better than random. Anything else is exploratory.
 
 {/* AUTO:benchmark */}
 
