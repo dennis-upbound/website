@@ -1,3 +1,4 @@
+/* eslint-disable @typescript-eslint/no-require-imports */
 // Usage: node public/blog/auto-mode-on-modelplane/render-cover.cjs BENCH TASKS BENCH_N TASKS_N
 // BENCH and TASKS are the savings vs always Opus at one nine (regression rate under 10%).
 // e.g. render-cover.cjs 31% 24% 2,348 50
