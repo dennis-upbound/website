@@ -49,7 +49,7 @@ The router model is an ordinary ModelDeployment, served next to GLM. Requests
 that name a model skip the router. If the router fails or is slow, the request
 goes to Opus. A router outage costs money, not quality.
 
-## The routers we tried
+## Types of routers we tried
 
 Every router looks at the request and produces a few signals: a category, a
 yes or no answer, a score. On their own, those signals say how hard a request
@@ -58,13 +58,13 @@ learned, from requests where we know how GLM and Opus both did, how its signals
 predict that GLM fails and Opus succeeds. The learning step and the examples
 are the same for all of them. Only the signals differ.
 
-| Router | Type | What it looks at | Runs on |
+| Type | Router | What it looks at | Runs on |
 |---|---|---|---|
-| Prompt features | Features | Length, code blocks, tool mentions, turns | CPU |
-| BGE | Embedding | A frozen BGE embedding of the request | CPU |
-| Semantic Router | Classifier | Its ModernBERT category and embedding | CPU |
-| Semantic Router d3 | Decision model | Our questions, asked of Semantic Router's own decision model | One GPU |
-| karpo, OTel, Nemotron | Decision model | Answers to yes or no questions about the request | One GPU |
+| Features | Prompt features | Length, code blocks, tool mentions, turns | CPU |
+| Embedding | BGE | A frozen BGE embedding of the request | CPU |
+| Classifier | Semantic Router | Its ModernBERT category and embedding | CPU |
+| Decision model | Semantic Router d3 | Our questions, asked of Semantic Router's own decision model | One GPU |
+| Decision model | karpo, OTel, Nemotron | Answers to yes or no questions about the request | One GPU |
 | Large model | Large model | The same questions, asked of a large open model | Several GPUs |
 
 We also show two references that aren't routers: random routing, which
