@@ -1,6 +1,6 @@
 ---
 title: "Prototyping Auto Mode on Modelplane: Semantic Router, Decision Models and More"
-description: "TBD: one sentence with the main result."
+description: "A prototype of auto mode on Modelplane: model: auto sends each request to MiMo or Claude Opus, and we compare the routers that decide."
 date: "2026-12-07"
 authors:
   - name: "Dennis Ramdass"
@@ -13,7 +13,7 @@ tags: ["inference", "models", "benchmarks", "agents", "routing"]
 draft: true
 ---
 
-{/* DRAFT. Every number marked TBD comes from the committed bench. Pipeline hash: TBD. */}
+{/* Results sections are filled by bench/auto-mode/charts/fill.py from committed results. */}
 
 Many requests an agent sends don't need the strongest model. Auto mode lets a
 caller send `model: auto` and leaves the choice to the platform: a cheap model
@@ -44,12 +44,16 @@ to 26B,
 [OTel-2.0-Decision-26B](https://huggingface.co/farbodtavakkoli/OTel-2.0-Decision-26B-A4B-4bit)
 from [our last post](/blog/decision-models-on-modelplane), Semantic Router's
 [d3](https://huggingface.co/vllm-sr/d3), and NVIDIA's
-[Nemotron decision models](TBD) on release day. Hosted, OpenAI's
+[Nemotron decision models](https://docs.nvidia.com/nemo/automodel/model-coverage/decision-models/overview) on release day. Hosted, OpenAI's
 [Decisions API](https://developers.openai.com/api/docs/guides/decisions) with
 gpt-6-luna. We scored them on a public benchmark and on our own agents'
 subagent tasks.
 
-TBD: the result in two or three sentences, including where it lost.
+{/* AUTO:summary */}
+
+The runs are still going. This post fills in as each one finishes.
+
+{/* /AUTO:summary */}
 
 ## The prototype
 
@@ -145,7 +149,13 @@ score those same task texts differently:
 
 None splits the two at 0.5, though karpo and gpt-6-luna rank them the right
 way round. A threshold learned from outcomes can split them, which is what the
-benchmark's routers do. TBD: the same runs with the fitted router.
+benchmark's routers do.
+
+{/* AUTO:takes */}
+
+The same runs with the fitted router: running.
+
+{/* /AUTO:takes */}
 
 ## Types of routers we tried
 
@@ -165,7 +175,6 @@ prediction instead.
 | Trained classifier | Fine-tuned ModernBERT | The request text | CPU |
 | Decision model | karpo, OTel, d3, Nemotron | Answer probabilities for our questions | One GPU |
 | Hosted decision model | OpenAI gpt-6-luna | The same questions through the Decisions API | OpenAI, billed per token |
-| Large model | A chat model (TBD which) | The same questions in a chat prompt | Several GPUs |
 
 Random routing, which
 [many routers fail to beat](https://arxiv.org/abs/2610.02762), and an oracle
@@ -211,11 +220,12 @@ direct answer shifts when asked alongside the narrow questions (0.93 against
 [LLMRouterBench](https://arxiv.org/abs/2601.07206) records how 33 models did on
 over 400,000 items from 21
 [datasets](https://github.com/ynulihao/LLMRouterBench). We used its pair
-closest to MiMo and Opus (TBD: names), priced at MiMo and Opus list prices.
+closest to MiMo and Opus, MiMo-7B-RL and GPT-5-chat, priced at MiMo and Opus
+list prices.
 MMLU-Pro is out, because Semantic Router's classifier trained on it. After
 removing duplicate prompts, the items both models answered split 60/20/20 into
-train, validation and test. The test split is about TBD items, so read these
-results as directional. Thresholds come from validation, test was scored once,
+train, validation and test. That leaves 2,348 items and a test split of 469, so
+read these results as directional. Thresholds come from validation, test was scored once,
 and intervals are 95% bootstrap intervals resampled within each dataset.
 
 The score is the cost to recover 80% of the quality gap between always cheap
@@ -246,36 +256,40 @@ Router and better than random. Anything else is exploratory.
 
 {/* /AUTO:table-public */}
 
-TBD: the narrow questions against the direct question, and the other ways of
-asking.
-
 {/* AUTO:chart-asking */}
+
+The narrow questions against the direct question, and the other ways of asking:
+running.
 
 {/* /AUTO:chart-asking */}
 
-TBD: the size curve, from karpo-decision 0.8B to 26B.
-
 {/* AUTO:chart-sizes */}
+
+The size curve, from karpo-decision 0.8B to 31B: next.
 
 {/* /AUTO:chart-sizes */}
 
 ## End to end
 
 The benchmark scores routing decisions against stored outcomes. To check that
-auto mode holds up on real work, we ran TBD public
+auto mode holds up on real work, we run public
 [SWE-bench Verified](https://www.swebench.com/) tasks as
 [Inspect](https://inspect.aisi.org.uk/) evals with an agent that hands subtasks
-to subagents. Each task ran with every subagent on MiMo, on Opus, and on
+to subagents. Each task runs with every subagent on MiMo, on Opus, and on
 `model: auto`, and its own tests decide pass or fail. The Inspect tasks are in
-[the repo](TBD) so anyone can rerun them.
+[the repo](https://github.com/modelplaneai/website/tree/main/bench/auto-mode)
+so anyone can rerun them.
 
 {/* AUTO:table-e2e */}
+
+Running.
 
 {/* /AUTO:table-e2e */}
 
 ## Nemotron
 
-TBD: deployed on day 0, the same questions, results.
+Nemotron 3.5 Decision gets the same questions on the day its weights are
+published.
 
 ## On our own agent traffic
 
@@ -285,9 +299,9 @@ on a task is the share of its runs that passed. Routers learn on some tasks
 and are tested on the rest, split by session. The prompts stay on our cluster,
 so the hosted router isn't scored here.
 
-TBD (task count). The set is small and from one team: read it for direction.
-
 {/* AUTO:chart-agent */}
+
+Running. The set is small and from one team: read it for direction.
 
 {/* /AUTO:chart-agent */}
 
@@ -298,21 +312,28 @@ TBD (task count). The set is small and from one team: read it for direction.
 ## What it costs to run
 
 A GPU router has to save more than it costs, and it adds latency once per
-subagent. TBD: cost per request at TBD per GPU-hour with the GPU 10% and 50%
-busy. TBD: the break-even request rate. TBD: p50 and p95 added latency.
-Semantic Router's classifier on a CPU is the comparison.
+subagent. Semantic Router's classifier on a CPU is the comparison.
 
-TBD: which router the auto router runs now, and why.
+{/* AUTO:cost */}
+
+Cost per request, the break-even request rate and the added latency: running.
+
+{/* /AUTO:cost */}
 
 ## Caveats
 
 - The decision models' training data is unpublished, so they may have seen
-  these datasets. Every router is also scored on MiMo paraphrases of 500 test
-  items, and the agent traffic is private. TBD: the paraphrase result.
+  these datasets. Every router is also scored on paraphrases of the test items
+  with exact answers, written by a model outside the pair, and the agent
+  traffic is private.
+
+  {/* AUTO:leakage */}{/* /AUTO:leakage */}
 - The benchmark pair is LLMRouterBench's closest match, not MiMo and Opus, and
   its prompts are bare requests, not subagent tasks. The end-to-end runs use
   the real pair.
 - Each router learns one model pair. Swap a model and you refit.
+- d3 ran in fp8 on an L40S rather than in bf16, because no RTX PRO 6000 was
+  free.
 
 ## Related work
 
@@ -331,4 +352,4 @@ routers on shared data.
 
 [`bench/auto-mode`](https://github.com/modelplaneai/website/tree/main/bench/auto-mode) holds the auto router and the recipes for each
 decision model and for Opus. It also has the questions, the smoke test and the
-chart code. TBD: the bench script.
+chart code.
