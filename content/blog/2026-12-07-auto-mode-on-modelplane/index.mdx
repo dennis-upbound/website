@@ -484,6 +484,9 @@ Cost per request, the break-even request rate and the added latency: running.
 - **A fixed threshold doesn't carry over to agent traffic.** OTel sent both of
   our Claude Code subagent tasks to Opus, including listing ids in a file. The
   threshold has to be learned from outcomes on the traffic it routes.
+- **Route on gain per dollar, not on difficulty.** The requests a cheap model
+  fails tend to be the ones a strong model charges most for. A router that
+  only predicts failure sends those first and saves little.
 - **Hosted decision APIs come with rate limits.** At 50 gpt-6-luna requests a
   day, it answered only a sample of the benchmark.
 
