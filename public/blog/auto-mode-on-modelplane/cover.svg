@@ -1,56 +1,33 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 630" font-family="Inter, system-ui, -apple-system, Segoe UI, sans-serif" role="img" aria-label="model: auto on Modelplane: an auto router asks a decision model, through a ModelService at /v1/decisions or a self-hosted one at /v1/systemone, then sends the request to MiMo or Claude Opus">
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="630" viewBox="0 0 1200 630" font-family="Inter, system-ui, -apple-system, Segoe UI, sans-serif" text-rendering="geometricPrecision" role="img" aria-label="model: auto on Modelplane. A decision model sends each subagent to MiMo or Claude Opus. NN% lower cost than always using Opus, for 80% of its quality gain.">
   <defs>
-    <radialGradient id="glow" cx="24%" cy="10%" r="80%"><stop offset="0%" stop-color="#9A5EFC" stop-opacity="0.22"/><stop offset="55%" stop-color="#9A5EFC" stop-opacity="0.05"/><stop offset="100%" stop-color="#000" stop-opacity="0"/></radialGradient>
-    <marker id="p" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0,0.5 L10,5 L0,9.5 z" fill="#AD7BFC"/></marker>
-    <marker id="g" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0,0.5 L10,5 L0,9.5 z" fill="#35D0BA"/></marker>
-    <marker id="c" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0,0.5 L10,5 L0,9.5 z" fill="#F3807B"/></marker>
-    <marker id="w" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0,0.5 L10,5 L0,9.5 z" fill="#B0AFCC"/></marker>
-    <style>
-      .t { fill:#ffffff; font-size:24px; font-weight:600; }
-      .s { fill:#B0AFCC; font-size:17px; }
-      .m { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size:16px; }
-    </style>
+    <radialGradient id="glow" cx="20%" cy="0%" r="90%"><stop offset="0%" stop-color="#9A5EFC" stop-opacity="0.25"/><stop offset="60%" stop-color="#9A5EFC" stop-opacity="0.04"/><stop offset="100%" stop-color="#000" stop-opacity="0"/></radialGradient>
+    <marker id="g" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="5" markerHeight="5" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#35D0BA"/></marker>
+    <marker id="c" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="5" markerHeight="5" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#F3807B"/></marker>
+    <marker id="p" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="5" markerHeight="5" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#AD7BFC"/></marker>
   </defs>
   <rect width="1200" height="630" fill="#001D2F"/>
   <rect width="1200" height="630" fill="url(#glow)"/>
-  <text x="80" y="92" fill="#8B8AAE" font-size="22" font-weight="600" letter-spacing="3">AUTO MODE ON MODELPLANE</text>
-  <text x="76" y="172" fill="#FFCD3C" font-size="64" font-weight="700" font-family="ui-monospace, SFMono-Regular, Menlo, monospace">model: auto</text>
-  <text x="80" y="214" fill="#B0AFCC" font-size="24">A decision model picks the model for each subagent</text>
+  <text x="80" y="100" fill="#8B8AAE" font-size="24" font-weight="700" letter-spacing="3">AUTO MODE ON MODELPLANE</text>
+  <text x="76" y="196" fill="#FFCD3C" font-size="84" font-weight="700" font-family="ui-monospace, SFMono-Regular, Menlo, monospace">model: auto</text>
+  <text x="80" y="252" fill="#D8D7EE" font-size="30">A decision model picks MiMo or Opus per subagent</text>
 
-  <!-- router -->
-  <rect x="80" y="330" width="230" height="110" rx="14" fill="#183D54" stroke="#9A5EFC" stroke-width="2.5"/>
-  <text x="195" y="378" class="t" text-anchor="middle">Auto router</text>
-  <text x="195" y="406" class="s" text-anchor="middle">in the gateway</text>
+  <!-- stat -->
+  <text x="80" y="410" fill="#35D0BA" font-size="132" font-weight="800">NN%</text>
+  <text x="80" y="460" fill="#ffffff" font-size="30" font-weight="600">lower cost than always Opus</text>
+  <text x="80" y="498" fill="#B0AFCC" font-size="26">for 80% of Opus's quality gain</text>
 
-  <!-- decision models -->
-  <rect x="440" y="272" width="330" height="100" rx="14" fill="#183D54" stroke="#9A5EFC" stroke-width="2.5"/>
-  <text x="605" y="310" class="t" text-anchor="middle">ml-team/luna</text>
-  <text x="605" y="337" class="s" text-anchor="middle">ModelService · gpt-6-luna</text>
-  <text x="605" y="360" class="m" fill="#AD7BFC" text-anchor="middle">/v1/decisions</text>
-  <rect x="440" y="398" width="330" height="100" rx="14" fill="#183D54" stroke="#9A5EFC" stroke-width="2.5" stroke-dasharray="7 5"/>
-  <text x="605" y="436" class="t" text-anchor="middle">OTel · karpo · d3</text>
-  <text x="605" y="463" class="s" text-anchor="middle">self-hosted decision models</text>
-  <text x="605" y="486" class="m" fill="#AD7BFC" text-anchor="middle">/v1/systemone</text>
+  <!-- mini flow -->
+  <rect x="700" y="330" width="190" height="84" rx="14" fill="#183D54" stroke="#9A5EFC" stroke-width="3"/>
+  <text x="795" y="368" fill="#fff" font-size="28" font-weight="700" text-anchor="middle">auto</text>
+  <text x="795" y="398" fill="#B0AFCC" font-size="20" text-anchor="middle">decision model</text>
+  <rect x="960" y="276" width="170" height="72" rx="14" fill="#183D54" stroke="#35D0BA" stroke-width="3"/>
+  <text x="1045" y="322" fill="#fff" font-size="28" font-weight="700" text-anchor="middle">MiMo</text>
+  <rect x="960" y="396" width="170" height="72" rx="14" fill="#183D54" stroke="#F3807B" stroke-width="3"/>
+  <text x="1045" y="442" fill="#fff" font-size="28" font-weight="700" text-anchor="middle">Opus</text>
+  <path d="M890,360 L915,360 Q925,360 925,350 L925,322 Q925,312 935,312 L952,312" fill="none" stroke="#35D0BA" stroke-width="3" marker-end="url(#g)"/>
+  <path d="M890,384 L915,384 Q925,384 925,394 L925,422 Q925,432 935,432 L952,432" fill="none" stroke="#F3807B" stroke-width="3" marker-end="url(#c)"/>
+  <path d="M600,372 L692,372" fill="none" stroke="#AD7BFC" stroke-width="3" marker-end="url(#p)"/>
+  <text x="600" y="358" fill="#B0AFCC" font-size="20">subagent</text>
 
-  <!-- answering models -->
-  <rect x="900" y="272" width="220" height="100" rx="14" fill="#183D54" stroke="#35D0BA" stroke-width="2.5"/>
-  <text x="1010" y="315" class="t" text-anchor="middle">MiMo</text>
-  <text x="1010" y="344" class="s" text-anchor="middle">cheap · ml-team/mimo</text>
-  <rect x="900" y="398" width="220" height="100" rx="14" fill="#183D54" stroke="#F3807B" stroke-width="2.5"/>
-  <text x="1010" y="441" class="t" text-anchor="middle">Claude Opus</text>
-  <text x="1010" y="470" class="s" text-anchor="middle">strong · ml-team/opus</text>
-
-  <!-- arrows -->
-  <path d="M310,370 L360,370 Q375,370 375,355 L375,337 Q375,322 390,322 L436,322" fill="none" stroke="#AD7BFC" stroke-width="2.5" marker-end="url(#p)"/>
-  <path d="M310,400 L360,400 Q375,400 375,415 L375,433 Q375,448 390,448 L436,448" fill="none" stroke="#AD7BFC" stroke-width="2.5" marker-end="url(#p)"/>
-  <path d="M770,322 L790,322 Q805,322 805,337 L805,370" fill="none" stroke="#AD7BFC" stroke-width="2.5"/>
-  <path d="M770,448 L790,448 Q805,448 805,433 L805,400" fill="none" stroke="#AD7BFC" stroke-width="2.5"/>
-  <rect x="752" y="370" width="106" height="30" rx="15" fill="#001D2F" stroke="#AD7BFC" stroke-width="2"/>
-  <text x="805" y="390.5" fill="#ffffff" font-size="14" font-weight="600" text-anchor="middle">P(frontier)</text>
-  <path d="M858,385 L862,385 Q868,385 868,373 L868,334 Q868,322 880,322 L896,322" fill="none" stroke="#35D0BA" stroke-width="2.5" marker-end="url(#g)"/>
-  <path d="M858,385 L862,385 Q868,385 868,397 L868,436 Q868,448 880,448 L896,448" fill="none" stroke="#F3807B" stroke-width="2.5" marker-end="url(#c)"/>
-  <text x="880" y="300" fill="#35D0BA" font-size="15" font-weight="600">low</text>
-  <text x="880" y="482" fill="#F3807B" font-size="15" font-weight="600">high</text>
-
-  <text x="80" y="570" fill="#8B8AAE" font-size="18">Semantic Router, decision models and a hosted Decisions API, benchmarked on public data and real agent work</text>
+  <text x="80" y="572" fill="#8B8AAE" font-size="22">Decision models as ModelServices · benchmarked on public data and our agent traffic</text>
 </svg>

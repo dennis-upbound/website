@@ -1,0 +1,33 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="630" viewBox="0 0 1200 630" font-family="Inter, system-ui, -apple-system, Segoe UI, sans-serif" text-rendering="geometricPrecision" role="img" aria-label="model: auto on Modelplane. A decision model sends each subagent to MiMo or Claude Opus. {{SAVINGS}} lower cost than always using Opus, for 80% of its quality gain.">
+  <defs>
+    <radialGradient id="glow" cx="20%" cy="0%" r="90%"><stop offset="0%" stop-color="#9A5EFC" stop-opacity="0.25"/><stop offset="60%" stop-color="#9A5EFC" stop-opacity="0.04"/><stop offset="100%" stop-color="#000" stop-opacity="0"/></radialGradient>
+    <marker id="g" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="5" markerHeight="5" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#35D0BA"/></marker>
+    <marker id="c" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="5" markerHeight="5" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#F3807B"/></marker>
+    <marker id="p" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="5" markerHeight="5" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#AD7BFC"/></marker>
+  </defs>
+  <rect width="1200" height="630" fill="#001D2F"/>
+  <rect width="1200" height="630" fill="url(#glow)"/>
+  <text x="80" y="100" fill="#8B8AAE" font-size="24" font-weight="700" letter-spacing="3">AUTO MODE ON MODELPLANE</text>
+  <text x="76" y="196" fill="#FFCD3C" font-size="84" font-weight="700" font-family="ui-monospace, SFMono-Regular, Menlo, monospace">model: auto</text>
+  <text x="80" y="252" fill="#D8D7EE" font-size="30">A decision model picks MiMo or Opus per subagent</text>
+
+  <!-- stat -->
+  <text x="80" y="410" fill="#35D0BA" font-size="132" font-weight="800">{{SAVINGS}}</text>
+  <text x="80" y="460" fill="#ffffff" font-size="30" font-weight="600">lower cost than always Opus</text>
+  <text x="80" y="498" fill="#B0AFCC" font-size="26">for 80% of Opus's quality gain</text>
+
+  <!-- mini flow -->
+  <rect x="700" y="330" width="190" height="84" rx="14" fill="#183D54" stroke="#9A5EFC" stroke-width="3"/>
+  <text x="795" y="368" fill="#fff" font-size="28" font-weight="700" text-anchor="middle">auto</text>
+  <text x="795" y="398" fill="#B0AFCC" font-size="20" text-anchor="middle">decision model</text>
+  <rect x="960" y="276" width="170" height="72" rx="14" fill="#183D54" stroke="#35D0BA" stroke-width="3"/>
+  <text x="1045" y="322" fill="#fff" font-size="28" font-weight="700" text-anchor="middle">MiMo</text>
+  <rect x="960" y="396" width="170" height="72" rx="14" fill="#183D54" stroke="#F3807B" stroke-width="3"/>
+  <text x="1045" y="442" fill="#fff" font-size="28" font-weight="700" text-anchor="middle">Opus</text>
+  <path d="M890,360 L915,360 Q925,360 925,350 L925,322 Q925,312 935,312 L952,312" fill="none" stroke="#35D0BA" stroke-width="3" marker-end="url(#g)"/>
+  <path d="M890,384 L915,384 Q925,384 925,394 L925,422 Q925,432 935,432 L952,432" fill="none" stroke="#F3807B" stroke-width="3" marker-end="url(#c)"/>
+  <path d="M600,372 L692,372" fill="none" stroke="#AD7BFC" stroke-width="3" marker-end="url(#p)"/>
+  <text x="600" y="358" fill="#B0AFCC" font-size="20">subagent</text>
+
+  <text x="80" y="572" fill="#8B8AAE" font-size="22">Decision models as ModelServices · benchmarked on public data and our agent traffic</text>
+</svg>

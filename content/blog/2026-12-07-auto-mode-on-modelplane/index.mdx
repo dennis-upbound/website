@@ -9,7 +9,7 @@ authors:
     avatar: "/authors/dennis.jpg"
     github: "https://github.com/dennis-upbound"
     bio: "Dennis is a Principal AI Engineer at Upbound and a core maintainer of Modelplane. He's spent the last two decades on cloud infrastructure and, more recently, AI agents, and is now bringing that work to AI inference with Modelplane."
-cover: "/blog/auto-mode-on-modelplane/cover.png"
+cover: "/blog/auto-mode-on-modelplane/cover@2x.png"
 tags: ["inference", "models", "benchmarks", "agents", "routing"]
 draft: true
 ---
@@ -489,7 +489,7 @@ Cost per request, the break-even request rate and the added latency: running.
 The router moves into the fleet gateway as an external processor, and the
 gateway learns to route decision models
 ([modelplane#720](https://github.com/modelplaneai/modelplane/issues/720)).
-Then `model: auto` is a ModelService setting, not a proxy in front.
+Then auto mode runs inside Modelplane, with no proxy in front.
 
 ## Try it
 
