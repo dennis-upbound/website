@@ -492,9 +492,9 @@ Cost per request, the break-even request rate and the added latency: running.
 - **Framing changes the answer.** Sent as a bare string, OTel answered in the
   math prompt's own format. Sent as a JSON state with its instruction, it
   answered our question.
-- **A fixed threshold doesn't carry over.** On two Claude Code subagent
-  tasks, OTel's 0.5 cut sent both to Opus, including one that lists ids in a
-  file.
+- **A 0.5 cut isn't a threshold.** On two Claude Code subagent tasks, OTel's
+  0.5 cut sent both to Opus, including one that lists ids in a file. A cut has
+  to be fitted on outcomes from the traffic it routes.
 - **Ranking by failure alone isn't enough.** The strong model often charges
   most for the requests the cheap model fails, so ranking by failure alone
   scored close to random in dollars.
