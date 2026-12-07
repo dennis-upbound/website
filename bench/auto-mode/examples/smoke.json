@@ -1,0 +1,126 @@
+{
+ "OTel 26B": [
+  {
+   "model": "ml-team/mimo",
+   "p": 0.0,
+   "ms": 295,
+   "id": "arithmetic"
+  },
+  {
+   "model": "ml-team/mimo",
+   "p": 0.0,
+   "ms": 300,
+   "id": "rename"
+  },
+  {
+   "model": "ml-team/mimo",
+   "p": 0.0,
+   "ms": 318,
+   "id": "summary"
+  },
+  {
+   "model": "ml-team/mimo",
+   "p": 0.0,
+   "ms": 333,
+   "id": "regex"
+  },
+  {
+   "model": "ml-team/opus",
+   "p": 1.0,
+   "ms": 294,
+   "id": "failing-test"
+  },
+  {
+   "model": "ml-team/opus",
+   "p": 1.0,
+   "ms": 311,
+   "id": "refactor"
+  },
+  {
+   "model": "ml-team/opus",
+   "p": 1.0,
+   "ms": 304,
+   "id": "proof"
+  },
+  {
+   "model": "ml-team/opus",
+   "p": 1.0,
+   "ms": 292,
+   "id": "vague"
+  },
+  {
+   "model": "ml-team/opus",
+   "p": 1.0,
+   "ms": 442,
+   "id": "design"
+  },
+  {
+   "model": "ml-team/opus",
+   "p": 0.9526,
+   "ms": 783,
+   "id": "sql"
+  }
+ ],
+ "karpo 4B": [
+  {
+   "model": "ml-team/mimo",
+   "p": 0.0114,
+   "ms": 989,
+   "id": "arithmetic"
+  },
+  {
+   "model": "ml-team/mimo",
+   "p": 0.0211,
+   "ms": 252,
+   "id": "rename"
+  },
+  {
+   "model": "ml-team/mimo",
+   "p": 0.0122,
+   "ms": 481,
+   "id": "summary"
+  },
+  {
+   "model": "ml-team/mimo",
+   "p": 0.0742,
+   "ms": 405,
+   "id": "regex"
+  },
+  {
+   "model": "ml-team/opus",
+   "p": 0.7843,
+   "ms": 450,
+   "id": "failing-test"
+  },
+  {
+   "model": "ml-team/opus",
+   "p": 0.7633,
+   "ms": 411,
+   "id": "refactor"
+  },
+  {
+   "model": "ml-team/opus",
+   "p": 0.7629,
+   "ms": 960,
+   "id": "proof"
+  },
+  {
+   "model": "ml-team/mimo",
+   "p": 0.447,
+   "ms": 247,
+   "id": "vague"
+  },
+  {
+   "model": "ml-team/opus",
+   "p": 0.9368,
+   "ms": 248,
+   "id": "design"
+  },
+  {
+   "model": "ml-team/mimo",
+   "p": 0.1968,
+   "ms": 251,
+   "id": "sql"
+  }
+ ]
+}

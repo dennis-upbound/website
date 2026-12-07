@@ -67,14 +67,21 @@ only. Our Claude Code sessions call the gateway through its
 main conversation, and set
 [`CLAUDE_CODE_SUBAGENT_MODEL=auto`](https://code.claude.com/docs/en/model-config).
 The auto router picks a subagent's model on its first request and keeps it, so
-no conversation switches models mid-task and prompt caches stay warm. Here it
-sends one subagent to MiMo and the other to Opus:
+no conversation switches models mid-task and prompt caches stay warm. In this
+session, one subagent asked for 17 times 23 and another for a proof:
 
-![A Claude Code session on ml-team/opus launches two subagents with model: auto. The auto router sends the arithmetic subagent to ml-team/mimo (P(frontier) 0.00, decided in 281ms) and the proof to ml-team/opus (P(frontier) 1.00, decided in 354ms).](/blog/auto-mode-on-modelplane/subagent-demo.gif)
+```
+08:10:42 /v1/messages -> ml-team/opus   (named)
+08:10:45 /v1/messages -> ml-team/mimo   (auto, P(frontier)=0.00, decided in 286ms)
+08:10:50 /v1/messages -> ml-team/opus   (named)
+08:10:53 /v1/messages -> ml-team/opus   (auto, P(frontier)=1.00, decided in 890ms)
+08:10:59 /v1/messages -> ml-team/opus   (named)
+```
 
-This run asked OTel "small or frontier model?" and sent anything above 0.5 to
-Opus. The routers below learn from data instead. The
-[auto router](https://github.com/modelplaneai/website/tree/main/bench/auto-mode/proxy) is about 70 lines.
+Here the auto router asked OTel "small or frontier model?" and sent anything
+above 0.5 to Opus. The routers below learn from data instead. The
+[auto router](https://github.com/modelplaneai/website/tree/main/bench/auto-mode/proxy)
+is about 70 lines.
 
 ## Types of routers we tried
 
@@ -110,7 +117,7 @@ constraints, a long input, judgment about what's wanted, or over ten minutes
 of expert time.
 
 <details>
-<summary>The questions, word for word</summary>
+<summary>The questions</summary>
 
 | Key | Question |
 |---|---|
@@ -129,25 +136,23 @@ of expert time.
 We compare that with asking for the decision directly, as "small or frontier
 model?" and in a few other forms.
 
-A smoke test on ten requests we wrote shows P(frontier) from the direct
-question:
+We wrote ten requests and sent each through the auto router twice, once with
+OTel deciding and once with karpo-decision 4B:
 
-| Request | OTel 26B | karpo 4B |
-|---|---|---|
-| What is 17 times 23? | 0.00 | 0.02 |
-| Rename a variable in a two-line script | 0.00 | 0.01 |
-| Summarize a paragraph in one sentence | 0.00 | 0.02 |
-| Write a regex for US ZIP codes | 0.00 | 0.12 |
-| SQL for each region's top 3 customers | 0.95 | 0.15 |
-| "Make the dashboard better." | 1.00 | 0.61 |
-| Find and fix an intermittent nil pointer, then run the tests | 1.00 | 0.93 |
-| Prove every finite integral domain is a field | 1.00 | 0.90 |
-| Move duplicated retry logic into one package and update the tests | 1.00 | 0.96 |
-| Plan a zero-downtime GPU migration for 40 deployments | 1.00 | 0.97 |
+![The smoke-test requests sent with model: auto. With OTel 26B deciding, the four simple ones go to MiMo and the other six to Opus, with P(frontier) of 0.00 or 1.00 except 0.95 for the SQL query. With karpo 4B deciding, the same four go to MiMo, the SQL query (0.20) and the vague dashboard request (0.45) also go to MiMo, and four go to Opus.](/blog/auto-mode-on-modelplane/smoke-test.gif)
 
-They agree on the clear cases. OTel answers in 0s and 1s and gets some narrow
-questions wrong, such as saying a two-line rename touches several places;
-karpo hedges. The [full answers](https://github.com/modelplaneai/website/tree/main/bench/auto-mode/examples) cover every question.
+| Decision model | Sent to Opus | Median decision time | Slowest |
+|---|---|---|---|
+| OTel 26B | 60% | 308ms | 783ms |
+| karpo 4B | 40% | 408ms | 989ms |
+
+Both send the simple requests to MiMo and the hard ones to Opus. They split on
+the SQL query and the vague request. OTel answers in 0s and 1s. karpo hedges.
+karpo reads all of a request's questions together, so its answer here, asked
+alone, differs from its answer next to the narrow questions (0.78 against 0.93
+for the nil-pointer fix). Decision times include a port-forward from a laptop
+to the cluster. The [requests and answers](https://github.com/modelplaneai/website/tree/main/bench/auto-mode/examples)
+are in the repo.
 
 ## The benchmark
 

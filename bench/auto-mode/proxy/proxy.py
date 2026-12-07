@@ -49,10 +49,11 @@ class H(http.server.BaseHTTPRequestHandler):
         body = json.loads(raw or b"{}")
         hdr = {"Content-Type": "application/json", "anthropic-version": self.headers.get("anthropic-version", "2023-06-01")}
         if b := self.headers.get("anthropic-beta"): hdr["anthropic-beta"] = b
-        routed, note = body.get("model"), "named"
+        routed, note, extra = body.get("model"), "named", {}
         if body.get("model") == "auto" and self.path.startswith("/v1/messages"):
             t0 = time.perf_counter(); routed, p, pinned = decide(body)
             note = f"auto, P(frontier)={p:.2f}, " + ("pinned" if pinned else f"decided in {1000*(time.perf_counter()-t0):.0f}ms")
+            extra = {"x-auto-p-frontier": f"{p:.4f}", "x-auto-decision-ms": f"{1000*(time.perf_counter()-t0):.0f}" if not pinned else "0"}
             body["model"] = routed
         url, hdr["Authorization"] = FLEET_URL + self.path, f"Bearer {FLEET_TOKEN}"
         print(f"{time.strftime('%H:%M:%S')} {self.path.split('?')[0]} -> {routed:<14} ({note})", file=sys.stderr, flush=True)
@@ -61,6 +62,7 @@ class H(http.server.BaseHTTPRequestHandler):
         self.send_response(up.status if hasattr(up, "status") else up.code)
         for k, v in up.headers.items():
             if k.lower() in ("content-type", "request-id"): self.send_header(k, v)
+        for k, v in extra.items(): self.send_header(k, v)
         self.send_header("x-auto-model", routed); self.send_header("Transfer-Encoding", "chunked"); self.end_headers()
         while chunk := up.read1(65536) if hasattr(up, "read1") else up.read(65536):
             self.wfile.write(b"%x\r\n%s\r\n" % (len(chunk), chunk)); self.wfile.flush()

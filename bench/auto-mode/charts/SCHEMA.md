@@ -17,6 +17,7 @@ summary differs.
          "cpt80": {"est": 0.41, "lo": 0.37, "hi": 0.45},  # cost as a fraction of always-strong; null if never reached
          "cpt50": {"est": 0.22, "lo": 0.19, "hi": 0.25},
          "auc": 0.71,
+         "latency_ms": {"p50": 240, "p95": 410},  # time the router adds per routed request, from the timing stage; null if none
          "curve": [[0.0, 0.0], [0.1, 0.32], ...]}  # [cost fraction, gap recovered], cost ascending
       ]
     }

@@ -28,3 +28,6 @@ It lives here while the post is in draft.
 - `recipes/opus.yaml` fronts Claude Opus as a ModelService backed by
   Anthropic's API, so the gateway routes `ml-team/opus` like any other model.
 - `proxy/gif/` records the post's subagent demo (asciinema, then agg).
+- `examples/smoke.py` sends the smoke-test requests through auto routers and
+  prints each routing decision with its time; `examples/record.sh` records the
+  post's GIF of it.

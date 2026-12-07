@@ -18,15 +18,20 @@ def pct(e):
     return "never reaches 80%" if e is None else f"{e['est']:.0%} ({e['lo']:.0%}–{e['hi']:.0%})"
 
 
+def ms(lat):
+    return "" if lat is None else f"{lat['p50']:.0f} / {lat['p95']:.0f}ms"
+
+
 def table(res):
     rows = [r for r in res["routers"] if r["family"] != "reference"]
     rows.sort(key=lambda r: (r.get("cpt80") is None, (r.get("cpt80") or {}).get("est", 9)))
-    out = ["| Router | Cost at 80% of the gap (95% interval) | Cost at 50% of the gap | Area under the curve |",
-           "|---|---|---|---|"]
+    out = ["| Router | Cost at 80% of the gap (95% interval) | Cost at 50% of the gap | Area under the curve | Decision time p50 / p95 |",
+           "|---|---|---|---|---|"]
     for r in rows:
-        c50 = r.get("cpt50")
+        c50, lat = r.get("cpt50"), r.get("latency_ms")
         out.append(f"| {r['label']} | {pct(r.get('cpt80'))} | {'' if c50 is None else format(c50['est'], '.0%')} | "
-                   f"{'' if r.get('auc') is None else format(r['auc'], '.2f')} |")
+                   f"{'' if r.get('auc') is None else format(r['auc'], '.2f')} | "
+                   f"{ms(lat)} |")
     return "\n".join(out)
 
 
