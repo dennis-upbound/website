@@ -30,8 +30,8 @@ Modelplane already has, and how we chose the router that decides.
 
 {/* AUTO:headline */}
 
-The benchmark and end-to-end runs are still going. Their result goes here when
-they finish.
+Results go here when the runs finish: the cost saving against always using
+Opus on the public benchmark and on our agent tasks, each with its sample size.
 
 {/* /AUTO:headline */}
 
@@ -68,8 +68,8 @@ the hook vLLM Semantic Router uses. For the prototype it's a
 in front of the gateway. Requests that name a model skip it.
 
 An agent sends many requests per conversation. The router picks a model on a
-conversation's first request and pins the conversation to it. No conversation switches
-models mid-task, and its prompt cache stays warm. A conversation too long for
+conversation's first request and pins the conversation to it, so no
+conversation switches models mid-task and its prompt cache stays warm. A conversation too long for
 MiMo's context goes to Opus, and so does one the router fails to decide.
 
 ### Asking a decision model
@@ -110,8 +110,8 @@ OpenAI's Decisions API asks gpt-6-luna the same question as a `choice`.
 A decision model is a model like any other, so it belongs behind a
 ModelService too. The gateway then handles its keys, metrics and fallbacks, and
 swapping one decision model for another changes the ModelService, not the
-router. That takes two things the gateway didn't have, both in
-[modelplane#720](https://github.com/modelplaneai/modelplane/issues/720):
+router. The gateway can't route either kind yet
+([modelplane#720](https://github.com/modelplaneai/modelplane/issues/720)):
 
 - **Hosted:** gpt-6-luna is a ModelEndpoint at OpenAI, set up like Opus.
   Routing OpenAI's `/v1/decisions` needs Envoy AI Gateway 1.3, where Modelplane
@@ -245,8 +245,8 @@ runs. The other decision models score the same task texts differently:
 | Explain how the proxy pins a subagent | 1.00 | 0.24 | 0.46 |
 
 karpo and gpt-6-luna rank the two the right way round, but both scores are on
-the same side of 0.5. The router has to learn
-where to cut from outcomes on the traffic it routes.
+the same side of 0.5. The router has to learn where to cut from outcomes on
+the traffic it routes.
 
 {/* AUTO:takes */}
 
@@ -258,12 +258,11 @@ The same runs with the fitted router: running.
 
 Learning where to cut takes requests where we know how both models did. We
 used them to compare routers that learn, from a CPU classifier to a hosted
-decision model. Every router turns a request into
-signals, such as a category, an embedding or answer probabilities. Signals say
-how hard a request looks, not whether the cheap model will get it right, so
-each router's signals go to the same logistic regression, trained on requests
-where we know how both models did, to predict when the cheap model fails and
-the strong one succeeds. The fine-tuned ModernBERT is trained on that
+decision model. Every router turns a request into signals, such as a category,
+an embedding or answer probabilities. Signals say how hard a request looks,
+not whether the cheap model will get it right. Each router's signals feed the
+same logistic regression, which predicts when the cheap model fails and the
+strong one succeeds. The fine-tuned ModernBERT is trained on that
 prediction end to end instead.
 
 | Type | Router | Signals | Runs on |
@@ -336,11 +335,12 @@ over 400,000 items from 21
 [datasets](https://github.com/ynulihao/LLMRouterBench). We used its pair
 closest to MiMo and Opus, MiMo-7B-RL and GPT-5-chat, priced at MiMo and Opus
 list prices.
+
 MMLU-Pro is out, because Semantic Router's classifier trained on it. After
 removing duplicate prompts, the items both models answered split 60/20/20 into
 train, validation and test. That leaves 2,348 items and a test split of 469, so
-read these results as directional. Thresholds come from validation, test was scored once,
-and intervals are 95% bootstrap intervals resampled within each dataset.
+read these results as directional. Thresholds come from validation, we scored
+the test split once, and intervals are 95% bootstrap intervals resampled within each dataset.
 
 The score is the cost to recover 80% of the quality gap between always cheap
 and always strong, including the router's own cost. It adapts
@@ -452,9 +452,15 @@ Cost per request, the break-even request rate and the added latency: running.
 - **A fixed threshold doesn't carry over to agent traffic.** OTel sent both of
   our Claude Code subagent tasks to Opus, including listing ids in a file. The
   threshold has to be learned from outcomes on the traffic it routes.
-- **Hosted decision APIs come with rate limits.** Our OpenAI account allows 50
-  gpt-6-luna requests a day, which limited how much of the benchmark it could
-  answer.
+- **Hosted decision APIs come with rate limits.** At 50 gpt-6-luna requests a
+  day, it answered only a sample of the benchmark.
+
+## What's next
+
+The router moves into the fleet gateway as an external processor, and the
+gateway learns to route decision models
+([modelplane#720](https://github.com/modelplaneai/modelplane/issues/720)).
+Then auto mode runs inside Modelplane, with no proxy in front.
 
 ## Caveats
 
@@ -483,13 +489,6 @@ Cost per request, the break-even request rate and the added latency: running.
   classified tasks and complexity, and has since moved into NeMo Switchyard.
 - [RouterArena](https://arxiv.org/abs/2510.00202) and LLMRouterBench compare
   routers on shared data.
-
-## What's next
-
-The router moves into the fleet gateway as an external processor, and the
-gateway learns to route decision models
-([modelplane#720](https://github.com/modelplaneai/modelplane/issues/720)).
-Then auto mode runs inside Modelplane, with no proxy in front.
 
 ## Try it
 
