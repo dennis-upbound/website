@@ -76,7 +76,7 @@ An agent sends many requests per conversation. The router picks a model on a
 conversation's first request and pins the conversation to it, so no
 conversation switches models mid-task and its prompt cache stays warm. A
 conversation too long for MiMo's context goes to Opus, and so does one the
-router fails to decide. Keeping it on the replica that holds its cache, not
+router fails to decide. Keeping it on the replica that has its cache, not
 just on its model, needs
 [session affinity](https://github.com/modelplaneai/modelplane/issues/693),
 which Modelplane is designing.
@@ -326,10 +326,9 @@ needs an exact result or specialist knowledge.
 
 </details>
 
-We compare them with the prototype's direct question, asked in each System One
-form: yes/no, a choice between small and frontier, and a score from trivial to
-frontier. Each set of questions goes in its own request, because
-karpo reads a request's questions together. Asked alongside the narrow
+The baseline is the prototype's direct question, in every System One form, from
+yes/no to a score. Each set of questions goes in its own request, because karpo
+reads a request's questions together. Asked alongside the narrow
 questions, its direct answer for the nil-pointer fix is 0.93. Asked alone,
 it's 0.78.
 
@@ -353,20 +352,22 @@ MMLU-Pro is out, because Semantic Router's classifier trained on it. After
 removing duplicate prompts, the items both models answered split 60/20/20 into
 train, validation and test. That leaves 2,348 items and a test split of 469, so
 read these results as directional. Thresholds come from validation, we scored
-the test split once, and intervals are 95% bootstrap intervals resampled within each dataset.
+the test split once, and intervals are 90% paired bootstrap intervals,
+resampled within each dataset.
 
-The score is the cost to recover 80% of the quality gap between always cheap
-and always strong, including the router's own cost. It adapts
-[RouteLLM](https://arxiv.org/abs/2406.18665)'s CPT(80%) from strong-model calls
-to dollars. A GPU router's cost comes from its measured throughput with the
+The score is a router's cost at its chosen threshold, including its own cost,
+and the quality it keeps there, against always using the strong model. We also report the
+cost to recover 80% of the quality gap between always cheap and always strong,
+[RouteLLM](https://arxiv.org/abs/2406.18665)'s CPT(80%) in dollars instead of
+strong-model calls. A GPU router's cost comes from its measured throughput with the
 GPU half busy, and gpt-6-luna's from its token bill. Every router sees the same
 text, cut the same way when it's long.
 
 We wrote the rules down before testing:
 
 - The reported cost uses the threshold chosen on validation.
-- A decision model passes if it's at most 3% of the cost gap worse than tuned
-  Semantic Router, and better than random.
+- A decision model passes if it's no worse than tuned Semantic Router by more
+  than the width of the bootstrap interval, and better than random.
 - Anything else is exploratory.
 
 gpt-6-luna is rate limited to 50 requests a day, so it only answers the direct
@@ -474,6 +475,18 @@ The router moves into the fleet gateway as an external processor, and the
 gateway learns to route decision models
 ([modelplane#720](https://github.com/modelplaneai/modelplane/issues/720)).
 Then auto mode runs inside Modelplane, with no proxy in front.
+
+A fleet has many gateways, and any of them can serve a conversation's next
+turn. We don't plan to share decisions between them. The choice depends only
+on how the conversation starts, so each gateway can ask again and get the same
+answer, as long as the decision model gives the same probabilities every time.
+We'll serve it so a request's answer doesn't depend on what it's batched with,
+and count the conversations that switch models anyway. Its load follows new conversations, not requests. When it's down,
+everything goes to Opus, and Opus's token budget caps what that costs. Each
+fit belongs to one decision model, one model pair and one kind of traffic, and
+goes stale when any of them changes. The hard part is the labels: the gateway
+sees what each choice cost, but not whether MiMo got it right. That has to
+come from callers, and we don't know the best way to collect it yet.
 
 ## Caveats
 
