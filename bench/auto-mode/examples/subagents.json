@@ -1,0 +1,10 @@
+{
+ "status": "not recoverable",
+ "what": "Router log and decision-model scores for the post's two Part 4 subagent tasks (list the request ids in a file; explain how the proxy pins a subagent).",
+ "searched": "the prototype proxy logs (OTel and karpo runs of the smoke test), the e2e proxy logs (SWE-bench subagents only) and the bench job logs; none holds these two task texts or their scores",
+ "post_values_unverified": {
+  "List the request ids in a file": {"otel-26b": 1.00, "karpo-4b": 0.08, "gpt-6-luna": 0.35},
+  "Explain how the proxy pins a subagent": {"otel-26b": 1.00, "karpo-4b": 0.24, "gpt-6-luna": 0.46}
+ },
+ "to_recover": "rerun the two tasks through proxy/proxy.py with ROUTER_LOG set, once per decision model, and replace this file with the log lines"
+}

@@ -1,0 +1,37 @@
+# gpt-6-luna behind a ModelService, as in the post. Create the Secret first:
+#   kubectl -n ml-team create secret generic openai-luna --from-file=api-key=<key file>
+apiVersion: modelplane.ai/v1alpha1
+kind: ModelEndpoint
+metadata:
+  name: openai-luna
+  namespace: ml-team
+  labels:
+    modelplane.ai/model: luna
+    modelplane.ai/provider: openai
+spec:
+  api:
+    prefix: /v1
+    schema: OpenAI
+  credential:
+    method: APIKey
+    apiKey:
+      secretRef:
+        name: openai-luna
+        key: api-key
+  model: gpt-6-luna
+  origin: https://api.openai.com
+---
+apiVersion: modelplane.ai/v1alpha1
+kind: ModelService
+metadata:
+  name: luna
+  namespace: ml-team
+spec:
+  endpoints:
+  - name: openai
+    priority: 0
+    weight: 1
+    selector:
+      matchLabels:
+        modelplane.ai/model: luna
+        modelplane.ai/provider: openai

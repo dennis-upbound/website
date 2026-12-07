@@ -1,0 +1,91 @@
+# MiMo-V2.6-Flash, the cheap model: vLLM 0.31, two Blackwell GPUs in pipeline parallel across two nodes,
+# 262,144-token context (the proxy's CHEAP_MAX_TOKENS). Needs the ModelCache mimo-v2.6-flash.
+apiVersion: modelplane.ai/v1alpha1
+kind: ModelDeployment
+metadata:
+  name: mimo
+  namespace: ml-team
+spec:
+  replicas: 1
+  template:
+    spec:
+      clusterSelector:
+        matchLabels:
+          modelplane.ai/region: us
+      engines:
+      - copies: 1
+        members:
+        - nodeSelector:
+            devices:
+            - count: 1
+              name: gpu
+              selectors:
+              - cel: device.driver == "gpu.nvidia.com" && device.attributes["gpu.nvidia.com"].architecture == "Blackwell"
+          role: Leader
+          template:
+            spec:
+              containers:
+              - command:
+                - /bin/sh
+                - -c
+                - exec vllm serve XiaomiMiMo/MiMo-V2.6-Flash-MOPD --served-model-name=$(MODELPLANE_SERVED_MODEL_NAME) --tensor-parallel-size=1
+                  --pipeline-parallel-size=2 --distributed-executor-backend=mp --nnodes=2 --node-rank=$(MODELPLANE_RANK) --master-addr=$(MODELPLANE_LEADER_ADDRESS)
+                  --trust-remote-code --gpu-memory-utilization=0.95 --max-num-seqs=16 --max-model-len=262144 --language-model-only
+                  --reasoning-parser=mimo --tool-call-parser=mimo --enable-auto-tool-choice --generation-config=vllm --enable-prefix-caching
+                  --enable-prompt-tokens-details '--override-generation-config={"temperature":1.0,"top_p":0.95,"max_new_tokens":32768}'
+                  --disable-access-log-for-endpoints=/metrics --port=8000
+                env:
+                - name: PYTORCH_CUDA_ALLOC_CONF
+                  value: expandable_segments:True
+                - name: VLLM_NO_USAGE_STATS
+                  value: '1'
+                image: vllm/vllm-openai:v0.31.0
+                name: engine
+        - nodeSelector:
+            devices:
+            - count: 1
+              name: gpu
+              selectors:
+              - cel: device.driver == "gpu.nvidia.com" && device.attributes["gpu.nvidia.com"].architecture == "Blackwell"
+          role: Worker
+          template:
+            spec:
+              containers:
+              - command:
+                - /bin/sh
+                - -c
+                - exec vllm serve XiaomiMiMo/MiMo-V2.6-Flash-MOPD --served-model-name=$(MODELPLANE_SERVED_MODEL_NAME) --tensor-parallel-size=1
+                  --pipeline-parallel-size=2 --distributed-executor-backend=mp --nnodes=2 --node-rank=$(MODELPLANE_RANK) --master-addr=$(MODELPLANE_LEADER_ADDRESS)
+                  --trust-remote-code --gpu-memory-utilization=0.95 --max-num-seqs=16 --max-model-len=262144 --language-model-only
+                  --reasoning-parser=mimo --tool-call-parser=mimo --enable-auto-tool-choice --generation-config=vllm --enable-prefix-caching
+                  --enable-prompt-tokens-details '--override-generation-config={"temperature":1.0,"top_p":0.95,"max_new_tokens":32768}'
+                  --disable-access-log-for-endpoints=/metrics --headless
+                env:
+                - name: PYTORCH_CUDA_ALLOC_CONF
+                  value: expandable_segments:True
+                - name: VLLM_NO_USAGE_STATS
+                  value: '1'
+                image: vllm/vllm-openai:v0.31.0
+                name: engine
+          worker:
+            nodes: 1
+        name: mimo
+      modelCacheRef:
+        name: mimo-v2.6-flash
+---
+apiVersion: modelplane.ai/v1alpha1
+kind: ModelService
+metadata:
+  name: mimo
+  namespace: ml-team
+spec:
+  endpoints:
+  - name: mimo
+    priority: 0
+    selector:
+      matchLabels:
+        modelplane.ai/deployment: mimo
+    weight: 1
+  timeouts:
+    idle: 1800s
+    request: 1800s

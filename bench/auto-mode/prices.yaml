@@ -1,0 +1,13 @@
+# List prices, $ per million tokens, for e2e/cost.py. cache_write is the 5-minute write (1.25x input).
+# Opus 5.5: Anthropic pricing (standard, not fast mode). MiMo-V2.6-Flash: Xiaomi on OpenRouter.
+model_price_usd_per_m:
+  ml-team/opus:
+    input: 4.0
+    output: 20.0
+    cache_read: 0.2
+    cache_write: 5.0
+  ml-team/mimo:
+    input: 0.14
+    output: 0.28
+    cache_read: 0.0028
+    cache_write: 0.14
