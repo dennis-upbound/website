@@ -27,16 +27,24 @@ offer a version.
 
 Modelplane doesn't have an auto mode. We built a prototype of one from parts
 Modelplane already has, to show how you could build your own. The cheap model,
-MiMo-V2.6-Flash, and the decision model the router asks are ordinary
-ModelDeployments. Claude Opus 5.5 is a ModelService backed by Anthropic's API.
-The gateway routes all three by name, and a small auto router picks the name.
+[MiMo-V2.6-Flash](https://huggingface.co/XiaomiMiMo/MiMo-V2.6-Flash-MOPD), and
+the decision model the router asks are ordinary
+[ModelDeployments](https://docs.modelplane.ai/models/model-deployment/). Claude Opus 5.5 is a
+[ModelService](https://docs.modelplane.ai/models/model-service/) over a
+[ModelEndpoint](https://docs.modelplane.ai/models/model-endpoint/) at Anthropic's API. The
+[gateway routes](https://docs.modelplane.ai/models/routing/) all three by name, and a small auto router
+picks the name.
 
 Auto mode saves money without losing quality only if the router is accurate, so
 we compared routers. On a CPU we tried prompt features, an embedding, the classifier in
 [vLLM Semantic Router](https://github.com/vllm-project/semantic-router), and a
-ModernBERT classifier fine-tuned on our data. On one GPU we tried decision
-models: karpo-decision from 0.8B to 26B, OTel-2.0-Decision-26B from
-[our last post](/blog/decision-models-on-modelplane), Semantic Router's own d3,
+[ModernBERT](https://huggingface.co/answerdotai/ModernBERT-base) classifier
+fine-tuned on our data. On one GPU we tried decision models:
+[karpo-decision](https://github.com/machinepulse-ai/karpo-decision) from 0.8B
+to 26B,
+[OTel-2.0-Decision-26B](https://huggingface.co/farbodtavakkoli/OTel-2.0-Decision-26B-A4B-4bit)
+from [our last post](/blog/decision-models-on-modelplane), Semantic Router's own
+[d3](https://huggingface.co/vllm-sr/d3),
 and NVIDIA's [Nemotron decision models](TBD) on release day. We scored them on a
 public benchmark and on our own agents' subagent tasks.
 
@@ -46,7 +54,8 @@ TBD: the result in two or three sentences, including where it lost.
 
 ![Auto mode on Modelplane: an auto router in the gateway sends each request to MiMo or Claude Opus](/blog/auto-mode-on-modelplane/auto-mode.svg)
 
-The auto router belongs in Modelplane's fleet gateway as an
+The auto router belongs in Modelplane's
+[fleet gateway](https://docs.modelplane.ai/platform/inference-gateway/) as an
 [Envoy external processor](https://www.envoyproxy.io/docs/envoy/latest/configuration/http/http_filters/ext_proc_filter),
 the same hook vLLM Semantic Router uses. For a request with `model: auto`, it
 asks a decision model whether MiMo will be good enough and rewrites the model
@@ -58,9 +67,12 @@ Requests that name a model skip the auto router. If it fails or times out, the
 request goes to Opus: while the router is down, every request costs Opus
 prices and none gets a weaker answer.
 
-We're trialing the prototype internally on subagents only. Our Claude Code
-sessions keep Opus for the main conversation and send subagents to
-`model: auto` with `CLAUDE_CODE_SUBAGENT_MODEL=auto`. A subagent starts with a
+We're trialing the prototype internally on
+[subagents](https://code.claude.com/docs/en/sub-agents) only. Our Claude Code
+sessions already talk to the gateway through its
+[Anthropic Messages API](https://docs.modelplane.ai/guides/anthropic-messages-api/). They keep Opus for
+the main conversation and send subagents to `model: auto` with
+[`CLAUDE_CODE_SUBAGENT_MODEL=auto`](https://code.claude.com/docs/en/model-config). A subagent starts with a
 fresh context and one task. The auto router picks a model from the subagent's first request and
 keeps it for the rest of the subagent, keyed on its system prompt and first
 message. Neither the subagent nor the main conversation switches models
@@ -93,7 +105,7 @@ which is trained end to end on that prediction.
 | Type | Router | Signals | Runs on |
 |---|---|---|---|
 | Features | Prompt features | Length, code blocks, tool mentions, turns | CPU |
-| Embedding | BGE | A frozen BGE embedding of the request | CPU |
+| Embedding | [BGE](https://huggingface.co/BAAI/bge-small-en-v1.5) | A frozen BGE embedding of the request | CPU |
 | Classifier | Semantic Router | Its ModernBERT category and embedding | CPU |
 | Trained classifier | Fine-tuned ModernBERT | The request text itself | CPU |
 | Decision model | karpo, OTel, Nemotron, Semantic Router d3 | Answer probabilities for our questions | One GPU |
@@ -106,7 +118,9 @@ that knows every outcome, which shows the most routing could save.
 ### Asking a decision model
 
 A decision model answers typed questions about a text with a probability for
-each option, through vLLM's System One API (`/v1/systemone`). One request
+each option, through vLLM's
+[System One API](https://github.com/vllm-project/vllm/blob/main/docs/models/structured_decisions_models.md)
+(`/v1/systemone`). One request
 carries the text and every question, and the model reads the text once. Our
 last post found that narrow questions beat asking for the decision, so these
 are the questions:
@@ -165,7 +179,8 @@ cover all nine questions.
 
 ## The benchmark
 
-[LLMRouterBench](https://arxiv.org/abs/2601.07206) records how 33 models did on
+[LLMRouterBench](https://arxiv.org/abs/2601.07206)
+([data](https://github.com/ynulihao/LLMRouterBench)) records how 33 models did on
 over 400,000 items from 21 datasets. We used its pair closest to MiMo and Opus
 (TBD: names) and dropped MMLU-Pro, which Semantic Router's classifier trained
 on. The rest splits 60/20/20 into train, validation and test, with at least
