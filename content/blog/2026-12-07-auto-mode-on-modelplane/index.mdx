@@ -308,12 +308,12 @@ The size curve, from karpo-decision 0.8B to 31B: next.
 ### End to end
 
 The benchmark scores routing decisions against stored outcomes. To check that
-auto mode holds up on real work, we run public
+auto mode holds up on real work, we run Claude Code on public
 [SWE-bench Verified](https://www.swebench.com/) tasks as
-[Inspect](https://inspect.aisi.org.uk/) evals with an agent that hands subtasks
-to subagents. Each task runs with every subagent on MiMo, on Opus, and on
-`model: auto`, and its own tests decide pass or fail. The Inspect tasks are in
-[the repo](https://github.com/modelplaneai/website/tree/main/bench/auto-mode)
+[Inspect](https://inspect.aisi.org.uk/) evals, each in its own container. The
+main conversation is always Opus. Subagents run on Opus, on MiMo, or on
+`model: auto`, and each task's own tests decide pass or fail. The Inspect tasks
+are in [the repo](https://github.com/modelplaneai/website/tree/main/bench/auto-mode)
 so anyone can rerun them.
 
 {/* AUTO:table-e2e */}
