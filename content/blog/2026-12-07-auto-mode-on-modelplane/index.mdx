@@ -19,13 +19,18 @@ Most requests an agent sends don't need the strongest model. Auto mode lets a
 caller send `model: auto` and leave the choice to the platform: each request
 goes to a cheap model when that's good enough and to a strong one when it
 isn't. The hard part is knowing which requests are which before you send them.
+[Cursor](https://cursor.com/guides/model-routing),
+[OpenRouter](https://openrouter.ai/blog/announcements/model-router-benchmarks/),
+[Cloudflare](https://blog.cloudflare.com/auto-router/) and
+[LiteLLM](https://docs.litellm.ai/blog/auto-router-cost-quality-benchmark) each
+offer a version of it.
 
-We prototyped auto mode on Modelplane, routing between GLM and Claude Opus, and
-tried several ways to make the call:
-[vLLM Semantic Router](https://github.com/vllm-project/semantic-router), the
-decision models from [our last post](/blog/decision-models-on-modelplane),
-NVIDIA's new [Nemotron decision models](TBD) on the day they came out, and
-simpler routers that run on a CPU.
+We prototyped auto mode on Modelplane, routing between GLM-5.3 and Claude Opus
+5.5. For the router we compared the classifier in
+[vLLM Semantic Router](https://github.com/vllm-project/semantic-router), an
+embedding, and the decision models from
+[our last post](/blog/decision-models-on-modelplane) at sizes from 0.8B to 26B,
+plus NVIDIA's new [Nemotron decision models](TBD) on the day they came out.
 
 TBD: the result in two or three sentences, including where it lost.
 
@@ -53,14 +58,14 @@ learned, from requests where we know how GLM and Opus both did, how its signals
 predict that GLM fails and Opus succeeds. The learning step and the examples
 are the same for all of them. Only the signals differ.
 
-| Router | What it looks at | Runs on |
-|---|---|---|
-| Prompt features | Length, code blocks, tool mentions, turns | CPU |
-| Sentence embedding | A frozen BGE embedding of the request | CPU |
-| Semantic Router classifier | Its ModernBERT category and embedding | CPU |
-| Semantic Router d3 | Semantic Router's own decision model, asked our questions | One GPU |
-| Decision models | Answers to yes or no questions about the request | One GPU |
-| Large model | A large open model asked the same questions | Several GPUs |
+| Router | Type | What it looks at | Runs on |
+|---|---|---|---|
+| Prompt features | Features | Length, code blocks, tool mentions, turns | CPU |
+| BGE | Embedding | A frozen BGE embedding of the request | CPU |
+| Semantic Router | Classifier | Its ModernBERT category and embedding | CPU |
+| Semantic Router d3 | Decision model | Our questions, asked of Semantic Router's own decision model | One GPU |
+| karpo, OTel, Nemotron | Decision model | Answers to yes or no questions about the request | One GPU |
+| Large model | Large model | The same questions, asked of a large open model | Several GPUs |
 
 We also show two references that aren't routers: random routing, which
 [many routers fail to beat](https://arxiv.org/abs/2610.02762), and an oracle
@@ -95,12 +100,23 @@ fast model and a frontier model. Other ways of asking we tried:
   categories.
 
 We tried karpo-decision from 0.8B to 26B, OTel-2.0-Decision-26B-A4B from our
-last post, and Nemotron. TBD: one line on how each is served.
+last post, Semantic Router's d3, and Nemotron. OTel and d3 run on vLLM 0.34,
+which serves System One natively, with
+[raw logprobs](https://github.com/vllm-project/vllm/blob/main/docs/models/structured_decisions_models.md)
+so sampling settings don't reshape the probabilities, and prefix caching so the
+shared instructions are read once. karpo-decision scores every option through a
+readout layer in one forward pass instead of generating an answer, so it runs
+on its own server from the karpo-decision repo, one request at a time per GPU.
 
 ## The benchmark
 
-TBD: [LLMRouterBench](https://arxiv.org/abs/2601.07206), every dataset except
-MMLU-Pro, the model pair closest to GLM and Opus, train/validation/test sizes.
+[LLMRouterBench](https://arxiv.org/abs/2601.07206) records how 33 models did
+on over 400,000 items from 21 datasets. We took the pair in its pool closest to
+GLM and Opus (TBD: names) and dropped MMLU-Pro, because Semantic Router's
+classifier learned its categories from it. A 60/20/20 split of the rest gives
+train, validation and test sets, with at least 2,000 test items. Every router
+learns on train and is tuned on validation. Test is opened once. Intervals come from a
+paired bootstrap over the test items.
 
 {/* AUTO:benchmark */}
 
@@ -132,7 +148,7 @@ asking.
 
 {/* /AUTO:chart-asking */}
 
-TBD: decision model sizes as a curve.
+TBD: the size curve, from karpo-decision 0.8B to 26B.
 
 {/* AUTO:chart-sizes */}
 
@@ -144,8 +160,15 @@ TBD: deployed on day 0, the same questions, results.
 
 ## On our own agent traffic
 
-TBD: about N subagent tasks from our own agents, each rerun on GLM and Opus and
-graded by its checks. Direction and intervals, not a verdict.
+Benchmark items are single questions with one right answer. Agent work isn't.
+We took subagent tasks our own agents spawned whose results a script can check,
+such as tests passing. Each whole subagent reran in a fresh worktree, three
+times on GLM and once on Opus, and the task's checks scored every run. GLM gets
+partial credit when it passes one or two of its three runs. The prompts and
+outputs stay on our cluster.
+
+TBD (task count). The set is small and comes from one team, so it shows direction,
+not a verdict.
 
 {/* AUTO:chart-agent */}
 
@@ -157,14 +180,39 @@ graded by its checks. Direction and intervals, not a verdict.
 
 ## What it costs to run
 
-TBD: router cost per request at 10% and 50% GPU utilization and the break-even
-request rate. Compare with Semantic Router's classifier on a CPU.
+A router has to save more than it costs. For each GPU router we
+measured GPU-seconds per request with the GPU 10% and 50% busy, priced at TBD
+per GPU-hour. From that follows the request rate above which its savings exceed
+its cost. For comparison, we ran
+Semantic Router's classifier on a CPU pod.
+
+TBD: the numbers.
 
 ## Caveats
 
-TBD: public benchmarks the decision models may have seen; a small agent-traffic
-set from one team. Every router needs retraining for a new model pair.
+- The decision models may have seen these benchmark datasets in training, and
+  possibly LLMRouterBench itself. The CPU routers learned only from our train
+  split.
+- The benchmark pair is the closest LLMRouterBench has, not GLM and Opus.
+- The agent traffic is small and from one team.
+- Every router learns one model pair. Swap GLM or Opus and you refit it.
+- karpo-decision's server is a prototype.
+
+## Related work
+
+[RouteLLM](https://lmsys.org/blog/2024-07-01-routellm) trained routers on
+preference data and introduced the cost-to-recover-quality measure we use.
+vLLM Semantic Router ([blog](https://vllm.ai/blog/2025-09-11-semantic-router),
+[paper](https://arxiv.org/abs/2510.08731)) classifies each request with
+ModernBERT and routes by category.
+[Arch-Router](https://arxiv.org/abs/2506.16655) maps requests to routing
+policies the operator writes. NVIDIA's
+[LLM Router blueprint](https://developer.nvidia.com/blog/deploying-the-nvidia-ai-blueprint-for-cost-efficient-llm-routing/)
+classified tasks and complexity before it moved into NeMo Switchyard.
+LLMRouterBench and [RouterArena](https://arxiv.org/abs/2510.00202) compare many
+routers on shared data.
 
 ## Try it
 
-TBD: link to the bench script, the recipes and the question list.
+The bench script, the question list, the ModelDeployment recipes for each
+decision model and the plotting code are in TBD (repo link).
