@@ -410,14 +410,16 @@ when a subagent returns. On a fail it moves the conversation's pin to Opus and
 blocks the stop with the reason. The subagent then carries on with Opus and
 the failure in view. That's what we measure next, and we have no results for it yet.
 
-Any harness that can set a base URL and model name can use `model: auto`.
-Savings depend on a cheap role to point at it, such as Claude Code subagents,
+Any harness that sets a base URL and model name can use `model: auto`.
+Savings depend on a cheap role to route, such as Claude Code subagents,
 Aider's [weak and editor models](https://aider.chat/docs/config/options.html)
-or OpenCode's [per-agent models](https://opencode.ai/docs/agents/). A harness
-with one model routes whole sessions, which pays less. The pin needs a stable
-conversation key, so a harness that rewrites its system prompt each turn needs
-a session id instead. Gateway-side checks work with any harness, but end-of-task
-hooks vary by harness. We've measured only Claude Code.
+or OpenCode's [per-agent models](https://opencode.ai/docs/agents/). Harnesses
+with one model route whole sessions, which pays less. Modelplane's
+[session affinity](https://github.com/modelplaneai/modelplane/issues/693)
+design keys a conversation on the session id Claude Code, Codex or OpenCode
+sends, or on how it starts, and the pin would share that key. Gateway checks
+work with any harness, and end-of-task hooks vary. We've measured only Claude
+Code.
 
 Latency comes from the decision call, once per subagent (see
 [Router cost](#router-cost)), with a median of 308ms for OTel-Decision in the
