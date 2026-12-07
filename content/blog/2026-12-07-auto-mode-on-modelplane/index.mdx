@@ -247,8 +247,8 @@ are in the repo.
 We want auto mode for [subagents](https://code.claude.com/docs/en/sub-agents)
 first. The main conversation stays on Opus, and the sessions set
 [`CLAUDE_CODE_SUBAGENT_MODEL=auto`](https://code.claude.com/docs/en/model-config).
-A subagent's task is written by the main agent, which makes it longer and more
-careful than a person's request. We had Claude Code start two subagents: one
+The main agent writes a subagent's task, so it's longer and more detailed than
+a person's request. We had Claude Code start two subagents: one
 to list the request ids in a file, one to explain how the proxy pins a
 subagent to a model. With OTel deciding, both went to Opus in each of three
 runs. The other decision models score the same task texts differently:
@@ -300,8 +300,8 @@ on release day. The CPU routers include the classifier in
 [vLLM Semantic Router](https://github.com/vllm-project/semantic-router).
 
 Random routing, which
-[many routers fail to beat](https://arxiv.org/abs/2610.02762), and an oracle
-that knows every outcome bracket them.
+[many routers fail to beat](https://arxiv.org/abs/2610.02762), is the floor.
+An oracle that knows every outcome is the ceiling.
 
 ### How we ask a decision model
 
@@ -378,13 +378,12 @@ We wrote the rules down before testing:
   than the width of the bootstrap interval, and better than random.
 - Anything else is exploratory.
 
-We broke one of them. Our preregistered routers ranked requests by how likely
-the cheap model was to fail, and ignored what the strong model would cost. The
-requests a cheap model fails are often the ones where the strong model writes
-long, expensive answers, so on the first test run every router, ours and the
-baselines, landed near random in dollars, though they predicted failures well.
-Adding the cost prediction fixed it for every router alike. We found it by
-looking at the test split. The results below are exploratory, and the
+We changed one after seeing the test split. The preregistered routers ranked
+requests by how likely the cheap model was to fail and ignored what the strong
+model would charge. The strong model often writes its longest answers for the
+requests the cheap model fails, so in dollars every router scored close to
+random. Each router now also predicts the strong model's cost. Because we
+changed it after looking at test, the results below are exploratory. The
 [preregistration](https://github.com/modelplaneai/website/tree/main/bench/auto-mode)
 records the change and the first run.
 
@@ -473,22 +472,19 @@ Cost per request, the break-even request rate and the added latency: running.
 
 {/* /AUTO:summary */}
 
-- **A decision model can sit behind a ModelService like any other model.** A
-  hosted one needs Agent Router 1.3, and a self-hosted one needs one more
-  API schema in Modelplane
+- **Decision models fit behind a ModelService.** A hosted one needs Agent
+  Router 1.3. A self-hosted one also needs a System One schema in Modelplane
   ([modelplane#720](https://github.com/modelplaneai/modelplane/issues/720)).
-- **OTel's answers depended on how we framed the request.** Sent as
-  a bare string, OTel followed the math prompts' own answer format and put almost
-  no probability on our labels. Sent as a JSON object with its decision-function
-  instruction, it answered.
-- **A fixed threshold doesn't carry over to agent traffic.** OTel sent both of
-  our Claude Code subagent tasks to Opus, including listing ids in a file. The
-  threshold has to be learned from outcomes on the traffic it routes.
-- **Route on gain per dollar, not on difficulty.** The requests a cheap model
-  fails tend to be the ones a strong model charges most for. A router that
-  only predicts failure sends those first and saves little.
-- **Hosted decision APIs come with rate limits.** At 50 gpt-6-luna requests a
-  day, it answered only a sample of the benchmark.
+- **Framing changes the answer.** Sent as a bare string, OTel answered in the
+  math prompt's own format. Sent as a JSON state with its instruction, it
+  answered our question.
+- **A fixed threshold doesn't carry over.** With a 0.5 threshold, OTel sent
+  both Claude Code subagent tasks to Opus, including one that lists ids in a
+  file.
+- **Route on gain per dollar.** The strong model often charges most for the requests
+  the cheap model fails. Predicting failure alone saves little.
+- **Hosted decision APIs are rate limited.** gpt-6-luna's 50 requests a day
+  covered only a sample of the benchmark.
 
 ## What's next
 
