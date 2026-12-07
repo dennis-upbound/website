@@ -30,15 +30,13 @@ benchmarked routers for it. Our target is to keep 90% of the tasks Opus solves.
 
 {/* AUTO:headline */}
 
-On LLMRouterBench, with open and GPT-5 models in place of MiMo and Opus,
-learned routers keep 90% of what the strong model solves for 26 to 42% less
-than always using it. Random routing saves 12 to 16%. Off the shelf, the
-decision models don't beat Semantic Router's trained classifier: they lead on
-one pair (31% against 26%) and match or trail it on the larger one (38 to 42%
-against 42%), and the intervals overlap. Keeping 99% saves almost nothing. An
-oracle saves 61 to 70%, so a router that learns from routing outcomes has room
-to grow, and fine-tuning a decision model on these labels is our next
-experiment. SWE-bench Verified is running.
+On LLMRouterBench, keeping 90% of what the strong model solves, the best
+learned router saves about 2.6 times what random routing does: 31% against 12%
+on one pair of models and 42% against 16% on the other. Keeping 99% saves 3%
+at most, and our samples can't show 99.9%. Off the shelf, the decision models
+don't beat Semantic Router's trained classifier. An oracle saves 61 to 70%, so
+fine-tuning a decision model on these outcomes is our next experiment.
+SWE-bench Verified is running.
 
 {/* /AUTO:headline */}
 
