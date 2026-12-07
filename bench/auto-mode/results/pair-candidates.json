@@ -1,0 +1,794 @@
+{
+ "DeepHermes-3-Llama-3-8B-Preview": {
+  "bench_datasets_covered": [
+   "aime",
+   "arenahard",
+   "gpqa",
+   "humaneval",
+   "livecodebench",
+   "livemathbench"
+  ],
+  "cap_share_all": 0.01370568174506145,
+  "cap_share_ours": 0.025979557069846677,
+  "cap_tokens": 32752,
+  "n_all": 15541,
+  "n_ours": 2348,
+  "open_weights": true,
+  "openrouter": null,
+  "pass_all": 0.40512193552538445,
+  "pass_ours": 0.13287904599659284,
+  "usd_per_m": null
+ },
+ "DeepSeek-R1-0528-Qwen3-8B": {
+  "bench_datasets_covered": [
+   "aime",
+   "arenahard",
+   "gpqa",
+   "humaneval",
+   "livecodebench",
+   "livemathbench"
+  ],
+  "cap_share_all": 0.013383952126632778,
+  "cap_share_ours": 0.07495741056218058,
+  "cap_tokens": 32712,
+  "n_all": 15541,
+  "n_ours": 2348,
+  "open_weights": true,
+  "openrouter": null,
+  "pass_all": 0.6404349784441156,
+  "pass_ours": 0.48701022146507666,
+  "usd_per_m": null
+ },
+ "DeepSeek-R1-Distill-Qwen-7B": {
+  "bench_datasets_covered": [
+   "aime",
+   "arenahard",
+   "gpqa",
+   "humaneval",
+   "livecodebench",
+   "livemathbench"
+  ],
+  "cap_share_all": 0.036870214271925876,
+  "cap_share_ours": 0.23211243611584328,
+  "cap_tokens": 32748,
+  "n_all": 15541,
+  "n_ours": 2348,
+  "open_weights": true,
+  "openrouter": null,
+  "pass_all": 0.477704137442893,
+  "pass_ours": 0.2989778534923339,
+  "usd_per_m": null
+ },
+ "Fin-R1": {
+  "bench_datasets_covered": [
+   "aime",
+   "arenahard",
+   "gpqa",
+   "humaneval",
+   "livecodebench",
+   "livemathbench"
+  ],
+  "cap_share_all": 0.05540184029341741,
+  "cap_share_ours": 0.16226575809199317,
+  "cap_tokens": 8144,
+  "n_all": 15541,
+  "n_ours": 2348,
+  "open_weights": true,
+  "openrouter": null,
+  "pass_all": 0.49810179525127085,
+  "pass_ours": 0.16482112436115842,
+  "usd_per_m": null
+ },
+ "GLM-Z1-9B-0414": {
+  "bench_datasets_covered": [
+   "aime",
+   "arenahard",
+   "gpqa",
+   "humaneval",
+   "livecodebench",
+   "livemathbench"
+  ],
+  "cap_share_all": 0.03809278682195483,
+  "cap_share_ours": 0.08773424190800681,
+  "cap_tokens": 32754,
+  "n_all": 15541,
+  "n_ours": 2348,
+  "open_weights": true,
+  "openrouter": null,
+  "pass_all": 0.6236406923621388,
+  "pass_ours": 0.481473594548552,
+  "usd_per_m": null
+ },
+ "Intern-S1-mini": {
+  "bench_datasets_covered": [
+   "aime",
+   "arenahard",
+   "gpqa",
+   "humaneval",
+   "livecodebench",
+   "livemathbench"
+  ],
+  "cap_share_all": 0.18229200180168587,
+  "cap_share_ours": 0.42163543441226575,
+  "cap_tokens": 32687,
+  "n_all": 15541,
+  "n_ours": 2348,
+  "open_weights": true,
+  "openrouter": null,
+  "pass_all": 0.5859339810822984,
+  "pass_ours": 0.30579216354344124,
+  "usd_per_m": null
+ },
+ "Llama-3.1-8B-Instruct": {
+  "bench_datasets_covered": [
+   "aime",
+   "arenahard",
+   "gpqa",
+   "humaneval",
+   "livecodebench",
+   "livemathbench"
+  ],
+  "cap_share_all": 0.0475516376037578,
+  "cap_share_ours": 0.06729131175468483,
+  "cap_tokens": 8147,
+  "n_all": 15541,
+  "n_ours": 2348,
+  "open_weights": true,
+  "openrouter": "meta-llama/llama-3.1-8b-instruct",
+  "pass_all": 0.4441155652789396,
+  "pass_ours": 0.16588586030664396,
+  "usd_per_m": [
+   0.05,
+   0.08
+  ]
+ },
+ "Llama-3.1-8B-UltraMedical": {
+  "bench_datasets_covered": [
+   "aime",
+   "arenahard",
+   "gpqa",
+   "humaneval",
+   "livecodebench",
+   "livemathbench"
+  ],
+  "cap_share_all": 0.010488385560774725,
+  "cap_share_ours": 0.022998296422487224,
+  "cap_tokens": 8156,
+  "n_all": 15541,
+  "n_ours": 2348,
+  "open_weights": true,
+  "openrouter": null,
+  "pass_all": 0.3954700469725243,
+  "pass_ours": 0.14267461669505963,
+  "usd_per_m": null
+ },
+ "Llama-3.1-Nemotron-Nano-8B-v1": {
+  "bench_datasets_covered": [
+   "aime",
+   "arenahard",
+   "gpqa",
+   "humaneval",
+   "livecodebench",
+   "livemathbench"
+  ],
+  "cap_share_all": 0.14072453510070138,
+  "cap_share_ours": 0.338160136286201,
+  "cap_tokens": 8171,
+  "n_all": 15541,
+  "n_ours": 2348,
+  "open_weights": true,
+  "openrouter": null,
+  "pass_all": 0.4055723569911846,
+  "pass_ours": 0.3364565587734242,
+  "usd_per_m": null
+ },
+ "MiMo-7B-RL-0530": {
+  "bench_datasets_covered": [
+   "aime",
+   "arenahard",
+   "gpqa",
+   "humaneval",
+   "livecodebench",
+   "livemathbench"
+  ],
+  "cap_share_all": 0.6944855543401326,
+  "cap_share_ours": 0.9335604770017035,
+  "cap_tokens": 2048,
+  "n_all": 15541,
+  "n_ours": 2348,
+  "open_weights": true,
+  "openrouter": null,
+  "pass_all": 0.3134289942732128,
+  "pass_ours": 0.09667802385008518,
+  "usd_per_m": null
+ },
+ "MiniCPM4.1-8B": {
+  "bench_datasets_covered": [
+   "aime",
+   "arenahard",
+   "gpqa",
+   "humaneval",
+   "livecodebench",
+   "livemathbench"
+  ],
+  "cap_share_all": 0.04870986423010102,
+  "cap_share_ours": 0.2074105621805792,
+  "cap_tokens": 32751,
+  "n_all": 15541,
+  "n_ours": 2348,
+  "open_weights": true,
+  "openrouter": null,
+  "pass_all": 0.589923428350814,
+  "pass_ours": 0.4559199318568995,
+  "usd_per_m": null
+ },
+ "NVIDIA-Nemotron-Nano-9B-v2": {
+  "bench_datasets_covered": [
+   "aime",
+   "arenahard",
+   "gpqa",
+   "humaneval",
+   "livecodebench",
+   "livemathbench"
+  ],
+  "cap_share_all": 0.02985650859018081,
+  "cap_share_ours": 0.14310051107325383,
+  "cap_tokens": 32680,
+  "n_all": 15541,
+  "n_ours": 2348,
+  "open_weights": true,
+  "openrouter": null,
+  "pass_all": 0.629174441799112,
+  "pass_ours": 0.47103918228279384,
+  "usd_per_m": null
+ },
+ "OpenThinker3-7B": {
+  "bench_datasets_covered": [
+   "aime",
+   "arenahard",
+   "gpqa",
+   "humaneval",
+   "livecodebench",
+   "livemathbench"
+  ],
+  "cap_share_all": 0.0635737726015057,
+  "cap_share_ours": 0.0975298126064736,
+  "cap_tokens": 32729,
+  "n_all": 15541,
+  "n_ours": 2348,
+  "open_weights": true,
+  "openrouter": null,
+  "pass_all": 0.3907727945434657,
+  "pass_ours": 0.2817291311754685,
+  "usd_per_m": null
+ },
+ "Qwen2.5-Coder-7B-Instruct": {
+  "bench_datasets_covered": [
+   "aime",
+   "arenahard",
+   "gpqa",
+   "humaneval",
+   "livecodebench",
+   "livemathbench"
+  ],
+  "cap_share_all": 0.0028312206421723185,
+  "cap_share_ours": 0.0038330494037478705,
+  "cap_tokens": 32718,
+  "n_all": 15541,
+  "n_ours": 2348,
+  "open_weights": true,
+  "openrouter": null,
+  "pass_all": 0.4772537159770929,
+  "pass_ours": 0.24275979557069846,
+  "usd_per_m": null
+ },
+ "Qwen3-8B": {
+  "bench_datasets_covered": [
+   "aime",
+   "arenahard",
+   "gpqa",
+   "humaneval",
+   "livecodebench",
+   "livemathbench"
+  ],
+  "cap_share_all": 0.022392381442635608,
+  "cap_share_ours": 0.07708688245315162,
+  "cap_tokens": 32745,
+  "n_all": 15541,
+  "n_ours": 2348,
+  "open_weights": true,
+  "openrouter": null,
+  "pass_all": 0.6653368509104948,
+  "pass_ours": 0.532793867120954,
+  "usd_per_m": null
+ },
+ "claude-opus-4.1": {
+  "bench_datasets_covered": [],
+  "cap_share_all": 0.002,
+  "cap_share_ours": null,
+  "cap_tokens": 21960,
+  "n_all": 500,
+  "n_ours": 0,
+  "open_weights": false,
+  "openrouter": "anthropic/claude-opus-4.1",
+  "pass_all": 0.416,
+  "pass_ours": null,
+  "usd_per_m": [
+   15.0,
+   75.0
+  ]
+ },
+ "claude-sonnet-4": {
+  "bench_datasets_covered": [
+   "aime",
+   "arenahard",
+   "gpqa",
+   "livecodebench",
+   "livemathbench"
+  ],
+  "cap_share_all": 6.411489388985061e-05,
+  "cap_share_ours": 0.0004580852038479157,
+  "cap_tokens": 32000,
+  "n_all": 15597,
+  "n_ours": 2183,
+  "open_weights": false,
+  "openrouter": null,
+  "pass_all": 0.3994357889337693,
+  "pass_ours": 0.5748969308291342,
+  "usd_per_m": null
+ },
+ "cogito-v1-preview-llama-8B": {
+  "bench_datasets_covered": [
+   "aime",
+   "arenahard",
+   "gpqa",
+   "humaneval",
+   "livecodebench",
+   "livemathbench"
+  ],
+  "cap_share_all": 0.011196190721317804,
+  "cap_share_ours": 0.01788756388415673,
+  "cap_tokens": 32739,
+  "n_all": 15541,
+  "n_ours": 2348,
+  "open_weights": true,
+  "openrouter": null,
+  "pass_all": 0.4959783797696416,
+  "pass_ours": 0.1890971039182283,
+  "usd_per_m": null
+ },
+ "deepseek-r1-0528": {
+  "bench_datasets_covered": [
+   "aime",
+   "arenahard",
+   "gpqa",
+   "livecodebench",
+   "livemathbench"
+  ],
+  "cap_share_all": 0.030839263961018146,
+  "cap_share_ours": 0.044413919413919416,
+  "cap_tokens": 34976,
+  "n_all": 15597,
+  "n_ours": 2184,
+  "open_weights": true,
+  "openrouter": "deepseek/deepseek-r1-0528",
+  "pass_all": 0.48227223183945633,
+  "pass_ours": 0.7438186813186813,
+  "usd_per_m": [
+   0.5,
+   2.15
+  ]
+ },
+ "deepseek-v3-0324": {
+  "bench_datasets_covered": [
+   "aime",
+   "arenahard",
+   "gpqa",
+   "livecodebench",
+   "livemathbench"
+  ],
+  "cap_share_all": 0.00012822978777970122,
+  "cap_share_ours": 0.0,
+  "cap_tokens": 20975,
+  "n_all": 15597,
+  "n_ours": 2184,
+  "open_weights": true,
+  "openrouter": "deepseek/deepseek-chat-v3-0324",
+  "pass_all": 0.4196960954029621,
+  "pass_ours": 0.6286630036630036,
+  "usd_per_m": [
+   0.25,
+   1.0
+  ]
+ },
+ "deepseek-v3.1-terminus": {
+  "bench_datasets_covered": [
+   "aime",
+   "arenahard",
+   "gpqa",
+   "livecodebench",
+   "livemathbench"
+  ],
+  "cap_share_all": 0.0003677552221241542,
+  "cap_share_ours": 0.0013736263736263737,
+  "cap_tokens": 10072,
+  "n_all": 13596,
+  "n_ours": 2184,
+  "open_weights": true,
+  "openrouter": "deepseek/deepseek-v3.1-terminus",
+  "pass_all": 0.446087084436599,
+  "pass_ours": 0.6776556776556777,
+  "usd_per_m": [
+   0.27,
+   1.0
+  ]
+ },
+ "gemini-2.5-flash": {
+  "bench_datasets_covered": [
+   "aime",
+   "arenahard",
+   "gpqa",
+   "livecodebench",
+   "livemathbench"
+  ],
+  "cap_share_all": 0.01769571071359877,
+  "cap_share_ours": 0.010073260073260074,
+  "cap_tokens": 68462,
+  "n_all": 15597,
+  "n_ours": 2184,
+  "open_weights": false,
+  "openrouter": null,
+  "pass_all": 0.43630185292043344,
+  "pass_ours": 0.5986721611721612,
+  "usd_per_m": null
+ },
+ "gemini-2.5-pro": {
+  "bench_datasets_covered": [
+   "aime",
+   "arenahard",
+   "gpqa",
+   "livecodebench",
+   "livemathbench"
+  ],
+  "cap_share_all": 0.00012822978777970122,
+  "cap_share_ours": 0.0,
+  "cap_tokens": 49733,
+  "n_all": 15597,
+  "n_ours": 2184,
+  "open_weights": false,
+  "openrouter": null,
+  "pass_all": 0.5974866961595179,
+  "pass_ours": 0.7749542124542125,
+  "usd_per_m": null
+ },
+ "gemma-2-9b-it": {
+  "bench_datasets_covered": [
+   "aime",
+   "arenahard",
+   "gpqa",
+   "humaneval",
+   "livecodebench",
+   "livemathbench"
+  ],
+  "cap_share_all": 6.43459236857345e-05,
+  "cap_share_ours": 0.0,
+  "cap_tokens": 8077,
+  "n_all": 15541,
+  "n_ours": 2348,
+  "open_weights": true,
+  "openrouter": null,
+  "pass_all": 0.48716298822469595,
+  "pass_ours": 0.1899488926746167,
+  "usd_per_m": null
+ },
+ "glm-4-9b-chat": {
+  "bench_datasets_covered": [
+   "aime",
+   "arenahard",
+   "gpqa",
+   "humaneval",
+   "livecodebench",
+   "livemathbench"
+  ],
+  "cap_share_all": 0.01113184479763207,
+  "cap_share_ours": 0.019165247018739354,
+  "cap_tokens": 32737,
+  "n_all": 15541,
+  "n_ours": 2348,
+  "open_weights": true,
+  "openrouter": null,
+  "pass_all": 0.47332861463226306,
+  "pass_ours": 0.17632027257240204,
+  "usd_per_m": null
+ },
+ "glm-4.6": {
+  "bench_datasets_covered": [
+   "aime",
+   "arenahard",
+   "gpqa",
+   "livecodebench",
+   "livemathbench"
+  ],
+  "cap_share_all": 0.046611527857921393,
+  "cap_share_ours": 0.020604395604395604,
+  "cap_tokens": 65536,
+  "n_all": 15597,
+  "n_ours": 2184,
+  "open_weights": true,
+  "openrouter": "z-ai/glm-4.6",
+  "pass_all": 0.4452779380650125,
+  "pass_ours": 0.6588827838827839,
+  "usd_per_m": [
+   0.5,
+   2.0
+  ]
+ },
+ "glm-4.6-3888": {
+  "bench_datasets_covered": [
+   "arenahard"
+  ],
+  "cap_share_all": 0.03333333333333333,
+  "cap_share_ours": 0.03333333333333333,
+  "cap_tokens": 65536,
+  "n_all": 750,
+  "n_ours": 750,
+  "open_weights": true,
+  "openrouter": null,
+  "pass_all": 0.738,
+  "pass_ours": 0.738,
+  "usd_per_m": null
+ },
+ "gpt-4.1": {
+  "bench_datasets_covered": [
+   "aime",
+   "gpqa",
+   "humaneval",
+   "livecodebench",
+   "livemathbench"
+  ],
+  "cap_share_all": 0.00038476337052712584,
+  "cap_share_ours": 0.0006257822277847309,
+  "cap_tokens": 12257,
+  "n_all": 2599,
+  "n_ours": 1598,
+  "open_weights": false,
+  "openrouter": "openai/gpt-4.1",
+  "pass_all": 0.6721816083108888,
+  "pass_ours": 0.5963704630788486,
+  "usd_per_m": [
+   2.0,
+   8.0
+  ]
+ },
+ "gpt-5": {
+  "bench_datasets_covered": [
+   "aime",
+   "arenahard",
+   "gpqa",
+   "livecodebench",
+   "livemathbench"
+  ],
+  "cap_share_all": 0.00019234468166955183,
+  "cap_share_ours": 0.0004578754578754579,
+  "cap_tokens": 60078,
+  "n_all": 15597,
+  "n_ours": 2184,
+  "open_weights": false,
+  "openrouter": "openai/gpt-5",
+  "pass_all": 0.5922292748605501,
+  "pass_ours": 0.8021978021978022,
+  "usd_per_m": [
+   1.25,
+   10.0
+  ]
+ },
+ "gpt-5-chat": {
+  "bench_datasets_covered": [
+   "aime",
+   "arenahard",
+   "gpqa",
+   "humaneval",
+   "livecodebench",
+   "livemathbench"
+  ],
+  "cap_share_all": 0.00019956096587507485,
+  "cap_share_ours": 0.0008517887563884157,
+  "cap_tokens": 8811,
+  "n_all": 15033,
+  "n_ours": 2348,
+  "open_weights": false,
+  "openrouter": null,
+  "pass_all": 0.4870617973790993,
+  "pass_ours": 0.6646081771720613,
+  "usd_per_m": null
+ },
+ "granite-3.3-8b-instruct": {
+  "bench_datasets_covered": [
+   "aime",
+   "arenahard",
+   "gpqa",
+   "humaneval",
+   "livecodebench",
+   "livemathbench"
+  ],
+  "cap_share_all": 0.027475709413808634,
+  "cap_share_ours": 0.0068143100511073255,
+  "cap_tokens": 32650,
+  "n_all": 15541,
+  "n_ours": 2348,
+  "open_weights": true,
+  "openrouter": null,
+  "pass_all": 0.4392896210025095,
+  "pass_ours": 0.17014480408858604,
+  "usd_per_m": null
+ },
+ "intern-s1": {
+  "bench_datasets_covered": [
+   "aime",
+   "arenahard",
+   "gpqa",
+   "livecodebench",
+   "livemathbench"
+  ],
+  "cap_share_all": 0.00012822978777970122,
+  "cap_share_ours": 0.0,
+  "cap_tokens": 58843,
+  "n_all": 15597,
+  "n_ours": 2184,
+  "open_weights": true,
+  "openrouter": null,
+  "pass_all": 0.39225492081810603,
+  "pass_ours": 0.5787545787545788,
+  "usd_per_m": null
+ },
+ "intern-s1-new": {
+  "bench_datasets_covered": [
+   "aime",
+   "gpqa",
+   "livecodebench"
+  ],
+  "cap_share_all": 0.0007276961141027507,
+  "cap_share_ours": 0.0030464584920030465,
+  "cap_tokens": 32514,
+  "n_all": 6871,
+  "n_ours": 1313,
+  "open_weights": true,
+  "openrouter": null,
+  "pass_all": 0.5408237520011643,
+  "pass_ours": 0.7501904036557502,
+  "usd_per_m": null
+ },
+ "internlm3-8b-instruct": {
+  "bench_datasets_covered": [
+   "aime",
+   "arenahard",
+   "gpqa",
+   "humaneval",
+   "livecodebench",
+   "livemathbench"
+  ],
+  "cap_share_all": 0.009716859716859717,
+  "cap_share_ours": 0.019165247018739354,
+  "cap_tokens": 32754,
+  "n_all": 15540,
+  "n_ours": 2348,
+  "open_weights": true,
+  "openrouter": null,
+  "pass_all": 0.5057915057915058,
+  "pass_ours": 0.2225298126064736,
+  "usd_per_m": null
+ },
+ "kimi-k2-0905": {
+  "bench_datasets_covered": [
+   "aime",
+   "arenahard",
+   "gpqa",
+   "livecodebench",
+   "livemathbench"
+  ],
+  "cap_share_all": 0.0003205744694492531,
+  "cap_share_ours": 0.0009157509157509158,
+  "cap_tokens": 16384,
+  "n_all": 15597,
+  "n_ours": 2184,
+  "open_weights": true,
+  "openrouter": null,
+  "pass_all": 0.45624158492017697,
+  "pass_ours": 0.6932234432234432,
+  "usd_per_m": null
+ },
+ "openrouter": {
+  "bench_datasets_covered": [
+   "aime",
+   "arenahard",
+   "gpqa",
+   "livecodebench",
+   "livemathbench"
+  ],
+  "cap_share_all": 0.00020591667238657423,
+  "cap_share_ours": 0.0,
+  "cap_tokens": 37136,
+  "n_all": 14569,
+  "n_ours": 2184,
+  "open_weights": false,
+  "openrouter": null,
+  "pass_all": 0.5067266112979614,
+  "pass_ours": 0.6018772893772893,
+  "usd_per_m": null
+ },
+ "qwen3-235b-a22b-2507": {
+  "bench_datasets_covered": [
+   "aime",
+   "arenahard",
+   "gpqa",
+   "livecodebench",
+   "livemathbench"
+  ],
+  "cap_share_all": 0.0006411489388985062,
+  "cap_share_ours": 0.0009157509157509158,
+  "cap_tokens": 17017,
+  "n_all": 15597,
+  "n_ours": 2184,
+  "open_weights": true,
+  "openrouter": "qwen/qwen3-235b-a22b-2507",
+  "pass_all": 0.5418990831570174,
+  "pass_ours": 0.6771978021978022,
+  "usd_per_m": [
+   0.14,
+   0.8
+  ]
+ },
+ "qwen3-235b-a22b-no-thinking": {
+  "bench_datasets_covered": [
+   "aime",
+   "gpqa",
+   "livecodebench"
+  ],
+  "cap_share_all": 0.00026925148088314486,
+  "cap_share_ours": 0.0007616146230007616,
+  "cap_tokens": 14822,
+  "n_all": 3714,
+  "n_ours": 1313,
+  "open_weights": true,
+  "openrouter": null,
+  "pass_all": 0.3761443187937534,
+  "pass_ours": 0.48895658796648894,
+  "usd_per_m": null
+ },
+ "qwen3-235b-a22b-thinking": {
+  "bench_datasets_covered": [
+   "aime",
+   "gpqa",
+   "livecodebench"
+  ],
+  "cap_share_all": 0.0007119126720455624,
+  "cap_share_ours": 0.002284843869002285,
+  "cap_tokens": 34351,
+  "n_all": 4214,
+  "n_ours": 1313,
+  "open_weights": true,
+  "openrouter": null,
+  "pass_all": 0.49549121974371146,
+  "pass_ours": 0.7715156130997716,
+  "usd_per_m": null
+ },
+ "qwen3-235b-a22b-thinking-2507": {
+  "bench_datasets_covered": [
+   "aime",
+   "arenahard",
+   "gpqa",
+   "livecodebench",
+   "livemathbench"
+  ],
+  "cap_share_all": 0.0003974299529707889,
+  "cap_share_ours": 0.0009157509157509158,
+  "cap_tokens": 42049,
+  "n_all": 15097,
+  "n_ours": 2184,
+  "open_weights": true,
+  "openrouter": null,
+  "pass_all": 0.5388487779028946,
+  "pass_ours": 0.7584706959706959,
+  "usd_per_m": null
+ }
+}

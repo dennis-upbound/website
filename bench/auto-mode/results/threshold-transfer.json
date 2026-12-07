@@ -1,0 +1,2405 @@
+{
+ "datasets": [
+  "aime",
+  "arenahard",
+  "gpqa",
+  "humaneval",
+  "livecodebench",
+  "livemathbench"
+ ],
+ "design": "cross-dataset: fit on 3 datasets, score on the other 3, all 20 directions",
+ "label": "exploratory",
+ "runs": {
+  "bge": {
+   "fitted": [
+    {
+     "fit": [
+      "aime",
+      "arenahard",
+      "gpqa"
+     ],
+     "gap": 0.431818,
+     "saving": 0.570755,
+     "share": 0.469403,
+     "target_share": 0.824405
+    },
+    {
+     "fit": [
+      "aime",
+      "arenahard",
+      "humaneval"
+     ],
+     "gap": 0.462185,
+     "saving": 0.499329,
+     "share": 0.448326,
+     "target_share": 0.799795
+    },
+    {
+     "fit": [
+      "aime",
+      "arenahard",
+      "livecodebench"
+     ],
+     "gap": 0.758621,
+     "saving": 0.277062,
+     "share": 0.774327,
+     "target_share": 0.834316
+    },
+    {
+     "fit": [
+      "aime",
+      "arenahard",
+      "livemathbench"
+     ],
+     "gap": 0.515695,
+     "saving": 0.466857,
+     "share": 0.518701,
+     "target_share": 0.839957
+    },
+    {
+     "fit": [
+      "aime",
+      "gpqa",
+      "humaneval"
+     ],
+     "gap": 0.736264,
+     "saving": 0.312125,
+     "share": 0.702492,
+     "target_share": 0.623223
+    },
+    {
+     "fit": [
+      "aime",
+      "gpqa",
+      "livecodebench"
+     ],
+     "gap": 0.59663,
+     "saving": 0.439378,
+     "share": 0.636715,
+     "target_share": 0.761615
+    },
+    {
+     "fit": [
+      "aime",
+      "gpqa",
+      "livemathbench"
+     ],
+     "gap": 0.922109,
+     "saving": 0.083224,
+     "share": 0.931437,
+     "target_share": 0.799472
+    },
+    {
+     "fit": [
+      "aime",
+      "humaneval",
+      "livecodebench"
+     ],
+     "gap": 0.263473,
+     "saving": 0.735903,
+     "share": 0.261927,
+     "target_share": 0.669273
+    },
+    {
+     "fit": [
+      "aime",
+      "humaneval",
+      "livemathbench"
+     ],
+     "gap": 0.914161,
+     "saving": 0.096074,
+     "share": 0.919621,
+     "target_share": 0.837681
+    },
+    {
+     "fit": [
+      "aime",
+      "livecodebench",
+      "livemathbench"
+     ],
+     "gap": 0.321912,
+     "saving": 0.645063,
+     "share": 0.382194,
+     "target_share": 0.817961
+    },
+    {
+     "fit": [
+      "arenahard",
+      "gpqa",
+      "humaneval"
+     ],
+     "gap": 0.360092,
+     "saving": 0.640252,
+     "share": 0.360841,
+     "target_share": 0.750899
+    },
+    {
+     "fit": [
+      "arenahard",
+      "gpqa",
+      "livecodebench"
+     ],
+     "gap": 0.526316,
+     "saving": 0.385431,
+     "share": 0.73913,
+     "target_share": 0.795307
+    },
+    {
+     "fit": [
+      "arenahard",
+      "gpqa",
+      "livemathbench"
+     ],
+     "gap": 0.376847,
+     "saving": 0.6099,
+     "share": 0.421423,
+     "target_share": 0.786717
+    },
+    {
+     "fit": [
+      "arenahard",
+      "humaneval",
+      "livecodebench"
+     ],
+     "gap": 0.74359,
+     "saving": 0.29992,
+     "share": 0.730871,
+     "target_share": 0.749619
+    },
+    {
+     "fit": [
+      "arenahard",
+      "humaneval",
+      "livemathbench"
+     ],
+     "gap": 0.432099,
+     "saving": 0.531513,
+     "share": 0.440975,
+     "target_share": 0.763285
+    },
+    {
+     "fit": [
+      "arenahard",
+      "livecodebench",
+      "livemathbench"
+     ],
+     "gap": 0.642857,
+     "saving": 0.426145,
+     "share": 0.720379,
+     "target_share": 0.779335
+    },
+    {
+     "fit": [
+      "gpqa",
+      "humaneval",
+      "livecodebench"
+     ],
+     "gap": 0.509642,
+     "saving": 0.484785,
+     "share": 0.506982,
+     "target_share": 0.679605
+    },
+    {
+     "fit": [
+      "gpqa",
+      "humaneval",
+      "livemathbench"
+     ],
+     "gap": 0.551744,
+     "saving": 0.475434,
+     "share": 0.497051,
+     "target_share": 0.486542
+    },
+    {
+     "fit": [
+      "gpqa",
+      "livecodebench",
+      "livemathbench"
+     ],
+     "gap": 0.44898,
+     "saving": 0.568847,
+     "share": 0.50924,
+     "target_share": 0.743814
+    },
+    {
+     "fit": [
+      "humaneval",
+      "livecodebench",
+      "livemathbench"
+     ],
+     "gap": 0.214466,
+     "saving": 0.788622,
+     "share": 0.191468,
+     "target_share": 0.711194
+    }
+   ],
+   "quantile": [
+    {
+     "fit": [
+      "aime",
+      "arenahard",
+      "gpqa"
+     ],
+     "gap": 0.800505,
+     "saving": 0.20382,
+     "share": 0.823881,
+     "target_share": 0.824405
+    },
+    {
+     "fit": [
+      "aime",
+      "arenahard",
+      "humaneval"
+     ],
+     "gap": 0.831933,
+     "saving": 0.190129,
+     "share": 0.799854,
+     "target_share": 0.799795
+    },
+    {
+     "fit": [
+      "aime",
+      "arenahard",
+      "livecodebench"
+     ],
+     "gap": 0.801724,
+     "saving": 0.202443,
+     "share": 0.834369,
+     "target_share": 0.834316
+    },
+    {
+     "fit": [
+      "aime",
+      "arenahard",
+      "livemathbench"
+     ],
+     "gap": 0.825112,
+     "saving": 0.17686,
+     "share": 0.839802,
+     "target_share": 0.839957
+    },
+    {
+     "fit": [
+      "aime",
+      "gpqa",
+      "humaneval"
+     ],
+     "gap": 0.658762,
+     "saving": 0.386805,
+     "share": 0.623053,
+     "target_share": 0.623223
+    },
+    {
+     "fit": [
+      "aime",
+      "gpqa",
+      "livecodebench"
+     ],
+     "gap": 0.725471,
+     "saving": 0.314227,
+     "share": 0.761353,
+     "target_share": 0.761615
+    },
+    {
+     "fit": [
+      "aime",
+      "gpqa",
+      "livemathbench"
+     ],
+     "gap": 0.818454,
+     "saving": 0.221697,
+     "share": 0.799391,
+     "target_share": 0.799472
+    },
+    {
+     "fit": [
+      "aime",
+      "humaneval",
+      "livecodebench"
+     ],
+     "gap": 0.698888,
+     "saving": 0.350181,
+     "share": 0.668849,
+     "target_share": 0.669273
+    },
+    {
+     "fit": [
+      "aime",
+      "humaneval",
+      "livemathbench"
+     ],
+     "gap": 0.845817,
+     "saving": 0.183426,
+     "share": 0.837743,
+     "target_share": 0.837681
+    },
+    {
+     "fit": [
+      "aime",
+      "livecodebench",
+      "livemathbench"
+     ],
+     "gap": 0.81605,
+     "saving": 0.181435,
+     "share": 0.817446,
+     "target_share": 0.817961
+    },
+    {
+     "fit": [
+      "arenahard",
+      "gpqa",
+      "humaneval"
+     ],
+     "gap": 0.777523,
+     "saving": 0.249794,
+     "share": 0.750809,
+     "target_share": 0.750899
+    },
+    {
+     "fit": [
+      "arenahard",
+      "gpqa",
+      "livecodebench"
+     ],
+     "gap": 0.631579,
+     "saving": 0.34162,
+     "share": 0.794203,
+     "target_share": 0.795307
+    },
+    {
+     "fit": [
+      "arenahard",
+      "gpqa",
+      "livemathbench"
+     ],
+     "gap": 0.802956,
+     "saving": 0.229057,
+     "share": 0.786552,
+     "target_share": 0.786717
+    },
+    {
+     "fit": [
+      "arenahard",
+      "humaneval",
+      "livecodebench"
+     ],
+     "gap": 0.762821,
+     "saving": 0.280564,
+     "share": 0.74934,
+     "target_share": 0.749619
+    },
+    {
+     "fit": [
+      "arenahard",
+      "humaneval",
+      "livemathbench"
+     ],
+     "gap": 0.792181,
+     "saving": 0.213224,
+     "share": 0.763138,
+     "target_share": 0.763285
+    },
+    {
+     "fit": [
+      "arenahard",
+      "livecodebench",
+      "livemathbench"
+     ],
+     "gap": 0.65873,
+     "saving": 0.354774,
+     "share": 0.779621,
+     "target_share": 0.779335
+    },
+    {
+     "fit": [
+      "gpqa",
+      "humaneval",
+      "livecodebench"
+     ],
+     "gap": 0.671258,
+     "saving": 0.312424,
+     "share": 0.679914,
+     "target_share": 0.679605
+    },
+    {
+     "fit": [
+      "gpqa",
+      "humaneval",
+      "livemathbench"
+     ],
+     "gap": 0.542024,
+     "saving": 0.482458,
+     "share": 0.486327,
+     "target_share": 0.486542
+    },
+    {
+     "fit": [
+      "gpqa",
+      "livecodebench",
+      "livemathbench"
+     ],
+     "gap": 0.704568,
+     "saving": 0.310868,
+     "share": 0.743326,
+     "target_share": 0.743814
+    },
+    {
+     "fit": [
+      "humaneval",
+      "livecodebench",
+      "livemathbench"
+     ],
+     "gap": 0.737595,
+     "saving": 0.29046,
+     "share": 0.71131,
+     "target_share": 0.711194
+    }
+   ],
+   "raw": []
+  },
+  "karpo-4b/nine": {
+   "fitted": [
+    {
+     "fit": [
+      "aime",
+      "arenahard",
+      "gpqa"
+     ],
+     "gap": 0.651515,
+     "saving": 0.483838,
+     "share": 0.650746,
+     "target_share": 0.804563
+    },
+    {
+     "fit": [
+      "aime",
+      "arenahard",
+      "humaneval"
+     ],
+     "gap": 0.378151,
+     "saving": 0.551301,
+     "share": 0.34425,
+     "target_share": 0.776181
+    },
+    {
+     "fit": [
+      "aime",
+      "arenahard",
+      "livecodebench"
+     ],
+     "gap": 0.905172,
+     "saving": 0.190988,
+     "share": 0.923395,
+     "target_share": 0.795174
+    },
+    {
+     "fit": [
+      "aime",
+      "arenahard",
+      "livemathbench"
+     ],
+     "gap": 0.775785,
+     "saving": 0.300961,
+     "share": 0.751588,
+     "target_share": 0.787325
+    },
+    {
+     "fit": [
+      "aime",
+      "gpqa",
+      "humaneval"
+     ],
+     "gap": 0.444766,
+     "saving": 0.603299,
+     "share": 0.46729,
+     "target_share": 0.748815
+    },
+    {
+     "fit": [
+      "aime",
+      "gpqa",
+      "livecodebench"
+     ],
+     "gap": 0.122894,
+     "saving": 0.858252,
+     "share": 0.127536,
+     "target_share": 0.782178
+    },
+    {
+     "fit": [
+      "aime",
+      "gpqa",
+      "livemathbench"
+     ],
+     "gap": 0.467945,
+     "saving": 0.600959,
+     "share": 0.557643,
+     "target_share": 0.841689
+    },
+    {
+     "fit": [
+      "aime",
+      "humaneval",
+      "livecodebench"
+     ],
+     "gap": 0.370402,
+     "saving": 0.684325,
+     "share": 0.36015,
+     "target_share": 0.658327
+    },
+    {
+     "fit": [
+      "aime",
+      "humaneval",
+      "livemathbench"
+     ],
+     "gap": 0.510662,
+     "saving": 0.407284,
+     "share": 0.418372,
+     "target_share": 0.750725
+    },
+    {
+     "fit": [
+      "aime",
+      "livecodebench",
+      "livemathbench"
+     ],
+     "gap": 0.116321,
+     "saving": 0.874582,
+     "share": 0.100719,
+     "target_share": 0.781553
+    },
+    {
+     "fit": [
+      "arenahard",
+      "gpqa",
+      "humaneval"
+     ],
+     "gap": 0.043578,
+     "saving": 0.918861,
+     "share": 0.055825,
+     "target_share": 0.651978
+    },
+    {
+     "fit": [
+      "arenahard",
+      "gpqa",
+      "livecodebench"
+     ],
+     "gap": 0.355263,
+     "saving": 0.60858,
+     "share": 0.701449,
+     "target_share": 0.774338
+    },
+    {
+     "fit": [
+      "arenahard",
+      "gpqa",
+      "livemathbench"
+     ],
+     "gap": 0.421182,
+     "saving": 0.693456,
+     "share": 0.501955,
+     "target_share": 0.689429
+    },
+    {
+     "fit": [
+      "arenahard",
+      "humaneval",
+      "livecodebench"
+     ],
+     "gap": 0.705128,
+     "saving": 0.464042,
+     "share": 0.74934,
+     "target_share": 0.742001
+    },
+    {
+     "fit": [
+      "arenahard",
+      "humaneval",
+      "livemathbench"
+     ],
+     "gap": 0.158436,
+     "saving": 0.785321,
+     "share": 0.136329,
+     "target_share": 0.688889
+    },
+    {
+     "fit": [
+      "arenahard",
+      "livecodebench",
+      "livemathbench"
+     ],
+     "gap": 0.547619,
+     "saving": 0.524324,
+     "share": 0.732227,
+     "target_share": 0.784528
+    },
+    {
+     "fit": [
+      "gpqa",
+      "humaneval",
+      "livecodebench"
+     ],
+     "gap": 0.07438,
+     "saving": 0.920237,
+     "share": 0.084855,
+     "target_share": 0.633733
+    },
+    {
+     "fit": [
+      "gpqa",
+      "humaneval",
+      "livemathbench"
+     ],
+     "gap": 0.152087,
+     "saving": 0.87684,
+     "share": 0.133512,
+     "target_share": 0.403727
+    },
+    {
+     "fit": [
+      "gpqa",
+      "livecodebench",
+      "livemathbench"
+     ],
+     "gap": 0.069971,
+     "saving": 0.940832,
+     "share": 0.054415,
+     "target_share": 0.707424
+    },
+    {
+     "fit": [
+      "humaneval",
+      "livecodebench",
+      "livemathbench"
+     ],
+     "gap": 0.042052,
+     "saving": 0.954837,
+     "share": 0.043651,
+     "target_share": 0.664179
+    }
+   ],
+   "quantile": [
+    {
+     "fit": [
+      "aime",
+      "arenahard",
+      "gpqa"
+     ],
+     "gap": 0.825758,
+     "saving": 0.302644,
+     "share": 0.804478,
+     "target_share": 0.804563
+    },
+    {
+     "fit": [
+      "aime",
+      "arenahard",
+      "humaneval"
+     ],
+     "gap": 0.838235,
+     "saving": 0.211936,
+     "share": 0.775837,
+     "target_share": 0.776181
+    },
+    {
+     "fit": [
+      "aime",
+      "arenahard",
+      "livecodebench"
+     ],
+     "gap": 0.732759,
+     "saving": 0.366737,
+     "share": 0.795031,
+     "target_share": 0.795174
+    },
+    {
+     "fit": [
+      "aime",
+      "arenahard",
+      "livemathbench"
+     ],
+     "gap": 0.818386,
+     "saving": 0.266068,
+     "share": 0.786874,
+     "target_share": 0.787325
+    },
+    {
+     "fit": [
+      "aime",
+      "gpqa",
+      "humaneval"
+     ],
+     "gap": 0.744361,
+     "saving": 0.346378,
+     "share": 0.748702,
+     "target_share": 0.748815
+    },
+    {
+     "fit": [
+      "aime",
+      "gpqa",
+      "livecodebench"
+     ],
+     "gap": 0.748266,
+     "saving": 0.184484,
+     "share": 0.781643,
+     "target_share": 0.782178
+    },
+    {
+     "fit": [
+      "aime",
+      "gpqa",
+      "livemathbench"
+     ],
+     "gap": 0.776513,
+     "saving": 0.235431,
+     "share": 0.841544,
+     "target_share": 0.841689
+    },
+    {
+     "fit": [
+      "aime",
+      "humaneval",
+      "livecodebench"
+     ],
+     "gap": 0.661249,
+     "saving": 0.370088,
+     "share": 0.658559,
+     "target_share": 0.658327
+    },
+    {
+     "fit": [
+      "aime",
+      "humaneval",
+      "livemathbench"
+     ],
+     "gap": 0.804265,
+     "saving": 0.116189,
+     "share": 0.750374,
+     "target_share": 0.750725
+    },
+    {
+     "fit": [
+      "aime",
+      "livecodebench",
+      "livemathbench"
+     ],
+     "gap": 0.761046,
+     "saving": 0.165295,
+     "share": 0.781475,
+     "target_share": 0.781553
+    },
+    {
+     "fit": [
+      "arenahard",
+      "gpqa",
+      "humaneval"
+     ],
+     "gap": 0.688073,
+     "saving": 0.29826,
+     "share": 0.652104,
+     "target_share": 0.651978
+    },
+    {
+     "fit": [
+      "arenahard",
+      "gpqa",
+      "livecodebench"
+     ],
+     "gap": 0.473684,
+     "saving": 0.508221,
+     "share": 0.773913,
+     "target_share": 0.774338
+    },
+    {
+     "fit": [
+      "arenahard",
+      "gpqa",
+      "livemathbench"
+     ],
+     "gap": 0.665025,
+     "saving": 0.52907,
+     "share": 0.689601,
+     "target_share": 0.689429
+    },
+    {
+     "fit": [
+      "arenahard",
+      "humaneval",
+      "livecodebench"
+     ],
+     "gap": 0.685897,
+     "saving": 0.470091,
+     "share": 0.741425,
+     "target_share": 0.742001
+    },
+    {
+     "fit": [
+      "arenahard",
+      "humaneval",
+      "livemathbench"
+     ],
+     "gap": 0.738683,
+     "saving": 0.273585,
+     "share": 0.6885,
+     "target_share": 0.688889
+    },
+    {
+     "fit": [
+      "arenahard",
+      "livecodebench",
+      "livemathbench"
+     ],
+     "gap": 0.595238,
+     "saving": 0.462521,
+     "share": 0.78436,
+     "target_share": 0.784528
+    },
+    {
+     "fit": [
+      "gpqa",
+      "humaneval",
+      "livecodebench"
+     ],
+     "gap": 0.631772,
+     "saving": 0.285079,
+     "share": 0.633727,
+     "target_share": 0.633733
+    },
+    {
+     "fit": [
+      "gpqa",
+      "humaneval",
+      "livemathbench"
+     ],
+     "gap": 0.466552,
+     "saving": 0.648891,
+     "share": 0.403753,
+     "target_share": 0.403727
+    },
+    {
+     "fit": [
+      "gpqa",
+      "livecodebench",
+      "livemathbench"
+     ],
+     "gap": 0.68999,
+     "saving": 0.235987,
+     "share": 0.707392,
+     "target_share": 0.707424
+    },
+    {
+     "fit": [
+      "humaneval",
+      "livecodebench",
+      "livemathbench"
+     ],
+     "gap": 0.652649,
+     "saving": 0.287687,
+     "share": 0.66369,
+     "target_share": 0.664179
+    }
+   ],
+   "raw": [
+    {
+     "fit": [
+      "aime",
+      "arenahard",
+      "gpqa"
+     ],
+     "gap": 0.795455,
+     "saving": 0.214377,
+     "share": 0.647761,
+     "target_share": 0.553571
+    },
+    {
+     "fit": [
+      "aime",
+      "arenahard",
+      "humaneval"
+     ],
+     "gap": 0.768908,
+     "saving": 0.140782,
+     "share": 0.732897,
+     "target_share": 0.430185
+    },
+    {
+     "fit": [
+      "aime",
+      "arenahard",
+      "livecodebench"
+     ],
+     "gap": 0.75,
+     "saving": 0.297315,
+     "share": 0.496894,
+     "target_share": 0.635925
+    },
+    {
+     "fit": [
+      "aime",
+      "arenahard",
+      "livemathbench"
+     ],
+     "gap": 0.76009,
+     "saving": 0.236144,
+     "share": 0.652082,
+     "target_share": 0.539205
+    },
+    {
+     "fit": [
+      "aime",
+      "gpqa",
+      "humaneval"
+     ],
+     "gap": 0.639098,
+     "saving": 0.251493,
+     "share": 0.630841,
+     "target_share": 0.5
+    },
+    {
+     "fit": [
+      "aime",
+      "gpqa",
+      "livecodebench"
+     ],
+     "gap": 0.542121,
+     "saving": 0.364506,
+     "share": 0.43285,
+     "target_share": 0.744859
+    },
+    {
+     "fit": [
+      "aime",
+      "gpqa",
+      "livemathbench"
+     ],
+     "gap": 0.629718,
+     "saving": 0.313567,
+     "share": 0.574911,
+     "target_share": 0.775726
+    },
+    {
+     "fit": [
+      "aime",
+      "humaneval",
+      "livecodebench"
+     ],
+     "gap": 0.555175,
+     "saving": 0.293995,
+     "share": 0.549111,
+     "target_share": 0.655981
+    },
+    {
+     "fit": [
+      "aime",
+      "humaneval",
+      "livemathbench"
+     ],
+     "gap": 0.630399,
+     "saving": 0.262216,
+     "share": 0.634548,
+     "target_share": 0.449275
+    },
+    {
+     "fit": [
+      "aime",
+      "livecodebench",
+      "livemathbench"
+     ],
+     "gap": 0.536519,
+     "saving": 0.37572,
+     "share": 0.453237,
+     "target_share": 0.745955
+    },
+    {
+     "fit": [
+      "arenahard",
+      "gpqa",
+      "humaneval"
+     ],
+     "gap": 0.811927,
+     "saving": 0.096629,
+     "share": 0.745955,
+     "target_share": 0.453237
+    },
+    {
+     "fit": [
+      "arenahard",
+      "gpqa",
+      "livecodebench"
+     ],
+     "gap": 0.986842,
+     "saving": 0.224773,
+     "share": 0.449275,
+     "target_share": 0.634548
+    },
+    {
+     "fit": [
+      "arenahard",
+      "gpqa",
+      "livemathbench"
+     ],
+     "gap": 0.805419,
+     "saving": 0.191302,
+     "share": 0.655981,
+     "target_share": 0.549111
+    },
+    {
+     "fit": [
+      "arenahard",
+      "humaneval",
+      "livecodebench"
+     ],
+     "gap": 0.807692,
+     "saving": 0.10693,
+     "share": 0.775726,
+     "target_share": 0.574911
+    },
+    {
+     "fit": [
+      "arenahard",
+      "humaneval",
+      "livemathbench"
+     ],
+     "gap": 0.777778,
+     "saving": 0.120793,
+     "share": 0.744859,
+     "target_share": 0.43285
+    },
+    {
+     "fit": [
+      "arenahard",
+      "livecodebench",
+      "livemathbench"
+     ],
+     "gap": 0.785714,
+     "saving": 0.260501,
+     "share": 0.5,
+     "target_share": 0.630841
+    },
+    {
+     "fit": [
+      "gpqa",
+      "humaneval",
+      "livecodebench"
+     ],
+     "gap": 0.573921,
+     "saving": 0.265914,
+     "share": 0.539205,
+     "target_share": 0.652082
+    },
+    {
+     "fit": [
+      "gpqa",
+      "humaneval",
+      "livemathbench"
+     ],
+     "gap": 0.645512,
+     "saving": 0.239518,
+     "share": 0.635925,
+     "target_share": 0.496894
+    },
+    {
+     "fit": [
+      "gpqa",
+      "livecodebench",
+      "livemathbench"
+     ],
+     "gap": 0.554908,
+     "saving": 0.348017,
+     "share": 0.430185,
+     "target_share": 0.732897
+    },
+    {
+     "fit": [
+      "humaneval",
+      "livecodebench",
+      "livemathbench"
+     ],
+     "gap": 0.566022,
+     "saving": 0.279143,
+     "share": 0.553571,
+     "target_share": 0.647761
+    }
+   ]
+  },
+  "otel-26b/nine": {
+   "fitted": [
+    {
+     "fit": [
+      "aime",
+      "arenahard",
+      "gpqa"
+     ],
+     "gap": 0.760101,
+     "saving": 0.401311,
+     "share": 0.755224,
+     "target_share": 0.820437
+    },
+    {
+     "fit": [
+      "aime",
+      "arenahard",
+      "humaneval"
+     ],
+     "gap": 0.535714,
+     "saving": 0.541218,
+     "share": 0.470888,
+     "target_share": 0.764887
+    },
+    {
+     "fit": [
+      "aime",
+      "arenahard",
+      "livecodebench"
+     ],
+     "gap": 0.681034,
+     "saving": 0.407976,
+     "share": 0.73499,
+     "target_share": 0.798928
+    },
+    {
+     "fit": [
+      "aime",
+      "arenahard",
+      "livemathbench"
+     ],
+     "gap": 0.829596,
+     "saving": 0.313698,
+     "share": 0.794637,
+     "target_share": 0.820623
+    },
+    {
+     "fit": [
+      "aime",
+      "gpqa",
+      "humaneval"
+     ],
+     "gap": 0.429728,
+     "saving": 0.573205,
+     "share": 0.377985,
+     "target_share": 0.592417
+    },
+    {
+     "fit": [
+      "aime",
+      "gpqa",
+      "livecodebench"
+     ],
+     "gap": 0.685828,
+     "saving": 0.372876,
+     "share": 0.751691,
+     "target_share": 0.785986
+    },
+    {
+     "fit": [
+      "aime",
+      "gpqa",
+      "livemathbench"
+     ],
+     "gap": 0.293589,
+     "saving": 0.720375,
+     "share": 0.201117,
+     "target_share": 0.825858
+    },
+    {
+     "fit": [
+      "aime",
+      "humaneval",
+      "livecodebench"
+     ],
+     "gap": 0.077844,
+     "saving": 0.906855,
+     "share": 0.114125,
+     "target_share": 0.698202
+    },
+    {
+     "fit": [
+      "aime",
+      "humaneval",
+      "livemathbench"
+     ],
+     "gap": 0.644615,
+     "saving": 0.505393,
+     "share": 0.657014,
+     "target_share": 0.898551
+    },
+    {
+     "fit": [
+      "aime",
+      "livecodebench",
+      "livemathbench"
+     ],
+     "gap": 0.353472,
+     "saving": 0.689488,
+     "share": 0.421763,
+     "target_share": 0.771036
+    },
+    {
+     "fit": [
+      "arenahard",
+      "gpqa",
+      "humaneval"
+     ],
+     "gap": 0.105505,
+     "saving": 0.846783,
+     "share": 0.114078,
+     "target_share": 0.691547
+    },
+    {
+     "fit": [
+      "arenahard",
+      "gpqa",
+      "livecodebench"
+     ],
+     "gap": 0.5,
+     "saving": 0.524072,
+     "share": 0.782609,
+     "target_share": 0.765352
+    },
+    {
+     "fit": [
+      "arenahard",
+      "gpqa",
+      "livemathbench"
+     ],
+     "gap": 0.495074,
+     "saving": 0.679022,
+     "share": 0.544175,
+     "target_share": 0.705332
+    },
+    {
+     "fit": [
+      "arenahard",
+      "humaneval",
+      "livecodebench"
+     ],
+     "gap": 0.75641,
+     "saving": 0.431062,
+     "share": 0.733509,
+     "target_share": 0.80193
+    },
+    {
+     "fit": [
+      "arenahard",
+      "humaneval",
+      "livemathbench"
+     ],
+     "gap": 0.183128,
+     "saving": 0.788819,
+     "share": 0.156131,
+     "target_share": 0.702415
+    },
+    {
+     "fit": [
+      "arenahard",
+      "livecodebench",
+      "livemathbench"
+     ],
+     "gap": 0.380952,
+     "saving": 0.66751,
+     "share": 0.56872,
+     "target_share": 0.764798
+    },
+    {
+     "fit": [
+      "gpqa",
+      "humaneval",
+      "livecodebench"
+     ],
+     "gap": 0.466483,
+     "saving": 0.460903,
+     "share": 0.482277,
+     "target_share": 0.675371
+    },
+    {
+     "fit": [
+      "gpqa",
+      "humaneval",
+      "livemathbench"
+     ],
+     "gap": 0.245855,
+     "saving": 0.792374,
+     "share": 0.26756,
+     "target_share": 0.699793
+    },
+    {
+     "fit": [
+      "gpqa",
+      "livecodebench",
+      "livemathbench"
+     ],
+     "gap": 0.707483,
+     "saving": 0.398915,
+     "share": 0.76694,
+     "target_share": 0.752547
+    },
+    {
+     "fit": [
+      "humaneval",
+      "livecodebench",
+      "livemathbench"
+     ],
+     "gap": 0.033642,
+     "saving": 0.96574,
+     "share": 0.031746,
+     "target_share": 0.670149
+    }
+   ],
+   "quantile": [
+    {
+     "fit": [
+      "aime",
+      "arenahard",
+      "gpqa"
+     ],
+     "gap": 0.85101,
+     "saving": 0.313674,
+     "share": 0.820149,
+     "target_share": 0.820437
+    },
+    {
+     "fit": [
+      "aime",
+      "arenahard",
+      "humaneval"
+     ],
+     "gap": 0.838235,
+     "saving": 0.262936,
+     "share": 0.76492,
+     "target_share": 0.764887
+    },
+    {
+     "fit": [
+      "aime",
+      "arenahard",
+      "livecodebench"
+     ],
+     "gap": 0.741379,
+     "saving": 0.333076,
+     "share": 0.799172,
+     "target_share": 0.798928
+    },
+    {
+     "fit": [
+      "aime",
+      "arenahard",
+      "livemathbench"
+     ],
+     "gap": 0.852018,
+     "saving": 0.280149,
+     "share": 0.820748,
+     "target_share": 0.820623
+    },
+    {
+     "fit": [
+      "aime",
+      "gpqa",
+      "humaneval"
+     ],
+     "gap": 0.615963,
+     "saving": 0.429096,
+     "share": 0.59242,
+     "target_share": 0.592417
+    },
+    {
+     "fit": [
+      "aime",
+      "gpqa",
+      "livecodebench"
+     ],
+     "gap": 0.736373,
+     "saving": 0.330652,
+     "share": 0.785507,
+     "target_share": 0.785986
+    },
+    {
+     "fit": [
+      "aime",
+      "gpqa",
+      "livemathbench"
+     ],
+     "gap": 0.839425,
+     "saving": 0.207948,
+     "share": 0.8258,
+     "target_share": 0.825858
+    },
+    {
+     "fit": [
+      "aime",
+      "humaneval",
+      "livecodebench"
+     ],
+     "gap": 0.695466,
+     "saving": 0.337583,
+     "share": 0.697848,
+     "target_share": 0.698202
+    },
+    {
+     "fit": [
+      "aime",
+      "humaneval",
+      "livemathbench"
+     ],
+     "gap": 0.862767,
+     "saving": 0.185098,
+     "share": 0.898153,
+     "target_share": 0.898551
+    },
+    {
+     "fit": [
+      "aime",
+      "livecodebench",
+      "livemathbench"
+     ],
+     "gap": 0.740307,
+     "saving": 0.297716,
+     "share": 0.770683,
+     "target_share": 0.771036
+    },
+    {
+     "fit": [
+      "arenahard",
+      "gpqa",
+      "humaneval"
+     ],
+     "gap": 0.740826,
+     "saving": 0.269706,
+     "share": 0.691748,
+     "target_share": 0.691547
+    },
+    {
+     "fit": [
+      "arenahard",
+      "gpqa",
+      "livecodebench"
+     ],
+     "gap": 0.447368,
+     "saving": 0.548974,
+     "share": 0.765217,
+     "target_share": 0.765352
+    },
+    {
+     "fit": [
+      "arenahard",
+      "gpqa",
+      "livemathbench"
+     ],
+     "gap": 0.687192,
+     "saving": 0.530033,
+     "share": 0.705238,
+     "target_share": 0.705332
+    },
+    {
+     "fit": [
+      "arenahard",
+      "humaneval",
+      "livecodebench"
+     ],
+     "gap": 0.833333,
+     "saving": 0.344863,
+     "share": 0.802111,
+     "target_share": 0.80193
+    },
+    {
+     "fit": [
+      "arenahard",
+      "humaneval",
+      "livemathbench"
+     ],
+     "gap": 0.765432,
+     "saving": 0.279522,
+     "share": 0.702209,
+     "target_share": 0.702415
+    },
+    {
+     "fit": [
+      "arenahard",
+      "livecodebench",
+      "livemathbench"
+     ],
+     "gap": 0.626984,
+     "saving": 0.465696,
+     "share": 0.763033,
+     "target_share": 0.764798
+    },
+    {
+     "fit": [
+      "gpqa",
+      "humaneval",
+      "livecodebench"
+     ],
+     "gap": 0.65932,
+     "saving": 0.300925,
+     "share": 0.675618,
+     "target_share": 0.675371
+    },
+    {
+     "fit": [
+      "gpqa",
+      "humaneval",
+      "livemathbench"
+     ],
+     "gap": 0.714694,
+     "saving": 0.433395,
+     "share": 0.699732,
+     "target_share": 0.699793
+    },
+    {
+     "fit": [
+      "gpqa",
+      "livecodebench",
+      "livemathbench"
+     ],
+     "gap": 0.68999,
+     "saving": 0.421803,
+     "share": 0.752567,
+     "target_share": 0.752547
+    },
+    {
+     "fit": [
+      "humaneval",
+      "livecodebench",
+      "livemathbench"
+     ],
+     "gap": 0.714045,
+     "saving": 0.33749,
+     "share": 0.669643,
+     "target_share": 0.670149
+    }
+   ],
+   "raw": [
+    {
+     "fit": [
+      "aime",
+      "arenahard",
+      "gpqa"
+     ],
+     "gap": 0.929293,
+     "saving": 0.142971,
+     "share": 0.75597,
+     "target_share": 0.832341
+    },
+    {
+     "fit": [
+      "aime",
+      "arenahard",
+      "humaneval"
+     ],
+     "gap": 0.932773,
+     "saving": 0.042202,
+     "share": 0.868996,
+     "target_share": 0.675565
+    },
+    {
+     "fit": [
+      "aime",
+      "arenahard",
+      "livecodebench"
+     ],
+     "gap": 1.025862,
+     "saving": 0.157135,
+     "share": 0.672878,
+     "target_share": 0.818767
+    },
+    {
+     "fit": [
+      "aime",
+      "arenahard",
+      "livemathbench"
+     ],
+     "gap": 0.939462,
+     "saving": 0.132997,
+     "share": 0.776994,
+     "target_share": 0.80666
+    },
+    {
+     "fit": [
+      "aime",
+      "gpqa",
+      "humaneval"
+     ],
+     "gap": 0.860613,
+     "saving": 0.091442,
+     "share": 0.818795,
+     "target_share": 0.651659
+    },
+    {
+     "fit": [
+      "aime",
+      "gpqa",
+      "livecodebench"
+     ],
+     "gap": 0.830525,
+     "saving": 0.162093,
+     "share": 0.684058,
+     "target_share": 0.871287
+    },
+    {
+     "fit": [
+      "aime",
+      "gpqa",
+      "livemathbench"
+     ],
+     "gap": 0.861594,
+     "saving": 0.146998,
+     "share": 0.753682,
+     "target_share": 0.970976
+    },
+    {
+     "fit": [
+      "aime",
+      "humaneval",
+      "livecodebench"
+     ],
+     "gap": 0.846878,
+     "saving": 0.084654,
+     "share": 0.831618,
+     "target_share": 0.752932
+    },
+    {
+     "fit": [
+      "aime",
+      "humaneval",
+      "livemathbench"
+     ],
+     "gap": 0.869328,
+     "saving": 0.087309,
+     "share": 0.831253,
+     "target_share": 0.542029
+    },
+    {
+     "fit": [
+      "aime",
+      "livecodebench",
+      "livemathbench"
+     ],
+     "gap": 0.84761,
+     "saving": 0.154229,
+     "share": 0.715827,
+     "target_share": 0.854369
+    },
+    {
+     "fit": [
+      "arenahard",
+      "gpqa",
+      "humaneval"
+     ],
+     "gap": 0.926606,
+     "saving": 0.043932,
+     "share": 0.854369,
+     "target_share": 0.715827
+    },
+    {
+     "fit": [
+      "arenahard",
+      "gpqa",
+      "livecodebench"
+     ],
+     "gap": 1.039474,
+     "saving": 0.169514,
+     "share": 0.542029,
+     "target_share": 0.831253
+    },
+    {
+     "fit": [
+      "arenahard",
+      "gpqa",
+      "livemathbench"
+     ],
+     "gap": 0.933498,
+     "saving": 0.13907,
+     "share": 0.752932,
+     "target_share": 0.831618
+    },
+    {
+     "fit": [
+      "arenahard",
+      "humaneval",
+      "livecodebench"
+     ],
+     "gap": 0.99359,
+     "saving": 0.005512,
+     "share": 0.970976,
+     "target_share": 0.753682
+    },
+    {
+     "fit": [
+      "arenahard",
+      "humaneval",
+      "livemathbench"
+     ],
+     "gap": 0.936214,
+     "saving": 0.038733,
+     "share": 0.871287,
+     "target_share": 0.684058
+    },
+    {
+     "fit": [
+      "arenahard",
+      "livecodebench",
+      "livemathbench"
+     ],
+     "gap": 1.031746,
+     "saving": 0.150912,
+     "share": 0.651659,
+     "target_share": 0.818795
+    },
+    {
+     "fit": [
+      "gpqa",
+      "humaneval",
+      "livecodebench"
+     ],
+     "gap": 0.835629,
+     "saving": 0.087226,
+     "share": 0.80666,
+     "target_share": 0.776994
+    },
+    {
+     "fit": [
+      "gpqa",
+      "humaneval",
+      "livemathbench"
+     ],
+     "gap": 0.86335,
+     "saving": 0.089382,
+     "share": 0.818767,
+     "target_share": 0.672878
+    },
+    {
+     "fit": [
+      "gpqa",
+      "livecodebench",
+      "livemathbench"
+     ],
+     "gap": 0.835763,
+     "saving": 0.1593,
+     "share": 0.675565,
+     "target_share": 0.868996
+    },
+    {
+     "fit": [
+      "humaneval",
+      "livecodebench",
+      "livemathbench"
+     ],
+     "gap": 0.851135,
+     "saving": 0.082089,
+     "share": 0.832341,
+     "target_share": 0.75597
+    }
+   ]
+  },
+  "sr": {
+   "fitted": [
+    {
+     "fit": [
+      "aime",
+      "arenahard",
+      "gpqa"
+     ],
+     "gap": 0.755051,
+     "saving": 0.316651,
+     "share": 0.793284,
+     "target_share": 0.84127
+    },
+    {
+     "fit": [
+      "aime",
+      "arenahard",
+      "humaneval"
+     ],
+     "gap": 0.737395,
+     "saving": 0.325161,
+     "share": 0.72853,
+     "target_share": 0.836756
+    },
+    {
+     "fit": [
+      "aime",
+      "arenahard",
+      "livecodebench"
+     ],
+     "gap": 0.655172,
+     "saving": 0.371576,
+     "share": 0.753623,
+     "target_share": 0.843968
+    },
+    {
+     "fit": [
+      "aime",
+      "arenahard",
+      "livemathbench"
+     ],
+     "gap": 0.845291,
+     "saving": 0.1915,
+     "share": 0.844037,
+     "target_share": 0.828142
+    },
+    {
+     "fit": [
+      "aime",
+      "gpqa",
+      "humaneval"
+     ],
+     "gap": 0.854251,
+     "saving": 0.149796,
+     "share": 0.860332,
+     "target_share": 0.85782
+    },
+    {
+     "fit": [
+      "aime",
+      "gpqa",
+      "livecodebench"
+     ],
+     "gap": 0.383548,
+     "saving": 0.572312,
+     "share": 0.463768,
+     "target_share": 0.819497
+    },
+    {
+     "fit": [
+      "aime",
+      "gpqa",
+      "livemathbench"
+     ],
+     "gap": 0.520072,
+     "saving": 0.47152,
+     "share": 0.424073,
+     "target_share": 0.699208
+    },
+    {
+     "fit": [
+      "aime",
+      "humaneval",
+      "livecodebench"
+     ],
+     "gap": 0.3071,
+     "saving": 0.665688,
+     "share": 0.305893,
+     "target_share": 0.755278
+    },
+    {
+     "fit": [
+      "aime",
+      "humaneval",
+      "livemathbench"
+     ],
+     "gap": 0.47403,
+     "saving": 0.584834,
+     "share": 0.524713,
+     "target_share": 0.875362
+    },
+    {
+     "fit": [
+      "aime",
+      "livecodebench",
+      "livemathbench"
+     ],
+     "gap": 0.25248,
+     "saving": 0.725791,
+     "share": 0.278777,
+     "target_share": 0.82767
+    },
+    {
+     "fit": [
+      "arenahard",
+      "gpqa",
+      "humaneval"
+     ],
+     "gap": 0.261468,
+     "saving": 0.654284,
+     "share": 0.281553,
+     "target_share": 0.682554
+    },
+    {
+     "fit": [
+      "arenahard",
+      "gpqa",
+      "livecodebench"
+     ],
+     "gap": 0.578947,
+     "saving": 0.428328,
+     "share": 0.762319,
+     "target_share": 0.78682
+    },
+    {
+     "fit": [
+      "arenahard",
+      "gpqa",
+      "livemathbench"
+     ],
+     "gap": 0.5,
+     "saving": 0.56312,
+     "share": 0.57154,
+     "target_share": 0.729654
+    },
+    {
+     "fit": [
+      "arenahard",
+      "humaneval",
+      "livecodebench"
+     ],
+     "gap": 0.692308,
+     "saving": 0.397283,
+     "share": 0.707124,
+     "target_share": 0.77095
+    },
+    {
+     "fit": [
+      "arenahard",
+      "humaneval",
+      "livemathbench"
+     ],
+     "gap": 0.345679,
+     "saving": 0.662794,
+     "share": 0.360244,
+     "target_share": 0.690821
+    },
+    {
+     "fit": [
+      "arenahard",
+      "livecodebench",
+      "livemathbench"
+     ],
+     "gap": 0.507937,
+     "saving": 0.498394,
+     "share": 0.718009,
+     "target_share": 0.786604
+    },
+    {
+     "fit": [
+      "gpqa",
+      "humaneval",
+      "livecodebench"
+     ],
+     "gap": 0.633609,
+     "saving": 0.455413,
+     "share": 0.610097,
+     "target_share": 0.713479
+    },
+    {
+     "fit": [
+      "gpqa",
+      "humaneval",
+      "livemathbench"
+     ],
+     "gap": 0.478559,
+     "saving": 0.519463,
+     "share": 0.369437,
+     "target_share": 0.52588
+    },
+    {
+     "fit": [
+      "gpqa",
+      "livecodebench",
+      "livemathbench"
+     ],
+     "gap": 0.747328,
+     "saving": 0.328036,
+     "share": 0.777207,
+     "target_share": 0.754731
+    },
+    {
+     "fit": [
+      "humaneval",
+      "livecodebench",
+      "livemathbench"
+     ],
+     "gap": 0.071489,
+     "saving": 0.922116,
+     "share": 0.070437,
+     "target_share": 0.703731
+    }
+   ],
+   "quantile": [
+    {
+     "fit": [
+      "aime",
+      "arenahard",
+      "gpqa"
+     ],
+     "gap": 0.825758,
+     "saving": 0.258037,
+     "share": 0.841045,
+     "target_share": 0.84127
+    },
+    {
+     "fit": [
+      "aime",
+      "arenahard",
+      "humaneval"
+     ],
+     "gap": 0.852941,
+     "saving": 0.189779,
+     "share": 0.836245,
+     "target_share": 0.836756
+    },
+    {
+     "fit": [
+      "aime",
+      "arenahard",
+      "livecodebench"
+     ],
+     "gap": 0.775862,
+     "saving": 0.231124,
+     "share": 0.84265,
+     "target_share": 0.843968
+    },
+    {
+     "fit": [
+      "aime",
+      "arenahard",
+      "livemathbench"
+     ],
+     "gap": 0.827354,
+     "saving": 0.216254,
+     "share": 0.827805,
+     "target_share": 0.828142
+    },
+    {
+     "fit": [
+      "aime",
+      "gpqa",
+      "humaneval"
+     ],
+     "gap": 0.850781,
+     "saving": 0.157563,
+     "share": 0.857736,
+     "target_share": 0.85782
+    },
+    {
+     "fit": [
+      "aime",
+      "gpqa",
+      "livecodebench"
+     ],
+     "gap": 0.756194,
+     "saving": 0.17407,
+     "share": 0.819324,
+     "target_share": 0.819497
+    },
+    {
+     "fit": [
+      "aime",
+      "gpqa",
+      "livemathbench"
+     ],
+     "gap": 0.719593,
+     "saving": 0.262231,
+     "share": 0.69934,
+     "target_share": 0.699208
+    },
+    {
+     "fit": [
+      "aime",
+      "humaneval",
+      "livecodebench"
+     ],
+     "gap": 0.795552,
+     "saving": 0.225186,
+     "share": 0.754911,
+     "target_share": 0.755278
+    },
+    {
+     "fit": [
+      "aime",
+      "humaneval",
+      "livemathbench"
+     ],
+     "gap": 0.868781,
+     "saving": 0.167114,
+     "share": 0.875187,
+     "target_share": 0.875362
+    },
+    {
+     "fit": [
+      "aime",
+      "livecodebench",
+      "livemathbench"
+     ],
+     "gap": 0.0,
+     "saving": 0.984419,
+     "share": 0.0,
+     "target_share": 0.82767
+    },
+    {
+     "fit": [
+      "arenahard",
+      "gpqa",
+      "humaneval"
+     ],
+     "gap": 0.699541,
+     "saving": 0.262418,
+     "share": 0.682039,
+     "target_share": 0.682554
+    },
+    {
+     "fit": [
+      "arenahard",
+      "gpqa",
+      "livecodebench"
+     ],
+     "gap": 0.605263,
+     "saving": 0.398073,
+     "share": 0.785507,
+     "target_share": 0.78682
+    },
+    {
+     "fit": [
+      "arenahard",
+      "gpqa",
+      "livemathbench"
+     ],
+     "gap": 0.684729,
+     "saving": 0.411278,
+     "share": 0.729476,
+     "target_share": 0.729654
+    },
+    {
+     "fit": [
+      "arenahard",
+      "humaneval",
+      "livecodebench"
+     ],
+     "gap": 0.769231,
+     "saving": 0.320182,
+     "share": 0.770449,
+     "target_share": 0.77095
+    },
+    {
+     "fit": [
+      "arenahard",
+      "humaneval",
+      "livemathbench"
+     ],
+     "gap": 0.701646,
+     "saving": 0.332154,
+     "share": 0.690784,
+     "target_share": 0.690821
+    },
+    {
+     "fit": [
+      "arenahard",
+      "livecodebench",
+      "livemathbench"
+     ],
+     "gap": 0.634921,
+     "saving": 0.386802,
+     "share": 0.78673,
+     "target_share": 0.786604
+    },
+    {
+     "fit": [
+      "gpqa",
+      "humaneval",
+      "livecodebench"
+     ],
+     "gap": 0.726354,
+     "saving": 0.323219,
+     "share": 0.713212,
+     "target_share": 0.713479
+    },
+    {
+     "fit": [
+      "gpqa",
+      "humaneval",
+      "livemathbench"
+     ],
+     "gap": 0.616352,
+     "saving": 0.378021,
+     "share": 0.526005,
+     "target_share": 0.52588
+    },
+    {
+     "fit": [
+      "gpqa",
+      "livecodebench",
+      "livemathbench"
+     ],
+     "gap": 0.724976,
+     "saving": 0.351948,
+     "share": 0.75462,
+     "target_share": 0.754731
+    },
+    {
+     "fit": [
+      "humaneval",
+      "livecodebench",
+      "livemathbench"
+     ],
+     "gap": 0.763667,
+     "saving": 0.246262,
+     "share": 0.703373,
+     "target_share": 0.703731
+    }
+   ],
+   "raw": []
+  }
+ },
+ "summary": {
+  "bge": {
+   "fitted": {
+    "directions": 20,
+    "gap_mean": 0.536475,
+    "gap_range": [
+     0.214466,
+     0.922109
+    ],
+    "saving_mean": 0.466831,
+    "saving_range": [
+     0.083224,
+     0.788622
+    ],
+    "share_minus_target_abs_max": 0.519726,
+    "share_minus_target_mean": -0.194526
+   },
+   "quantile": {
+    "directions": 20,
+    "gap_mean": 0.745198,
+    "gap_range": [
+     0.542024,
+     0.845817
+    ],
+    "saving_mean": 0.273813,
+    "saving_range": [
+     0.17686,
+     0.482458
+    ],
+    "share_minus_target_abs_max": 0.001104,
+    "share_minus_target_mean": -0.000187
+   }
+  },
+  "karpo-4b/nine": {
+   "fitted": {
+    "directions": 20,
+    "gap_mean": 0.365665,
+    "gap_range": [
+     0.042052,
+     0.905172
+    ],
+    "saving_mean": 0.662156,
+    "saving_range": [
+     0.190988,
+     0.954837
+    ],
+    "share_minus_target_abs_max": 0.680834,
+    "share_minus_target_mean": -0.328575
+   },
+   "quantile": {
+    "directions": 20,
+    "gap_mean": 0.69992,
+    "gap_range": [
+     0.466552,
+     0.838235
+    ],
+    "saving_mean": 0.328232,
+    "saving_range": [
+     0.116189,
+     0.648891
+    ],
+    "share_minus_target_abs_max": 0.000576,
+    "share_minus_target_mean": -0.000189
+   },
+   "raw": {
+    "directions": 20,
+    "gap_mean": 0.696161,
+    "gap_range": [
+     0.536519,
+     0.986842
+    ],
+    "saving_mean": 0.244182,
+    "saving_range": [
+     0.096629,
+     0.37572
+    ],
+    "share_minus_target_abs_max": 0.312009,
+    "share_minus_target_mean": 0.0
+   }
+  },
+  "otel-26b/nine": {
+   "fitted": {
+    "directions": 20,
+    "gap_mean": 0.458303,
+    "gap_range": [
+     0.033642,
+     0.829596
+    ],
+    "saving_mean": 0.59938,
+    "saving_range": [
+     0.313698,
+     0.96574
+    ],
+    "share_minus_target_abs_max": 0.638403,
+    "share_minus_target_mean": -0.263949
+   },
+   "quantile": {
+    "directions": 20,
+    "gap_mean": 0.732606,
+    "gap_range": [
+     0.447368,
+     0.862767
+    ],
+    "saving_mean": 0.345517,
+    "saving_range": [
+     0.185098,
+     0.548974
+    ],
+    "share_minus_target_abs_max": 0.001764,
+    "share_minus_target_mean": -0.000182
+   },
+   "raw": {
+    "directions": 20,
+    "gap_mean": 0.909547,
+    "gap_range": [
+     0.830525,
+     1.039474
+    ],
+    "saving_mean": 0.108385,
+    "saving_range": [
+     0.005512,
+     0.169514
+    ],
+    "share_minus_target_abs_max": 0.289224,
+    "share_minus_target_mean": 0.0
+   }
+  },
+  "sr": {
+   "fitted": {
+    "directions": 20,
+    "gap_mean": 0.530086,
+    "gap_range": [
+     0.071489,
+     0.854251
+    ],
+    "saving_mean": 0.490203,
+    "saving_range": [
+     0.149796,
+     0.922116
+    ],
+    "share_minus_target_abs_max": 0.633295,
+    "share_minus_target_mean": -0.20626
+   },
+   "quantile": {
+    "directions": 20,
+    "gap_mean": 0.709975,
+    "gap_range": [
+     0.0,
+     0.868781
+    ],
+    "saving_mean": 0.313807,
+    "saving_range": [
+     0.157563,
+     0.984419
+    ],
+    "share_minus_target_abs_max": 0.82767,
+    "share_minus_target_mean": -0.041688
+   }
+  }
+ },
+ "traffic": "pending: the traffic dataset has not landed"
+}

@@ -4,6 +4,15 @@ Code behind the post
 [Auto Mode on Modelplane](https://modelplane.ai/blog/auto-mode-on-modelplane).
 It lives here while the post is in draft.
 
+- The public benchmark reruns from this folder with no other checkout:
+  `fit.py` (test split), `cv.py` (nested cross-validation, the ranking),
+  `nines.py` (quality targets in nines), `threshold_transfer.py` and
+  `cpu_features.py` (prompt features, BGE, Semantic Router, bert-ft), with
+  `config.yaml`, `splits.jsonl` (ids and prompt hashes), `data/` (labels, token
+  counts and prompts from LLMRouterBench) and `features/` (every router's stored
+  outputs). `results/` holds their outputs; `PAIR.md` and
+  `PREREGISTRATION.md` record the pair and every change. `make verify` reruns
+  them, checks byte-identical outputs and checks the post's numbers.
 - `recipes/` holds the ModelDeployments for the decision models: OTel and
   Semantic Router's d3 on vLLM 0.34 with raw logprobs, and karpo-decision on
   its own server.

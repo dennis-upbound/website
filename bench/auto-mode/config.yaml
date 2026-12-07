@@ -1,0 +1,49 @@
+# Single source of truth for the auto mode bench. Every script reads this file; nothing else
+# hardcodes a model, endpoint, price or seed. Adding a router (e.g. Nemotron on release day) is a
+# new entry under decision_models and `run.py --only <id>`; nothing already fitted or tested reruns.
+
+slice: public
+seed: 20261207
+splits: {train: 0.6, validation: 0.2, test: 0.2, min_test: 2000, stratify: dataset}
+exclude_datasets: [mmlu-pro]
+pair: {cheap: Qwen2.5-Coder-7B-Instruct, strong: gpt-5-chat}   # 2026-12-07: MiMo-7B-RL-0530 replaced (93% of its outputs hit its 2,048-token cap); rule and table in PAIR.md
+bootstrap_draws: 2000
+targets: [0.8, 0.5]                  # gap recovered; 0.8 is the headline (CPT80)
+l2_grid: [0.001, 0.01, 0.1, 1, 10, 100]
+
+questions: questions.yaml            # the nine noul questions; regimes below add to the same request
+regimes: [noul, direct_choice, pair_choice, difficulty_score, task_category]
+
+gpu_price_per_hour:                  # AWS us-east-1 on-demand list price of the 1-GPU instance (Pricing API, 2026-12-07)
+  rtx-pro-6000: 3.36312               # g7e.2xlarge
+  l40s: 1.861                         # g6e.xlarge
+
+cpu_routers:
+  - {id: features, label: Prompt features, family: cpu}
+  - {id: bge, label: BGE embedding, family: cpu, model: BAAI/bge-small-en-v1.5}
+  - {id: sr, label: Semantic Router classifier, family: sr}   # model id recorded in PAIR.md
+  - {id: bert-ft, label: Fine-tuned ModernBERT, family: cpu, model: answerdotai/ModernBERT-base}  # trained baseline
+
+decision_models:
+  - {id: otel-26b, label: OTel-2.0-Decision-26B-A4B, family: decision, server: vllm, gpu: l40s, params_b: 26, concurrency: 16}
+  - {id: karpo-4b, label: karpo-decision 4B, family: decision, server: karpo, gpu: l40s, params_b: 4, concurrency: 1}
+  - {id: sr-d3, label: Semantic Router d3, family: sr-d3, server: vllm, gpu: rtx-pro-6000, params_b: 26, concurrency: 16}
+  - {id: openai-luna, label: OpenAI Decisions (gpt-6-luna), family: decision, server: openai-decisions, endpoint: https://api.openai.com/v1/decisions, model: gpt-6-luna, hosted: true, concurrency: 8, usd_per_m_input: 0.10, usd_per_m_cached: 0.01, budget_usd: 80}
+  # Nemotron goes here on release day.
+
+
+model_price_usd_per_m:               # list prices for the e2e cost join (e2e/cost.py); cache_write = 5-minute write
+  ml-team/opus: {input: 4.00, output: 20.00, cache_read: 0.20, cache_write: 5.00}      # claude-opus-5-5, https://platform.claude.com/docs/en/about-claude/pricing (write = 1.25x input)
+  ml-team/mimo: {input: 0.14, output: 0.28, cache_read: 0.0028, cache_write: 0.14}     # MiMo-V2.6-Flash, Xiaomi first-party https://openrouter.ai/xiaomi/mimo-v2.6-flash, cache read https://www.developersdigest.tech/models/mimo-v2-6-flash (no write surcharge listed)
+
+leakage: {paraphrase_items: 500, paraphraser: ml-team/mimo, bootstrap: within-dataset}
+
+timing:                              # serving cost is measured in its own run, never from feature runs
+  items: 200                         # drawn from validation, fixed by seed
+  utilization: [0.1, 0.5]
+
+# Stand-in pair re-priced at the real pair's list prices on the stand-in token counts (bench-v2 change 4).
+# strong: Anthropic pricing, Claude Opus 5.5 standard ($4/$20 per M; $8/$40 is fast mode). Confirmed 2026-12-07.
+# cheap: OpenRouter public catalog, 2026-12-07 (xiaomi/mimo-v2.6-flash).
+pair_price_usd_per_m: {cheap: {input: 0.14, output: 0.28}, strong: {input: 4.0, output: 20.0}}
+router_utilization: 0.5              # bench-v2 change 4: utilization fixed at 0.5 for router cost in CPT

@@ -1,0 +1,7368 @@
+{
+ "baselines": {
+  "equal_weight": {
+   "always_cheap": {
+    "cost_vs_strong": {
+     "ci90": [
+      0.008958,
+      0.012549
+     ],
+     "est": 0.010624
+    },
+    "quality": {
+     "ci90": [
+      0.259591,
+      0.340873
+     ],
+     "est": 0.299073
+    }
+   },
+   "always_strong": {
+    "cost_usd_per_request": {
+     "ci90": [
+      0.01979,
+      0.025373
+     ],
+     "est": 0.022432
+    },
+    "quality": {
+     "ci90": [
+      0.637207,
+      0.741652
+     ],
+     "est": 0.691243
+    }
+   },
+   "oracle": {
+    "cost_curve_area": 0.918704,
+    "cpt50_saving_vs_strong": {
+     "ci90": [
+      0.856334,
+      0.910545
+     ],
+     "est": 0.887332
+    },
+    "cpt80_saving_vs_strong": {
+     "ci90": [
+      0.687906,
+      0.815306
+     ],
+     "est": 0.754335
+    }
+   },
+   "random": {
+    "cost_curve_area": 0.5,
+    "cpt50_saving_vs_strong": {
+     "ci90": [
+      0.348841,
+      0.63333
+     ],
+     "est": 0.494688
+    },
+    "cpt80_saving_vs_strong": {
+     "ci90": [
+      0.094763,
+      0.309877
+     ],
+     "est": 0.197875
+    }
+   }
+  },
+  "pooled": {
+   "always_cheap": {
+    "cost_vs_strong": {
+     "ci90": [
+      0.012789,
+      0.019117
+     ],
+     "est": 0.015763
+    },
+    "quality": {
+     "ci90": [
+      0.228092,
+      0.284648
+     ],
+     "est": 0.255864
+    }
+   },
+   "always_strong": {
+    "cost_usd_per_request": {
+     "ci90": [
+      0.014194,
+      0.016172
+     ],
+     "est": 0.015133
+    },
+    "quality": {
+     "ci90": [
+      0.632196,
+      0.69936
+     ],
+     "est": 0.666311
+    }
+   },
+   "oracle": {
+    "cost_curve_area": 0.876708,
+    "cpt50_saving_vs_strong": {
+     "ci90": [
+      0.862562,
+      0.891416
+     ],
+     "est": 0.877635
+    },
+    "cpt80_saving_vs_strong": {
+     "ci90": [
+      0.698096,
+      0.761037
+     ],
+     "est": 0.73334
+    }
+   },
+   "random": {
+    "cost_curve_area": 0.5,
+    "cpt50_saving_vs_strong": {
+     "ci90": [
+      0.414119,
+      0.572863
+     ],
+     "est": 0.492119
+    },
+    "cpt80_saving_vs_strong": {
+     "ci90": [
+      0.139648,
+      0.268784
+     ],
+     "est": 0.196847
+    }
+   }
+  }
+ },
+ "checks": {
+  "curve_ends_are_always_cheap_and_always_strong": "pass",
+  "every_router_at_most_always_strong_cost": "pass",
+  "features_joined_by_id_same_test_ids_every_router": "pass (469 test ids, 43 routers)",
+  "labels_match_raw_records": "pass (2348 of 2348 items)",
+  "oracle_beats_every_router_cpt80": "pass",
+  "random_features_indistinguishable_from_random": "pass (cpt80 - random, 90% CI [-0.017962, 0.128084])",
+  "splits_disjoint_dedup_before_split": "pass",
+  "thresholds_and_l2_from_validation_only": "pass (fit_scores/threshold never see test)"
+ },
+ "headline": {
+  "chosen_by": "lowest validation cost at the validation threshold, preregistered rows",
+  "gap_recovered": {
+   "ci90": [
+    0.647361,
+    0.744741
+   ],
+   "est": 0.696104
+  },
+  "interval": "90% paired bootstrap within dataset",
+  "label": "directional",
+  "router": "karpo-4b/nine",
+  "router_cost": "pending",
+  "saving_vs_always_strong": {
+   "ci90": [
+    0.414433,
+    0.506644
+   ],
+   "est": 0.460756
+  },
+  "secondary_cpt80_saving_vs_always_strong": {
+   "ci90": [
+    0.271885,
+    0.365236
+   ],
+   "est": 0.320604
+  },
+  "status": "exploratory with disclosure: the cost head was added after test results were seen (PREREG.md deviations)",
+  "test_n": 469
+ },
+ "label": "directional",
+ "luna_sample": {
+  "label": "directional",
+  "luna_cost_usd_per_request": 4e-05,
+  "n": 3,
+  "note": "sample of 3 items: too small for any conclusion",
+  "rows": {
+   "bert-ft": {
+    "cost_curve_area": 0.910854,
+    "cpt80": 0.182545
+   },
+   "bert-ft (cost-blind)": {
+    "cost_curve_area": 0.910854,
+    "cpt80": 0.182545
+   },
+   "bge": {
+    "cost_curve_area": 0.793374,
+    "cpt80": 0.299417
+   },
+   "bge (cost-blind)": {
+    "cost_curve_area": 0.910854,
+    "cpt80": 0.182545
+   },
+   "dataset": {
+    "cost_curve_area": 0.793374,
+    "cpt80": 0.299417
+   },
+   "dataset (cost-blind)": {
+    "cost_curve_area": 0.206626,
+    "cpt80": 0.883127
+   },
+   "features": {
+    "cost_curve_area": 0.793374,
+    "cpt80": 0.299417
+   },
+   "features (cost-blind)": {
+    "cost_curve_area": 0.910854,
+    "cpt80": 0.182545
+   },
+   "karpo-4b/difficulty_score": {
+    "cost_curve_area": 0.793374,
+    "cpt80": 0.299417
+   },
+   "karpo-4b/difficulty_score (cost-blind)": {
+    "cost_curve_area": 0.910854,
+    "cpt80": 0.182545
+   },
+   "karpo-4b/direct_choice": {
+    "cost_curve_area": 0.910854,
+    "cpt80": 0.182545
+   },
+   "karpo-4b/direct_choice (cost-blind)": {
+    "cost_curve_area": 0.910854,
+    "cpt80": 0.182545
+   },
+   "karpo-4b/direct_noul": {
+    "cost_curve_area": 0.910854,
+    "cpt80": 0.182545
+   },
+   "karpo-4b/direct_noul (cost-blind)": {
+    "cost_curve_area": 0.910854,
+    "cpt80": 0.182545
+   },
+   "karpo-4b/direct_score": {
+    "cost_curve_area": 0.910854,
+    "cpt80": 0.182545
+   },
+   "karpo-4b/direct_score (cost-blind)": {
+    "cost_curve_area": 0.910854,
+    "cpt80": 0.182545
+   },
+   "karpo-4b/narrow_score": {
+    "cost_curve_area": 0.793374,
+    "cpt80": 0.299417
+   },
+   "karpo-4b/narrow_score (cost-blind)": {
+    "cost_curve_area": 0.089146,
+    "cpt80": 1.0
+   },
+   "karpo-4b/nine": {
+    "cost_curve_area": 0.910854,
+    "cpt80": 0.182545
+   },
+   "karpo-4b/nine (cost-blind)": {
+    "cost_curve_area": 0.910854,
+    "cpt80": 0.182545
+   },
+   "karpo-4b/pair_choice": {
+    "cost_curve_area": 0.910854,
+    "cpt80": 0.182545
+   },
+   "karpo-4b/pair_choice (cost-blind)": {
+    "cost_curve_area": 0.089146,
+    "cpt80": 1.0
+   },
+   "karpo-4b/task_category": {
+    "cost_curve_area": 0.793374,
+    "cpt80": 0.299417
+   },
+   "karpo-4b/task_category (cost-blind)": {
+    "cost_curve_area": 0.910854,
+    "cpt80": 0.182545
+   },
+   "openai-luna": {
+    "cost_curve_area": 0.206886,
+    "cpt80": 0.884378
+   },
+   "otel-26b/difficulty_score": {
+    "cost_curve_area": 0.793374,
+    "cpt80": 0.299417
+   },
+   "otel-26b/difficulty_score (cost-blind)": {
+    "cost_curve_area": 0.793374,
+    "cpt80": 0.299417
+   },
+   "otel-26b/direct_choice": {
+    "cost_curve_area": 0.910854,
+    "cpt80": 0.182545
+   },
+   "otel-26b/direct_choice (cost-blind)": {
+    "cost_curve_area": 0.089146,
+    "cpt80": 1.0
+   },
+   "otel-26b/direct_noul": {
+    "cost_curve_area": 0.793374,
+    "cpt80": 0.299417
+   },
+   "otel-26b/direct_noul (cost-blind)": {
+    "cost_curve_area": 0.793374,
+    "cpt80": 0.299417
+   },
+   "otel-26b/direct_score": {
+    "cost_curve_area": 0.910854,
+    "cpt80": 0.182545
+   },
+   "otel-26b/direct_score (cost-blind)": {
+    "cost_curve_area": 0.793374,
+    "cpt80": 0.299417
+   },
+   "otel-26b/narrow_score": {
+    "cost_curve_area": 0.793374,
+    "cpt80": 0.299417
+   },
+   "otel-26b/narrow_score (cost-blind)": {
+    "cost_curve_area": 0.910854,
+    "cpt80": 0.182545
+   },
+   "otel-26b/nine": {
+    "cost_curve_area": 0.793374,
+    "cpt80": 0.299417
+   },
+   "otel-26b/nine (cost-blind)": {
+    "cost_curve_area": 0.910854,
+    "cpt80": 0.182545
+   },
+   "otel-26b/pair_choice": {
+    "cost_curve_area": 0.793374,
+    "cpt80": 0.299417
+   },
+   "otel-26b/pair_choice (cost-blind)": {
+    "cost_curve_area": 0.206626,
+    "cpt80": 0.883127
+   },
+   "otel-26b/task_category": {
+    "cost_curve_area": 0.793374,
+    "cpt80": 0.299417
+   },
+   "otel-26b/task_category (cost-blind)": {
+    "cost_curve_area": 0.206626,
+    "cpt80": 0.883127
+   },
+   "random-features": {
+    "cost_curve_area": 0.089146,
+    "cpt80": 1.0
+   },
+   "sr": {
+    "cost_curve_area": 0.793374,
+    "cpt80": 0.299417
+   },
+   "sr (cost-blind)": {
+    "cost_curve_area": 0.910854,
+    "cpt80": 0.182545
+   }
+  },
+  "status": "exploratory"
+ },
+ "n": {
+  "test": 469,
+  "train": 1409,
+  "validation": 470
+ },
+ "outputs_at_cap": {
+  "cheap": 9,
+  "strong": 2
+ },
+ "pair": {
+  "cheap": "Qwen2.5-Coder-7B-Instruct",
+  "strong": "gpt-5-chat"
+ },
+ "pass_margin_train_bootstrap_90_width": {
+  "karpo-4b/nine": 0.061702,
+  "otel-26b/nine": 0.06542
+ },
+ "prereg": "PREREG.md",
+ "prices_usd_per_m": {
+  "cheap": {
+   "input": 0.14,
+   "output": 0.28
+  },
+  "strong": {
+   "input": 4.0,
+   "output": 20.0
+  }
+ },
+ "router_utilization": 0.5,
+ "routers": [
+  {
+   "equal_weight": {
+    "cost_curve_area": 0.577268,
+    "cpt50_saving_vs_strong": {
+     "ci90": [
+      0.476329,
+      0.664324
+     ],
+     "est": 0.593438
+    },
+    "cpt80_minus_random_vs_strong": {
+     "ci90": [
+      -0.235906,
+      0.078435
+     ],
+     "est": -0.082555
+    },
+    "cpt80_minus_sr_vs_strong": {
+     "ci90": [
+      -0.136706,
+      0.253775
+     ],
+     "est": 0.030759
+    },
+    "cpt80_saving_vs_strong": {
+     "ci90": [
+      0.168535,
+      0.387101
+     ],
+     "est": 0.28043
+    },
+    "primary": {
+     "gap_recovered": {
+      "ci90": [
+       0.620388,
+       0.81645
+      ],
+      "est": 0.720076
+     },
+     "routed_strong": 0.620469,
+     "saving_vs_strong": {
+      "ci90": [
+       0.250668,
+       0.463433
+      ],
+      "est": 0.351683
+     }
+    },
+    "primary_cost_minus_sr_vs_strong": {
+     "ci90": [
+      0.220661,
+      0.427207
+     ],
+     "est": 0.328504
+    }
+   },
+   "family": "cpu",
+   "features": 1,
+   "gain_roc_auc": 0.657138,
+   "l2": {
+    "cheap": 0.001,
+    "log_extra_cost": 0.001,
+    "strong_given_cheap_fails": 100
+   },
+   "label": "directional",
+   "leave_one_dataset_out": {
+    "aime": {
+     "cpt80_saving": 0.209511,
+     "gap_at_threshold": 0.777778,
+     "n": 12,
+     "saving_at_threshold": 0.267814
+    },
+    "arenahard": {
+     "cpt80_saving": 0.244476,
+     "gap_at_threshold": 0.968586,
+     "n": 150,
+     "saving_at_threshold": 0.049415
+    },
+    "gpqa": {
+     "cpt80_saving": 0.221371,
+     "gap_at_threshold": 0.8,
+     "n": 39,
+     "saving_at_threshold": 0.082806
+    },
+    "humaneval": {
+     "cpt80_saving": 0.355022,
+     "gap_at_threshold": 0.0,
+     "n": 33,
+     "saving_at_threshold": 0.984369
+    },
+    "livecodebench": {
+     "cpt80_saving": 0.245456,
+     "gap_at_threshold": 0.030303,
+     "n": 211,
+     "saving_at_threshold": 0.931927
+    },
+    "livemathbench": {
+     "cpt80_saving": 0.273091,
+     "gap_at_threshold": 0.2,
+     "n": 24,
+     "saving_at_threshold": 0.606602
+    }
+   },
+   "pooled": {
+    "cost_curve_area": 0.541735,
+    "cpt50_saving_vs_strong": {
+     "ci90": [
+      0.493379,
+      0.603419
+     ],
+     "est": 0.546367
+    },
+    "cpt80_minus_random_vs_strong": {
+     "ci90": [
+      -0.133812,
+      0.028962
+     ],
+     "est": -0.060447
+    },
+    "cpt80_minus_sr_vs_strong": {
+     "ci90": [
+      0.057236,
+      0.22388
+     ],
+     "est": 0.14347
+    },
+    "cpt80_saving_vs_strong": {
+     "ci90": [
+      0.206424,
+      0.304106
+     ],
+     "est": 0.257295
+    },
+    "primary": {
+     "gap_recovered": {
+      "ci90": [
+       0.695994,
+       0.797149
+      ],
+      "est": 0.745455
+     },
+     "routed_strong": 0.620469,
+     "saving_vs_strong": {
+      "ci90": [
+       0.257184,
+       0.340535
+      ],
+      "est": 0.297441
+     }
+    },
+    "primary_cost_minus_sr_vs_strong": {
+     "ci90": [
+      0.066278,
+      0.186384
+     ],
+     "est": 0.126599
+    }
+   },
+   "router": "bert-ft",
+   "router_cost": "pending",
+   "router_cost_usd": 0.0,
+   "status": "preregistered",
+   "threshold": 37.467579
+  },
+  {
+   "equal_weight": {
+    "cost_curve_area": 0.578532,
+    "cpt50_saving_vs_strong": {
+     "ci90": [
+      0.476329,
+      0.664324
+     ],
+     "est": 0.593438
+    },
+    "cpt80_minus_random_vs_strong": {
+     "ci90": [
+      -0.235906,
+      0.078435
+     ],
+     "est": -0.082555
+    },
+    "cpt80_minus_sr_vs_strong": {
+     "ci90": [
+      -0.136706,
+      0.253775
+     ],
+     "est": 0.030759
+    },
+    "cpt80_saving_vs_strong": {
+     "ci90": [
+      0.168535,
+      0.387101
+     ],
+     "est": 0.28043
+    },
+    "primary": {
+     "gap_recovered": {
+      "ci90": [
+       0.620388,
+       0.81645
+      ],
+      "est": 0.720076
+     },
+     "routed_strong": 0.620469,
+     "saving_vs_strong": {
+      "ci90": [
+       0.250668,
+       0.463433
+      ],
+      "est": 0.351683
+     }
+    },
+    "primary_cost_minus_sr_vs_strong": {
+     "ci90": [
+      0.220661,
+      0.427207
+     ],
+     "est": 0.328504
+    }
+   },
+   "family": "cpu",
+   "features": 1,
+   "gain_roc_auc": 0.657138,
+   "l2": {
+    "cheap": 0.001,
+    "log_extra_cost": 0.001,
+    "strong_given_cheap_fails": 100
+   },
+   "label": "directional",
+   "leave_one_dataset_out": {
+    "aime": {
+     "cpt80_saving": 0.209511,
+     "gap_at_threshold": 0.777778,
+     "n": 12,
+     "saving_at_threshold": 0.267814
+    },
+    "arenahard": {
+     "cpt80_saving": 0.244476,
+     "gap_at_threshold": 0.968586,
+     "n": 150,
+     "saving_at_threshold": 0.049415
+    },
+    "gpqa": {
+     "cpt80_saving": 0.221371,
+     "gap_at_threshold": 0.8,
+     "n": 39,
+     "saving_at_threshold": 0.082806
+    },
+    "humaneval": {
+     "cpt80_saving": 0.355022,
+     "gap_at_threshold": 0.0,
+     "n": 33,
+     "saving_at_threshold": 0.984369
+    },
+    "livecodebench": {
+     "cpt80_saving": 0.245456,
+     "gap_at_threshold": 0.030303,
+     "n": 211,
+     "saving_at_threshold": 0.931927
+    },
+    "livemathbench": {
+     "cpt80_saving": 0.273091,
+     "gap_at_threshold": 0.2,
+     "n": 24,
+     "saving_at_threshold": 0.606602
+    }
+   },
+   "pooled": {
+    "cost_curve_area": 0.544061,
+    "cpt50_saving_vs_strong": {
+     "ci90": [
+      0.493379,
+      0.603883
+     ],
+     "est": 0.546367
+    },
+    "cpt80_minus_random_vs_strong": {
+     "ci90": [
+      -0.133812,
+      0.028962
+     ],
+     "est": -0.060447
+    },
+    "cpt80_minus_sr_vs_strong": {
+     "ci90": [
+      0.057236,
+      0.22388
+     ],
+     "est": 0.14347
+    },
+    "cpt80_saving_vs_strong": {
+     "ci90": [
+      0.206424,
+      0.304106
+     ],
+     "est": 0.257295
+    },
+    "primary": {
+     "gap_recovered": {
+      "ci90": [
+       0.695994,
+       0.797149
+      ],
+      "est": 0.745455
+     },
+     "routed_strong": 0.620469,
+     "saving_vs_strong": {
+      "ci90": [
+       0.257184,
+       0.340535
+      ],
+      "est": 0.297441
+     }
+    },
+    "primary_cost_minus_sr_vs_strong": {
+     "ci90": [
+      0.066278,
+      0.186384
+     ],
+     "est": 0.126599
+    }
+   },
+   "router": "bert-ft (cost-blind)",
+   "router_cost": "pending",
+   "router_cost_usd": 0.0,
+   "status": "exploratory",
+   "threshold": 0.366348
+  },
+  {
+   "equal_weight": {
+    "cost_curve_area": 0.6267,
+    "cpt50_saving_vs_strong": {
+     "ci90": [
+      0.613172,
+      0.778457
+     ],
+     "est": 0.703321
+    },
+    "cpt80_minus_random_vs_strong": {
+     "ci90": [
+      -0.24491,
+      0.082237
+     ],
+     "est": -0.091722
+    },
+    "cpt80_minus_sr_vs_strong": {
+     "ci90": [
+      -0.118411,
+      0.242106
+     ],
+     "est": 0.021592
+    },
+    "cpt80_saving_vs_strong": {
+     "ci90": [
+      0.150299,
+      0.404404
+     ],
+     "est": 0.289597
+    },
+    "primary": {
+     "gap_recovered": {
+      "ci90": [
+       0.455184,
+       0.662634
+      ],
+      "est": 0.551925
+     },
+     "routed_strong": 0.720682,
+     "saving_vs_strong": {
+      "ci90": [
+       0.606649,
+       0.749408
+      ],
+      "est": 0.684909
+     }
+    },
+    "primary_cost_minus_sr_vs_strong": {
+     "ci90": [
+      -0.058079,
+      0.053839
+     ],
+     "est": -0.004722
+    }
+   },
+   "family": "cpu",
+   "features": 384,
+   "gain_roc_auc": 0.655381,
+   "l2": {
+    "cheap": 100,
+    "log_extra_cost": 100,
+    "strong_given_cheap_fails": 100
+   },
+   "label": "directional",
+   "leave_one_dataset_out": {
+    "aime": {
+     "cpt80_saving": 0.037845,
+     "gap_at_threshold": 0.222222,
+     "n": 12,
+     "saving_at_threshold": 0.916793
+    },
+    "arenahard": {
+     "cpt80_saving": 0.28886,
+     "gap_at_threshold": 0.560209,
+     "n": 150,
+     "saving_at_threshold": 0.492287
+    },
+    "gpqa": {
+     "cpt80_saving": 0.361009,
+     "gap_at_threshold": 0.466667,
+     "n": 39,
+     "saving_at_threshold": 0.69657
+    },
+    "humaneval": {
+     "cpt80_saving": 0.92013,
+     "gap_at_threshold": 0.5,
+     "n": 33,
+     "saving_at_threshold": 0.088526
+    },
+    "livecodebench": {
+     "cpt80_saving": 0.181372,
+     "gap_at_threshold": 0.151515,
+     "n": 211,
+     "saving_at_threshold": 0.854315
+    },
+    "livemathbench": {
+     "cpt80_saving": 0.180864,
+     "gap_at_threshold": 0.4,
+     "n": 24,
+     "saving_at_threshold": 0.534944
+    }
+   },
+   "pooled": {
+    "cost_curve_area": 0.638544,
+    "cpt50_saving_vs_strong": {
+     "ci90": [
+      0.632792,
+      0.71263
+     ],
+     "est": 0.669133
+    },
+    "cpt80_minus_random_vs_strong": {
+     "ci90": [
+      -0.277088,
+      -0.105404
+     ],
+     "est": -0.200748
+    },
+    "cpt80_minus_sr_vs_strong": {
+     "ci90": [
+      -0.063833,
+      0.072969
+     ],
+     "est": 0.00317
+    },
+    "cpt80_saving_vs_strong": {
+     "ci90": [
+      0.327496,
+      0.448946
+     ],
+     "est": 0.397595
+    },
+    "primary": {
+     "gap_recovered": {
+      "ci90": [
+       0.722559,
+       0.821139
+      ],
+      "est": 0.771429
+     },
+     "routed_strong": 0.720682,
+     "saving_vs_strong": {
+      "ci90": [
+       0.375732,
+       0.480547
+      ],
+      "est": 0.427916
+     }
+    },
+    "primary_cost_minus_sr_vs_strong": {
+     "ci90": [
+      -0.05453,
+      0.047147
+     ],
+     "est": -0.003875
+    }
+   },
+   "router": "bge",
+   "router_cost": "pending",
+   "router_cost_usd": 0.0,
+   "status": "preregistered",
+   "threshold": 24.802029
+  },
+  {
+   "equal_weight": {
+    "cost_curve_area": 0.521109,
+    "cpt50_saving_vs_strong": {
+     "ci90": [
+      0.396535,
+      0.56014
+     ],
+     "est": 0.470702
+    },
+    "cpt80_minus_random_vs_strong": {
+     "ci90": [
+      -0.148772,
+      0.124583
+     ],
+     "est": 0.01138
+    },
+    "cpt80_minus_sr_vs_strong": {
+     "ci90": [
+      -0.055132,
+      0.294619
+     ],
+     "est": 0.124693
+    },
+    "cpt80_saving_vs_strong": {
+     "ci90": [
+      0.14192,
+      0.311784
+     ],
+     "est": 0.186495
+    },
+    "primary": {
+     "gap_recovered": {
+      "ci90": [
+       0.615172,
+       0.827114
+      ],
+      "est": 0.719086
+     },
+     "routed_strong": 0.665245,
+     "saving_vs_strong": {
+      "ci90": [
+       0.218425,
+       0.403813
+      ],
+      "est": 0.307911
+     }
+    },
+    "primary_cost_minus_sr_vs_strong": {
+     "ci90": [
+      0.251171,
+      0.487982
+     ],
+     "est": 0.372276
+    }
+   },
+   "family": "cpu",
+   "features": 384,
+   "gain_roc_auc": 0.655381,
+   "l2": {
+    "cheap": 100,
+    "log_extra_cost": 100,
+    "strong_given_cheap_fails": 100
+   },
+   "label": "directional",
+   "leave_one_dataset_out": {
+    "aime": {
+     "cpt80_saving": 0.037845,
+     "gap_at_threshold": 0.666667,
+     "n": 12,
+     "saving_at_threshold": 0.1304
+    },
+    "arenahard": {
+     "cpt80_saving": 0.1853,
+     "gap_at_threshold": 0.879581,
+     "n": 150,
+     "saving_at_threshold": 0.124252
+    },
+    "gpqa": {
+     "cpt80_saving": 0.334479,
+     "gap_at_threshold": 0.866667,
+     "n": 39,
+     "saving_at_threshold": 0.150341
+    },
+    "humaneval": {
+     "cpt80_saving": 0.673207,
+     "gap_at_threshold": 1.0,
+     "n": 33,
+     "saving_at_threshold": 0.236814
+    },
+    "livecodebench": {
+     "cpt80_saving": 0.198737,
+     "gap_at_threshold": 0.045455,
+     "n": 211,
+     "saving_at_threshold": 0.934426
+    },
+    "livemathbench": {
+     "cpt80_saving": 0.711742,
+     "gap_at_threshold": 1.0,
+     "n": 24,
+     "saving_at_threshold": 0.189038
+    }
+   },
+   "pooled": {
+    "cost_curve_area": 0.538646,
+    "cpt50_saving_vs_strong": {
+     "ci90": [
+      0.457711,
+      0.557018
+     ],
+     "est": 0.508722
+    },
+    "cpt80_minus_random_vs_strong": {
+     "ci90": [
+      -0.153166,
+      0.017966
+     ],
+     "est": -0.061802
+    },
+    "cpt80_minus_sr_vs_strong": {
+     "ci90": [
+      0.046204,
+      0.212312
+     ],
+     "est": 0.142115
+    },
+    "cpt80_saving_vs_strong": {
+     "ci90": [
+      0.209525,
+      0.324936
+     ],
+     "est": 0.25865
+    },
+    "primary": {
+     "gap_recovered": {
+      "ci90": [
+       0.724036,
+       0.822165
+      ],
+      "est": 0.774026
+     },
+     "routed_strong": 0.665245,
+     "saving_vs_strong": {
+      "ci90": [
+       0.246341,
+       0.340568
+      ],
+      "est": 0.29305
+     }
+    },
+    "primary_cost_minus_sr_vs_strong": {
+     "ci90": [
+      0.07453,
+      0.187686
+     ],
+     "est": 0.13099
+    }
+   },
+   "router": "bge (cost-blind)",
+   "router_cost": "pending",
+   "router_cost_usd": 0.0,
+   "status": "exploratory",
+   "threshold": 0.332723
+  },
+  {
+   "equal_weight": {
+    "cost_curve_area": 0.630537,
+    "cpt50_saving_vs_strong": {
+     "ci90": [
+      0.572347,
+      0.758622
+     ],
+     "est": 0.676425
+    },
+    "cpt80_minus_random_vs_strong": {
+     "ci90": [
+      -0.310734,
+      -0.011185
+     ],
+     "est": -0.187598
+    },
+    "cpt80_minus_sr_vs_strong": {
+     "ci90": [
+      -0.201153,
+      0.148661
+     ],
+     "est": -0.074285
+    },
+    "cpt80_saving_vs_strong": {
+     "ci90": [
+      0.244932,
+      0.459284
+     ],
+     "est": 0.385473
+    },
+    "primary": {
+     "gap_recovered": {
+      "ci90": [
+       0.671125,
+       0.870172
+      ],
+      "est": 0.775827
+     },
+     "routed_strong": 0.80597,
+     "saving_vs_strong": {
+      "ci90": [
+       0.278801,
+       0.511465
+      ],
+      "est": 0.392904
+     }
+    },
+    "primary_cost_minus_sr_vs_strong": {
+     "ci90": [
+      0.178608,
+      0.397747
+     ],
+     "est": 0.287283
+    }
+   },
+   "family": "cpu",
+   "features": 4,
+   "gain_roc_auc": 0.619951,
+   "l2": {
+    "cheap": 1,
+    "log_extra_cost": 0.001,
+    "strong_given_cheap_fails": 100
+   },
+   "label": "directional",
+   "leave_one_dataset_out": {
+    "aime": {
+     "cpt80_saving": 0.270312,
+     "gap_at_threshold": 0.777778,
+     "n": 12,
+     "saving_at_threshold": 0.483363
+    },
+    "arenahard": {
+     "cpt80_saving": 0.234921,
+     "gap_at_threshold": 0.649215,
+     "n": 150,
+     "saving_at_threshold": 0.418072
+    },
+    "gpqa": {
+     "cpt80_saving": 0.469236,
+     "gap_at_threshold": 0.466667,
+     "n": 39,
+     "saving_at_threshold": 0.666679
+    },
+    "humaneval": {
+     "cpt80_saving": 0.858081,
+     "gap_at_threshold": 0.5,
+     "n": 33,
+     "saving_at_threshold": 0.933087
+    },
+    "livecodebench": {
+     "cpt80_saving": 0.371563,
+     "gap_at_threshold": 0.939394,
+     "n": 211,
+     "saving_at_threshold": 0.07843
+    },
+    "livemathbench": {
+     "cpt80_saving": 0.583739,
+     "gap_at_threshold": 1.0,
+     "n": 24,
+     "saving_at_threshold": 0.072912
+    }
+   },
+   "pooled": {
+    "cost_curve_area": 0.596809,
+    "cpt50_saving_vs_strong": {
+     "ci90": [
+      0.566057,
+      0.71119
+     ],
+     "est": 0.663719
+    },
+    "cpt80_minus_random_vs_strong": {
+     "ci90": [
+      -0.19933,
+      -0.027971
+     ],
+     "est": -0.107268
+    },
+    "cpt80_minus_sr_vs_strong": {
+     "ci90": [
+      -0.000327,
+      0.159831
+     ],
+     "est": 0.096649
+    },
+    "cpt80_saving_vs_strong": {
+     "ci90": [
+      0.263572,
+      0.379451
+     ],
+     "est": 0.304116
+    },
+    "primary": {
+     "gap_recovered": {
+      "ci90": [
+       0.766819,
+       0.863636
+      ],
+      "est": 0.815584
+     },
+     "routed_strong": 0.80597,
+     "saving_vs_strong": {
+      "ci90": [
+       0.244093,
+       0.342095
+      ],
+      "est": 0.293217
+     }
+    },
+    "primary_cost_minus_sr_vs_strong": {
+     "ci90": [
+      0.063126,
+      0.200717
+     ],
+     "est": 0.130823
+    }
+   },
+   "router": "features",
+   "router_cost": "pending",
+   "router_cost_usd": 0.0,
+   "status": "preregistered",
+   "threshold": 32.21145
+  },
+  {
+   "equal_weight": {
+    "cost_curve_area": 0.560575,
+    "cpt50_saving_vs_strong": {
+     "ci90": [
+      0.446395,
+      0.714817
+     ],
+     "est": 0.642275
+    },
+    "cpt80_minus_random_vs_strong": {
+     "ci90": [
+      -0.172817,
+      0.196604
+     ],
+     "est": 0.086691
+    },
+    "cpt80_minus_sr_vs_strong": {
+     "ci90": [
+      -0.063058,
+      0.385644
+     ],
+     "est": 0.200004
+    },
+    "cpt80_saving_vs_strong": {
+     "ci90": [
+      0.077324,
+      0.336657
+     ],
+     "est": 0.111184
+    },
+    "primary": {
+     "gap_recovered": {
+      "ci90": [
+       0.909904,
+       0.950718
+      ],
+      "est": 0.931895
+     },
+     "routed_strong": 0.788913,
+     "saving_vs_strong": {
+      "ci90": [
+       0.033658,
+       0.051445
+      ],
+      "est": 0.041783
+     }
+    },
+    "primary_cost_minus_sr_vs_strong": {
+     "ci90": [
+      0.563558,
+      0.704094
+     ],
+     "est": 0.638404
+    }
+   },
+   "family": "cpu",
+   "features": 4,
+   "gain_roc_auc": 0.619951,
+   "l2": {
+    "cheap": 1,
+    "log_extra_cost": 0.001,
+    "strong_given_cheap_fails": 100
+   },
+   "label": "directional",
+   "leave_one_dataset_out": {
+    "aime": {
+     "cpt80_saving": 0.38077,
+     "gap_at_threshold": 1.0,
+     "n": 12,
+     "saving_at_threshold": 0.0
+    },
+    "arenahard": {
+     "cpt80_saving": 0.24714,
+     "gap_at_threshold": 0.34555,
+     "n": 150,
+     "saving_at_threshold": 0.632175
+    },
+    "gpqa": {
+     "cpt80_saving": 0.470784,
+     "gap_at_threshold": 1.0,
+     "n": 39,
+     "saving_at_threshold": 0.0
+    },
+    "humaneval": {
+     "cpt80_saving": 0.034366,
+     "gap_at_threshold": 1.0,
+     "n": 33,
+     "saving_at_threshold": 0.0
+    },
+    "livecodebench": {
+     "cpt80_saving": 0.37814,
+     "gap_at_threshold": 1.0,
+     "n": 211,
+     "saving_at_threshold": -0.0
+    },
+    "livemathbench": {
+     "cpt80_saving": 0.703625,
+     "gap_at_threshold": 1.0,
+     "n": 24,
+     "saving_at_threshold": 0.0
+    }
+   },
+   "pooled": {
+    "cost_curve_area": 0.506006,
+    "cpt50_saving_vs_strong": {
+     "ci90": [
+      0.386993,
+      0.569947
+     ],
+     "est": 0.51564
+    },
+    "cpt80_minus_random_vs_strong": {
+     "ci90": [
+      -0.047263,
+      0.096302
+     ],
+     "est": 0.018635
+    },
+    "cpt80_minus_sr_vs_strong": {
+     "ci90": [
+      0.132657,
+      0.299646
+     ],
+     "est": 0.222553
+    },
+    "cpt80_saving_vs_strong": {
+     "ci90": [
+      0.144029,
+      0.210565
+     ],
+     "est": 0.178212
+    },
+    "primary": {
+     "gap_recovered": {
+      "ci90": [
+       0.785387,
+       0.870273
+      ],
+      "est": 0.828571
+     },
+     "routed_strong": 0.788913,
+     "saving_vs_strong": {
+      "ci90": [
+       0.137471,
+       0.189618
+      ],
+      "est": 0.163235
+     }
+    },
+    "primary_cost_minus_sr_vs_strong": {
+     "ci90": [
+      0.197957,
+      0.323474
+     ],
+     "est": 0.260805
+    }
+   },
+   "router": "features (cost-blind)",
+   "router_cost": "pending",
+   "router_cost_usd": 0.0,
+   "status": "exploratory",
+   "threshold": 0.380709
+  },
+  {
+   "equal_weight": {
+    "cost_curve_area": 0.599247,
+    "cpt50_saving_vs_strong": {
+     "ci90": [
+      0.579777,
+      0.736026
+     ],
+     "est": 0.673397
+    },
+    "cpt80_minus_random_vs_strong": {
+     "ci90": [
+      -0.217769,
+      0.097614
+     ],
+     "est": -0.084441
+    },
+    "cpt80_minus_sr_vs_strong": {
+     "ci90": [
+      -0.099266,
+      0.26949
+     ],
+     "est": 0.028872
+    },
+    "cpt80_saving_vs_strong": {
+     "ci90": [
+      0.144079,
+      0.376306
+     ],
+     "est": 0.282317
+    },
+    "primary": {
+     "gap_recovered": {
+      "ci90": [
+       0.485467,
+       0.680181
+      ],
+      "est": 0.578199
+     },
+     "routed_strong": 0.714286,
+     "saving_vs_strong": {
+      "ci90": [
+       0.494332,
+       0.66855
+      ],
+      "est": 0.58999
+     }
+    },
+    "primary_cost_minus_sr_vs_strong": {
+     "ci90": [
+      0.006095,
+      0.179726
+     ],
+     "est": 0.090198
+    }
+   },
+   "family": "decision",
+   "features": 6,
+   "gain_roc_auc": 0.644424,
+   "l2": {
+    "cheap": 0.001,
+    "log_extra_cost": 10,
+    "strong_given_cheap_fails": 1
+   },
+   "label": "directional",
+   "leave_one_dataset_out": {
+    "aime": {
+     "cpt80_saving": 0.163394,
+     "gap_at_threshold": 0.222222,
+     "n": 12,
+     "saving_at_threshold": 0.870871
+    },
+    "arenahard": {
+     "cpt80_saving": 0.216284,
+     "gap_at_threshold": 0.801047,
+     "n": 150,
+     "saving_at_threshold": 0.216284
+    },
+    "gpqa": {
+     "cpt80_saving": 0.364408,
+     "gap_at_threshold": 0.6,
+     "n": 39,
+     "saving_at_threshold": 0.694885
+    },
+    "humaneval": {
+     "cpt80_saving": 0.455495,
+     "gap_at_threshold": 1.0,
+     "n": 33,
+     "saving_at_threshold": 0.021064
+    },
+    "livecodebench": {
+     "cpt80_saving": 0.435353,
+     "gap_at_threshold": 0.545455,
+     "n": 211,
+     "saving_at_threshold": 0.702995
+    },
+    "livemathbench": {
+     "cpt80_saving": 0.1547,
+     "gap_at_threshold": 0.6,
+     "n": 24,
+     "saving_at_threshold": 0.552361
+    }
+   },
+   "pooled": {
+    "cost_curve_area": 0.615323,
+    "cpt50_saving_vs_strong": {
+     "ci90": [
+      0.577991,
+      0.683932
+     ],
+     "est": 0.643898
+    },
+    "cpt80_minus_random_vs_strong": {
+     "ci90": [
+      -0.274771,
+      -0.059829
+     ],
+     "est": -0.141982
+    },
+    "cpt80_minus_sr_vs_strong": {
+     "ci90": [
+      -0.063498,
+      0.129141
+     ],
+     "est": 0.061936
+    },
+    "cpt80_saving_vs_strong": {
+     "ci90": [
+      0.288033,
+      0.448635
+     ],
+     "est": 0.338829
+    },
+    "primary": {
+     "gap_recovered": {
+      "ci90": [
+       0.734905,
+       0.827325
+      ],
+      "est": 0.781818
+     },
+     "routed_strong": 0.714286,
+     "saving_vs_strong": {
+      "ci90": [
+       0.33607,
+       0.434069
+      ],
+      "est": 0.38401
+     }
+    },
+    "primary_cost_minus_sr_vs_strong": {
+     "ci90": [
+      -0.021233,
+      0.104827
+     ],
+     "est": 0.04003
+    }
+   },
+   "router": "karpo-4b/difficulty_score",
+   "router_cost": "pending",
+   "router_cost_usd": 0.0,
+   "status": "exploratory",
+   "threshold": 33.120052
+  },
+  {
+   "equal_weight": {
+    "cost_curve_area": 0.566816,
+    "cpt50_saving_vs_strong": {
+     "ci90": [
+      0.491179,
+      0.682266
+     ],
+     "est": 0.609383
+    },
+    "cpt80_minus_random_vs_strong": {
+     "ci90": [
+      -0.191529,
+      0.100033
+     ],
+     "est": -0.054956
+    },
+    "cpt80_minus_sr_vs_strong": {
+     "ci90": [
+      -0.065251,
+      0.289438
+     ],
+     "est": 0.058358
+    },
+    "cpt80_saving_vs_strong": {
+     "ci90": [
+      0.143964,
+      0.340549
+     ],
+     "est": 0.252831
+    },
+    "primary": {
+     "gap_recovered": {
+      "ci90": [
+       0.618667,
+       0.826151
+      ],
+      "est": 0.724661
+     },
+     "routed_strong": 0.701493,
+     "saving_vs_strong": {
+      "ci90": [
+       0.212169,
+       0.437941
+      ],
+      "est": 0.31916
+     }
+    },
+    "primary_cost_minus_sr_vs_strong": {
+     "ci90": [
+      0.239663,
+      0.47383
+     ],
+     "est": 0.361027
+    }
+   },
+   "family": "decision",
+   "features": 6,
+   "gain_roc_auc": 0.644424,
+   "l2": {
+    "cheap": 0.001,
+    "log_extra_cost": 10,
+    "strong_given_cheap_fails": 1
+   },
+   "label": "directional",
+   "leave_one_dataset_out": {
+    "aime": {
+     "cpt80_saving": 0.270312,
+     "gap_at_threshold": 0.333333,
+     "n": 12,
+     "saving_at_threshold": 0.777012
+    },
+    "arenahard": {
+     "cpt80_saving": 0.11587,
+     "gap_at_threshold": 0.685864,
+     "n": 150,
+     "saving_at_threshold": 0.228397
+    },
+    "gpqa": {
+     "cpt80_saving": 0.513102,
+     "gap_at_threshold": 0.933333,
+     "n": 39,
+     "saving_at_threshold": 0.10873
+    },
+    "humaneval": {
+     "cpt80_saving": 0.359089,
+     "gap_at_threshold": 1.0,
+     "n": 33,
+     "saving_at_threshold": 0.24594
+    },
+    "livecodebench": {
+     "cpt80_saving": 0.341582,
+     "gap_at_threshold": 0.878788,
+     "n": 211,
+     "saving_at_threshold": 0.13902
+    },
+    "livemathbench": {
+     "cpt80_saving": 0.17846,
+     "gap_at_threshold": 0.8,
+     "n": 24,
+     "saving_at_threshold": 0.165655
+    }
+   },
+   "pooled": {
+    "cost_curve_area": 0.53301,
+    "cpt50_saving_vs_strong": {
+     "ci90": [
+      0.486234,
+      0.592211
+     ],
+     "est": 0.541963
+    },
+    "cpt80_minus_random_vs_strong": {
+     "ci90": [
+      -0.141452,
+      0.021872
+     ],
+     "est": -0.059935
+    },
+    "cpt80_minus_sr_vs_strong": {
+     "ci90": [
+      0.049316,
+      0.223413
+     ],
+     "est": 0.143982
+    },
+    "cpt80_saving_vs_strong": {
+     "ci90": [
+      0.210112,
+      0.306871
+     ],
+     "est": 0.256782
+    },
+    "primary": {
+     "gap_recovered": {
+      "ci90": [
+       0.763017,
+       0.852154
+      ],
+      "est": 0.81039
+     },
+     "routed_strong": 0.701493,
+     "saving_vs_strong": {
+      "ci90": [
+       0.214747,
+       0.301788
+      ],
+      "est": 0.25538
+     }
+    },
+    "primary_cost_minus_sr_vs_strong": {
+     "ci90": [
+      0.107774,
+      0.232432
+     ],
+     "est": 0.168661
+    }
+   },
+   "router": "karpo-4b/difficulty_score (cost-blind)",
+   "router_cost": "pending",
+   "router_cost_usd": 0.0,
+   "status": "exploratory",
+   "threshold": 0.389034
+  },
+  {
+   "equal_weight": {
+    "cost_curve_area": 0.588504,
+    "cpt50_saving_vs_strong": {
+     "ci90": [
+      0.551004,
+      0.701683
+     ],
+     "est": 0.637412
+    },
+    "cpt80_minus_random_vs_strong": {
+     "ci90": [
+      -0.2413,
+      0.075841
+     ],
+     "est": -0.092935
+    },
+    "cpt80_minus_sr_vs_strong": {
+     "ci90": [
+      -0.13468,
+      0.246016
+     ],
+     "est": 0.020379
+    },
+    "cpt80_saving_vs_strong": {
+     "ci90": [
+      0.15816,
+      0.390934
+     ],
+     "est": 0.29081
+    },
+    "primary": {
+     "gap_recovered": {
+      "ci90": [
+       0.528113,
+       0.701576
+      ],
+      "est": 0.611007
+     },
+     "routed_strong": 0.763326,
+     "saving_vs_strong": {
+      "ci90": [
+       0.433562,
+       0.606206
+      ],
+      "est": 0.527575
+     }
+    },
+    "primary_cost_minus_sr_vs_strong": {
+     "ci90": [
+      0.066949,
+      0.247468
+     ],
+     "est": 0.152612
+    }
+   },
+   "family": "decision",
+   "features": 1,
+   "gain_roc_auc": 0.58402,
+   "l2": {
+    "cheap": 0.001,
+    "log_extra_cost": 0.001,
+    "strong_given_cheap_fails": 10
+   },
+   "label": "directional",
+   "leave_one_dataset_out": {
+    "aime": {
+     "cpt80_saving": 0.102593,
+     "gap_at_threshold": 0.111111,
+     "n": 12,
+     "saving_at_threshold": 0.897745
+    },
+    "arenahard": {
+     "cpt80_saving": 0.199508,
+     "gap_at_threshold": 0.874346,
+     "n": 150,
+     "saving_at_threshold": 0.136696
+    },
+    "gpqa": {
+     "cpt80_saving": 0.561804,
+     "gap_at_threshold": 1.0,
+     "n": 39,
+     "saving_at_threshold": 0.164079
+    },
+    "humaneval": {
+     "cpt80_saving": 0.040422,
+     "gap_at_threshold": 1.0,
+     "n": 33,
+     "saving_at_threshold": 0.0
+    },
+    "livecodebench": {
+     "cpt80_saving": 0.41375,
+     "gap_at_threshold": 0.575758,
+     "n": 211,
+     "saving_at_threshold": 0.637945
+    },
+    "livemathbench": {
+     "cpt80_saving": 0.302019,
+     "gap_at_threshold": 0.6,
+     "n": 24,
+     "saving_at_threshold": 0.548669
+    }
+   },
+   "pooled": {
+    "cost_curve_area": 0.585986,
+    "cpt50_saving_vs_strong": {
+     "ci90": [
+      0.54888,
+      0.642078
+     ],
+     "est": 0.605743
+    },
+    "cpt80_minus_random_vs_strong": {
+     "ci90": [
+      -0.215972,
+      -0.0469
+     ],
+     "est": -0.139513
+    },
+    "cpt80_minus_sr_vs_strong": {
+     "ci90": [
+      -0.023637,
+      0.147038
+     ],
+     "est": 0.064405
+    },
+    "cpt80_saving_vs_strong": {
+     "ci90": [
+      0.28152,
+      0.384488
+     ],
+     "est": 0.33636
+    },
+    "primary": {
+     "gap_recovered": {
+      "ci90": [
+       0.748031,
+       0.836569
+      ],
+      "est": 0.792208
+     },
+     "routed_strong": 0.763326,
+     "saving_vs_strong": {
+      "ci90": [
+       0.295435,
+       0.388259
+      ],
+      "est": 0.341659
+     }
+    },
+    "primary_cost_minus_sr_vs_strong": {
+     "ci90": [
+      0.019826,
+      0.150897
+     ],
+     "est": 0.082382
+    }
+   },
+   "router": "karpo-4b/direct_choice",
+   "router_cost": "pending",
+   "router_cost_usd": 0.0,
+   "status": "exploratory",
+   "threshold": 32.947868
+  },
+  {
+   "equal_weight": {
+    "cost_curve_area": 0.55298,
+    "cpt50_saving_vs_strong": {
+     "ci90": [
+      0.473364,
+      0.667838
+     ],
+     "est": 0.562739
+    },
+    "cpt80_minus_random_vs_strong": {
+     "ci90": [
+      -0.1687,
+      0.137592
+     ],
+     "est": -0.006714
+    },
+    "cpt80_minus_sr_vs_strong": {
+     "ci90": [
+      -0.04807,
+      0.31343
+     ],
+     "est": 0.106599
+    },
+    "cpt80_saving_vs_strong": {
+     "ci90": [
+      0.107963,
+      0.310962
+     ],
+     "est": 0.204589
+    },
+    "primary": {
+     "gap_recovered": {
+      "ci90": [
+       0.493904,
+       0.694631
+      ],
+      "est": 0.592569
+     },
+     "routed_strong": 0.731343,
+     "saving_vs_strong": {
+      "ci90": [
+       0.388625,
+       0.572415
+      ],
+      "est": 0.488343
+     }
+    },
+    "primary_cost_minus_sr_vs_strong": {
+     "ci90": [
+      0.093849,
+      0.293377
+     ],
+     "est": 0.191844
+    }
+   },
+   "family": "decision",
+   "features": 1,
+   "gain_roc_auc": 0.58402,
+   "l2": {
+    "cheap": 0.001,
+    "log_extra_cost": 0.001,
+    "strong_given_cheap_fails": 10
+   },
+   "label": "directional",
+   "leave_one_dataset_out": {
+    "aime": {
+     "cpt80_saving": 0.102593,
+     "gap_at_threshold": 0.222222,
+     "n": 12,
+     "saving_at_threshold": 0.870871
+    },
+    "arenahard": {
+     "cpt80_saving": 0.147521,
+     "gap_at_threshold": 0.680628,
+     "n": 150,
+     "saving_at_threshold": 0.256587
+    },
+    "gpqa": {
+     "cpt80_saving": 0.136086,
+     "gap_at_threshold": 0.8,
+     "n": 39,
+     "saving_at_threshold": 0.050779
+    },
+    "humaneval": {
+     "cpt80_saving": 0.863629,
+     "gap_at_threshold": 1.0,
+     "n": 33,
+     "saving_at_threshold": 0.395698
+    },
+    "livecodebench": {
+     "cpt80_saving": 0.138455,
+     "gap_at_threshold": 0.909091,
+     "n": 211,
+     "saving_at_threshold": 0.079161
+    },
+    "livemathbench": {
+     "cpt80_saving": 0.165655,
+     "gap_at_threshold": 0.6,
+     "n": 24,
+     "saving_at_threshold": 0.349603
+    }
+   },
+   "pooled": {
+    "cost_curve_area": 0.539665,
+    "cpt50_saving_vs_strong": {
+     "ci90": [
+      0.491093,
+      0.622235
+     ],
+     "est": 0.548327
+    },
+    "cpt80_minus_random_vs_strong": {
+     "ci90": [
+      -0.09685,
+      0.08187
+     ],
+     "est": -0.021472
+    },
+    "cpt80_minus_sr_vs_strong": {
+     "ci90": [
+      0.089,
+      0.276475
+     ],
+     "est": 0.182445
+    },
+    "cpt80_saving_vs_strong": {
+     "ci90": [
+      0.153504,
+      0.276266
+     ],
+     "est": 0.21832
+    },
+    "primary": {
+     "gap_recovered": {
+      "ci90": [
+       0.712318,
+       0.806789
+      ],
+      "est": 0.761039
+     },
+     "routed_strong": 0.731343,
+     "saving_vs_strong": {
+      "ci90": [
+       0.218846,
+       0.307258
+      ],
+      "est": 0.26253
+     }
+    },
+    "primary_cost_minus_sr_vs_strong": {
+     "ci90": [
+      0.096523,
+      0.228628
+     ],
+     "est": 0.16151
+    }
+   },
+   "router": "karpo-4b/direct_choice (cost-blind)",
+   "router_cost": "pending",
+   "router_cost_usd": 0.0,
+   "status": "exploratory",
+   "threshold": 0.431087
+  },
+  {
+   "equal_weight": {
+    "cost_curve_area": 0.576657,
+    "cpt50_saving_vs_strong": {
+     "ci90": [
+      0.530616,
+      0.697811
+     ],
+     "est": 0.630538
+    },
+    "cpt80_minus_random_vs_strong": {
+     "ci90": [
+      -0.234957,
+      0.114183
+     ],
+     "est": 0.003274
+    },
+    "cpt80_minus_sr_vs_strong": {
+     "ci90": [
+      -0.133785,
+      0.289819
+     ],
+     "est": 0.116587
+    },
+    "cpt80_saving_vs_strong": {
+     "ci90": [
+      0.118792,
+      0.394725
+     ],
+     "est": 0.194601
+    },
+    "primary": {
+     "gap_recovered": {
+      "ci90": [
+       0.545437,
+       0.734656
+      ],
+      "est": 0.63672
+     },
+     "routed_strong": 0.765458,
+     "saving_vs_strong": {
+      "ci90": [
+       0.437622,
+       0.602279
+      ],
+      "est": 0.526518
+     }
+    },
+    "primary_cost_minus_sr_vs_strong": {
+     "ci90": [
+      0.063775,
+      0.249131
+     ],
+     "est": 0.15367
+    }
+   },
+   "family": "decision",
+   "features": 1,
+   "gain_roc_auc": 0.579619,
+   "l2": {
+    "cheap": 0.001,
+    "log_extra_cost": 0.001,
+    "strong_given_cheap_fails": 1
+   },
+   "label": "directional",
+   "leave_one_dataset_out": {
+    "aime": {
+     "cpt80_saving": 0.102593,
+     "gap_at_threshold": 0.222222,
+     "n": 12,
+     "saving_at_threshold": 0.934216
+    },
+    "arenahard": {
+     "cpt80_saving": 0.175148,
+     "gap_at_threshold": 0.848168,
+     "n": 150,
+     "saving_at_threshold": 0.150488
+    },
+    "gpqa": {
+     "cpt80_saving": 0.567126,
+     "gap_at_threshold": 0.933333,
+     "n": 39,
+     "saving_at_threshold": 0.335164
+    },
+    "humaneval": {
+     "cpt80_saving": 0.040422,
+     "gap_at_threshold": 1.0,
+     "n": 33,
+     "saving_at_threshold": 0.0
+    },
+    "livecodebench": {
+     "cpt80_saving": 0.334795,
+     "gap_at_threshold": 0.606061,
+     "n": 211,
+     "saving_at_threshold": 0.570929
+    },
+    "livemathbench": {
+     "cpt80_saving": 0.362461,
+     "gap_at_threshold": 0.6,
+     "n": 24,
+     "saving_at_threshold": 0.390878
+    }
+   },
+   "pooled": {
+    "cost_curve_area": 0.584651,
+    "cpt50_saving_vs_strong": {
+     "ci90": [
+      0.568784,
+      0.658314
+     ],
+     "est": 0.611874
+    },
+    "cpt80_minus_random_vs_strong": {
+     "ci90": [
+      -0.197589,
+      -0.028645
+     ],
+     "est": -0.129954
+    },
+    "cpt80_minus_sr_vs_strong": {
+     "ci90": [
+      -0.009752,
+      0.167413
+     ],
+     "est": 0.073963
+    },
+    "cpt80_saving_vs_strong": {
+     "ci90": [
+      0.262228,
+      0.370532
+     ],
+     "est": 0.326801
+    },
+    "primary": {
+     "gap_recovered": {
+      "ci90": [
+       0.751307,
+       0.842563
+      ],
+      "est": 0.797403
+     },
+     "routed_strong": 0.765458,
+     "saving_vs_strong": {
+      "ci90": [
+       0.287136,
+       0.381089
+      ],
+      "est": 0.334404
+     }
+    },
+    "primary_cost_minus_sr_vs_strong": {
+     "ci90": [
+      0.021501,
+      0.160053
+     ],
+     "est": 0.089637
+    }
+   },
+   "router": "karpo-4b/direct_noul",
+   "router_cost": "pending",
+   "router_cost_usd": 0.0,
+   "status": "exploratory",
+   "threshold": 33.764975
+  },
+  {
+   "equal_weight": {
+    "cost_curve_area": 0.581635,
+    "cpt50_saving_vs_strong": {
+     "ci90": [
+      0.546729,
+      0.719292
+     ],
+     "est": 0.638528
+    },
+    "cpt80_minus_random_vs_strong": {
+     "ci90": [
+      -0.185837,
+      0.120564
+     ],
+     "est": -0.025646
+    },
+    "cpt80_minus_sr_vs_strong": {
+     "ci90": [
+      -0.074171,
+      0.302977
+     ],
+     "est": 0.087667
+    },
+    "cpt80_saving_vs_strong": {
+     "ci90": [
+      0.128167,
+      0.343216
+     ],
+     "est": 0.223521
+    },
+    "primary": {
+     "gap_recovered": {
+      "ci90": [
+       0.539357,
+       0.740572
+      ],
+      "est": 0.636593
+     },
+     "routed_strong": 0.729211,
+     "saving_vs_strong": {
+      "ci90": [
+       0.400017,
+       0.585706
+      ],
+      "est": 0.500623
+     }
+    },
+    "primary_cost_minus_sr_vs_strong": {
+     "ci90": [
+      0.08134,
+      0.282273
+     ],
+     "est": 0.179564
+    }
+   },
+   "family": "decision",
+   "features": 1,
+   "gain_roc_auc": 0.579619,
+   "l2": {
+    "cheap": 0.001,
+    "log_extra_cost": 0.001,
+    "strong_given_cheap_fails": 1
+   },
+   "label": "directional",
+   "leave_one_dataset_out": {
+    "aime": {
+     "cpt80_saving": 0.102593,
+     "gap_at_threshold": 0.222222,
+     "n": 12,
+     "saving_at_threshold": 0.870871
+    },
+    "arenahard": {
+     "cpt80_saving": 0.160581,
+     "gap_at_threshold": 0.706806,
+     "n": 150,
+     "saving_at_threshold": 0.218394
+    },
+    "gpqa": {
+     "cpt80_saving": 0.396539,
+     "gap_at_threshold": 1.0,
+     "n": 39,
+     "saving_at_threshold": 0.0
+    },
+    "humaneval": {
+     "cpt80_saving": 0.863629,
+     "gap_at_threshold": 1.0,
+     "n": 33,
+     "saving_at_threshold": 0.439474
+    },
+    "livecodebench": {
+     "cpt80_saving": 0.120237,
+     "gap_at_threshold": 0.833333,
+     "n": 211,
+     "saving_at_threshold": 0.107044
+    },
+    "livemathbench": {
+     "cpt80_saving": 0.469252,
+     "gap_at_threshold": 0.6,
+     "n": 24,
+     "saving_at_threshold": 0.362679
+    }
+   },
+   "pooled": {
+    "cost_curve_area": 0.537455,
+    "cpt50_saving_vs_strong": {
+     "ci90": [
+      0.50587,
+      0.603081
+     ],
+     "est": 0.554003
+    },
+    "cpt80_minus_random_vs_strong": {
+     "ci90": [
+      -0.150844,
+      0.031222
+     ],
+     "est": -0.073906
+    },
+    "cpt80_minus_sr_vs_strong": {
+     "ci90": [
+      0.038093,
+      0.227985
+     ],
+     "est": 0.130011
+    },
+    "cpt80_saving_vs_strong": {
+     "ci90": [
+      0.192211,
+      0.325163
+     ],
+     "est": 0.270754
+    },
+    "primary": {
+     "gap_recovered": {
+      "ci90": [
+       0.75,
+       0.841239
+      ],
+      "est": 0.797403
+     },
+     "routed_strong": 0.729211,
+     "saving_vs_strong": {
+      "ci90": [
+       0.230685,
+       0.321419
+      ],
+      "est": 0.275454
+     }
+    },
+    "primary_cost_minus_sr_vs_strong": {
+     "ci90": [
+      0.084464,
+      0.215958
+     ],
+     "est": 0.148586
+    }
+   },
+   "router": "karpo-4b/direct_noul (cost-blind)",
+   "router_cost": "pending",
+   "router_cost_usd": 0.0,
+   "status": "exploratory",
+   "threshold": 0.423681
+  },
+  {
+   "equal_weight": {
+    "cost_curve_area": 0.58977,
+    "cpt50_saving_vs_strong": {
+     "ci90": [
+      0.552343,
+      0.716513
+     ],
+     "est": 0.641294
+    },
+    "cpt80_minus_random_vs_strong": {
+     "ci90": [
+      -0.236854,
+      0.148324
+     ],
+     "est": -0.017831
+    },
+    "cpt80_minus_sr_vs_strong": {
+     "ci90": [
+      -0.107251,
+      0.310387
+     ],
+     "est": 0.095482
+    },
+    "cpt80_saving_vs_strong": {
+     "ci90": [
+      0.09753,
+      0.409896
+     ],
+     "est": 0.215706
+    },
+    "primary": {
+     "gap_recovered": {
+      "ci90": [
+       0.542798,
+       0.735439
+      ],
+      "est": 0.63619
+     },
+     "routed_strong": 0.720682,
+     "saving_vs_strong": {
+      "ci90": [
+       0.447724,
+       0.609565
+      ],
+      "est": 0.536404
+     }
+    },
+    "primary_cost_minus_sr_vs_strong": {
+     "ci90": [
+      0.061478,
+      0.228299
+     ],
+     "est": 0.143783
+    }
+   },
+   "family": "decision",
+   "features": 5,
+   "gain_roc_auc": 0.629331,
+   "l2": {
+    "cheap": 0.001,
+    "log_extra_cost": 10,
+    "strong_given_cheap_fails": 0.1
+   },
+   "label": "directional",
+   "leave_one_dataset_out": {
+    "aime": {
+     "cpt80_saving": 0.037845,
+     "gap_at_threshold": 0.222222,
+     "n": 12,
+     "saving_at_threshold": 0.934216
+    },
+    "arenahard": {
+     "cpt80_saving": 0.173266,
+     "gap_at_threshold": 0.837696,
+     "n": 150,
+     "saving_at_threshold": 0.159213
+    },
+    "gpqa": {
+     "cpt80_saving": 0.421029,
+     "gap_at_threshold": 1.0,
+     "n": 39,
+     "saving_at_threshold": 0.0
+    },
+    "humaneval": {
+     "cpt80_saving": 0.171886,
+     "gap_at_threshold": 1.0,
+     "n": 33,
+     "saving_at_threshold": 0.021064
+    },
+    "livecodebench": {
+     "cpt80_saving": 0.390928,
+     "gap_at_threshold": 0.333333,
+     "n": 211,
+     "saving_at_threshold": 0.790162
+    },
+    "livemathbench": {
+     "cpt80_saving": 0.314566,
+     "gap_at_threshold": 0.6,
+     "n": 24,
+     "saving_at_threshold": 0.527781
+    }
+   },
+   "pooled": {
+    "cost_curve_area": 0.597052,
+    "cpt50_saving_vs_strong": {
+     "ci90": [
+      0.557852,
+      0.67126
+     ],
+     "est": 0.632835
+    },
+    "cpt80_minus_random_vs_strong": {
+     "ci90": [
+      -0.234385,
+      -0.045234
+     ],
+     "est": -0.141555
+    },
+    "cpt80_minus_sr_vs_strong": {
+     "ci90": [
+      -0.034047,
+      0.150755
+     ],
+     "est": 0.062363
+    },
+    "cpt80_saving_vs_strong": {
+     "ci90": [
+      0.272137,
+      0.404478
+     ],
+     "est": 0.338402
+    },
+    "primary": {
+     "gap_recovered": {
+      "ci90": [
+       0.738795,
+       0.829204
+      ],
+      "est": 0.784416
+     },
+     "routed_strong": 0.720682,
+     "saving_vs_strong": {
+      "ci90": [
+       0.300914,
+       0.394226
+      ],
+      "est": 0.34737
+     }
+    },
+    "primary_cost_minus_sr_vs_strong": {
+     "ci90": [
+      0.012624,
+      0.141463
+     ],
+     "est": 0.07667
+    }
+   },
+   "router": "karpo-4b/direct_score",
+   "router_cost": "pending",
+   "router_cost_usd": 0.0,
+   "status": "exploratory",
+   "threshold": 32.668509
+  },
+  {
+   "equal_weight": {
+    "cost_curve_area": 0.585483,
+    "cpt50_saving_vs_strong": {
+     "ci90": [
+      0.518651,
+      0.733046
+     ],
+     "est": 0.685158
+    },
+    "cpt80_minus_random_vs_strong": {
+     "ci90": [
+      -0.16429,
+      0.138931
+     ],
+     "est": -0.01775
+    },
+    "cpt80_minus_sr_vs_strong": {
+     "ci90": [
+      -0.058476,
+      0.313084
+     ],
+     "est": 0.095563
+    },
+    "cpt80_saving_vs_strong": {
+     "ci90": [
+      0.105056,
+      0.320902
+     ],
+     "est": 0.215626
+    },
+    "primary": {
+     "gap_recovered": {
+      "ci90": [
+       0.528661,
+       0.72756
+      ],
+      "est": 0.623749
+     },
+     "routed_strong": 0.705757,
+     "saving_vs_strong": {
+      "ci90": [
+       0.38177,
+       0.568597
+      ],
+      "est": 0.481865
+     }
+    },
+    "primary_cost_minus_sr_vs_strong": {
+     "ci90": [
+      0.099401,
+      0.299934
+     ],
+     "est": 0.198323
+    }
+   },
+   "family": "decision",
+   "features": 5,
+   "gain_roc_auc": 0.629331,
+   "l2": {
+    "cheap": 0.001,
+    "log_extra_cost": 10,
+    "strong_given_cheap_fails": 0.1
+   },
+   "label": "directional",
+   "leave_one_dataset_out": {
+    "aime": {
+     "cpt80_saving": 0.102593,
+     "gap_at_threshold": 0.111111,
+     "n": 12,
+     "saving_at_threshold": 0.96109
+    },
+    "arenahard": {
+     "cpt80_saving": 0.138592,
+     "gap_at_threshold": 0.612565,
+     "n": 150,
+     "saving_at_threshold": 0.309312
+    },
+    "gpqa": {
+     "cpt80_saving": 0.179693,
+     "gap_at_threshold": 0.933333,
+     "n": 39,
+     "saving_at_threshold": 0.021011
+    },
+    "humaneval": {
+     "cpt80_saving": 0.672911,
+     "gap_at_threshold": 1.0,
+     "n": 33,
+     "saving_at_threshold": 0.254572
+    },
+    "livecodebench": {
+     "cpt80_saving": 0.128767,
+     "gap_at_threshold": 0.878788,
+     "n": 211,
+     "saving_at_threshold": 0.079218
+    },
+    "livemathbench": {
+     "cpt80_saving": 0.178731,
+     "gap_at_threshold": 0.6,
+     "n": 24,
+     "saving_at_threshold": 0.362679
+    }
+   },
+   "pooled": {
+    "cost_curve_area": 0.573363,
+    "cpt50_saving_vs_strong": {
+     "ci90": [
+      0.567448,
+      0.658029
+     ],
+     "est": 0.617043
+    },
+    "cpt80_minus_random_vs_strong": {
+     "ci90": [
+      -0.141827,
+      0.022883
+     ],
+     "est": -0.061427
+    },
+    "cpt80_minus_sr_vs_strong": {
+     "ci90": [
+      0.047614,
+      0.218283
+     ],
+     "est": 0.14249
+    },
+    "cpt80_saving_vs_strong": {
+     "ci90": [
+      0.216461,
+      0.311301
+     ],
+     "est": 0.258275
+    },
+    "primary": {
+     "gap_recovered": {
+      "ci90": [
+       0.727029,
+       0.823868
+      ],
+      "est": 0.776623
+     },
+     "routed_strong": 0.705757,
+     "saving_vs_strong": {
+      "ci90": [
+       0.249706,
+       0.33801
+      ],
+      "est": 0.291711
+     }
+    },
+    "primary_cost_minus_sr_vs_strong": {
+     "ci90": [
+      0.06807,
+      0.195921
+     ],
+     "est": 0.13233
+    }
+   },
+   "router": "karpo-4b/direct_score (cost-blind)",
+   "router_cost": "pending",
+   "router_cost_usd": 0.0,
+   "status": "exploratory",
+   "threshold": 0.386948
+  },
+  {
+   "equal_weight": {
+    "cost_curve_area": 0.618145,
+    "cpt50_saving_vs_strong": {
+     "ci90": [
+      0.576361,
+      0.773637
+     ],
+     "est": 0.675341
+    },
+    "cpt80_minus_random_vs_strong": {
+     "ci90": [
+      -0.223558,
+      0.10692
+     ],
+     "est": -0.050058
+    },
+    "cpt80_minus_sr_vs_strong": {
+     "ci90": [
+      -0.137378,
+      0.272998
+     ],
+     "est": 0.063256
+    },
+    "cpt80_saving_vs_strong": {
+     "ci90": [
+      0.141421,
+      0.39007
+     ],
+     "est": 0.247933
+    },
+    "primary": {
+     "gap_recovered": {
+      "ci90": [
+       0.409461,
+       0.566624
+      ],
+      "est": 0.481831
+     },
+     "routed_strong": 0.748401,
+     "saving_vs_strong": {
+      "ci90": [
+       0.607637,
+       0.738273
+      ],
+      "est": 0.679331
+     }
+    },
+    "primary_cost_minus_sr_vs_strong": {
+     "ci90": [
+      -0.072573,
+      0.075079
+     ],
+     "est": 0.000857
+    }
+   },
+   "family": "decision",
+   "features": 44,
+   "gain_roc_auc": 0.681524,
+   "l2": {
+    "cheap": 1,
+    "log_extra_cost": 10,
+    "strong_given_cheap_fails": 1
+   },
+   "label": "directional",
+   "leave_one_dataset_out": {
+    "aime": {
+     "cpt80_saving": 0.098645,
+     "gap_at_threshold": 0.0,
+     "n": 12,
+     "saving_at_threshold": 0.995342
+    },
+    "arenahard": {
+     "cpt80_saving": 0.174082,
+     "gap_at_threshold": 0.795812,
+     "n": 150,
+     "saving_at_threshold": 0.175936
+    },
+    "gpqa": {
+     "cpt80_saving": 0.201052,
+     "gap_at_threshold": 0.533333,
+     "n": 39,
+     "saving_at_threshold": 0.417541
+    },
+    "humaneval": {
+     "cpt80_saving": 0.921344,
+     "gap_at_threshold": 1.0,
+     "n": 33,
+     "saving_at_threshold": -0.0
+    },
+    "livecodebench": {
+     "cpt80_saving": 0.227852,
+     "gap_at_threshold": 0.166667,
+     "n": 211,
+     "saving_at_threshold": 0.8238
+    },
+    "livemathbench": {
+     "cpt80_saving": 0.302019,
+     "gap_at_threshold": 0.4,
+     "n": 24,
+     "saving_at_threshold": 0.56123
+    }
+   },
+   "pooled": {
+    "cost_curve_area": 0.655136,
+    "cpt50_saving_vs_strong": {
+     "ci90": [
+      0.677287,
+      0.751972
+     ],
+     "est": 0.716992
+    },
+    "cpt80_minus_random_vs_strong": {
+     "ci90": [
+      -0.270698,
+      -0.082427
+     ],
+     "est": -0.174769
+    },
+    "cpt80_minus_sr_vs_strong": {
+     "ci90": [
+      -0.058183,
+      0.09718
+     ],
+     "est": 0.029149
+    },
+    "cpt80_saving_vs_strong": {
+     "ci90": [
+      0.310344,
+      0.447422
+     ],
+     "est": 0.371616
+    },
+    "primary": {
+     "gap_recovered": {
+      "ci90": [
+       0.72802,
+       0.824746
+      ],
+      "est": 0.776623
+     },
+     "routed_strong": 0.748401,
+     "saving_vs_strong": {
+      "ci90": [
+       0.358946,
+       0.450892
+      ],
+      "est": 0.405034
+     }
+    },
+    "primary_cost_minus_sr_vs_strong": {
+     "ci90": [
+      -0.04344,
+      0.086715
+     ],
+     "est": 0.019007
+    }
+   },
+   "router": "karpo-4b/narrow_score",
+   "router_cost": "pending",
+   "router_cost_usd": 0.0,
+   "status": "exploratory",
+   "threshold": 25.236113
+  },
+  {
+   "equal_weight": {
+    "cost_curve_area": 0.503211,
+    "cpt50_saving_vs_strong": {
+     "ci90": [
+      0.346512,
+      0.581677
+     ],
+     "est": 0.486067
+    },
+    "cpt80_minus_random_vs_strong": {
+     "ci90": [
+      -0.127687,
+      0.11958
+     ],
+     "est": -0.004264
+    },
+    "cpt80_minus_sr_vs_strong": {
+     "ci90": [
+      -0.049966,
+      0.292648
+     ],
+     "est": 0.109049
+    },
+    "cpt80_saving_vs_strong": {
+     "ci90": [
+      0.147751,
+      0.268059
+     ],
+     "est": 0.202139
+    },
+    "primary": {
+     "gap_recovered": {
+      "ci90": [
+       0.742056,
+       0.940163
+      ],
+      "est": 0.837367
+     },
+     "routed_strong": 0.65032,
+     "saving_vs_strong": {
+      "ci90": [
+       0.142002,
+       0.235574
+      ],
+      "est": 0.184059
+     }
+    },
+    "primary_cost_minus_sr_vs_strong": {
+     "ci90": [
+      0.392524,
+      0.585221
+     ],
+     "est": 0.496129
+    }
+   },
+   "family": "decision",
+   "features": 44,
+   "gain_roc_auc": 0.681524,
+   "l2": {
+    "cheap": 1,
+    "log_extra_cost": 10,
+    "strong_given_cheap_fails": 1
+   },
+   "label": "directional",
+   "leave_one_dataset_out": {
+    "aime": {
+     "cpt80_saving": 0.037845,
+     "gap_at_threshold": 0.555556,
+     "n": 12,
+     "saving_at_threshold": 0.287166
+    },
+    "arenahard": {
+     "cpt80_saving": 0.125442,
+     "gap_at_threshold": 0.675393,
+     "n": 150,
+     "saving_at_threshold": 0.231213
+    },
+    "gpqa": {
+     "cpt80_saving": 0.055042,
+     "gap_at_threshold": 0.866667,
+     "n": 39,
+     "saving_at_threshold": 0.037406
+    },
+    "humaneval": {
+     "cpt80_saving": 0.863629,
+     "gap_at_threshold": 1.5,
+     "n": 33,
+     "saving_at_threshold": 0.401337
+    },
+    "livecodebench": {
+     "cpt80_saving": 0.127188,
+     "gap_at_threshold": 0.333333,
+     "n": 211,
+     "saving_at_threshold": 0.414125
+    },
+    "livemathbench": {
+     "cpt80_saving": 0.164277,
+     "gap_at_threshold": 1.0,
+     "n": 24,
+     "saving_at_threshold": 0.072912
+    }
+   },
+   "pooled": {
+    "cost_curve_area": 0.522112,
+    "cpt50_saving_vs_strong": {
+     "ci90": [
+      0.444378,
+      0.56735
+     ],
+     "est": 0.51727
+    },
+    "cpt80_minus_random_vs_strong": {
+     "ci90": [
+      -0.11214,
+      0.046798
+     ],
+     "est": -0.037224
+    },
+    "cpt80_minus_sr_vs_strong": {
+     "ci90": [
+      0.078441,
+      0.244641
+     ],
+     "est": 0.166693
+    },
+    "cpt80_saving_vs_strong": {
+     "ci90": [
+      0.187124,
+      0.281189
+     ],
+     "est": 0.234072
+    },
+    "primary": {
+     "gap_recovered": {
+      "ci90": [
+       0.753884,
+       0.856783
+      ],
+      "est": 0.805195
+     },
+     "routed_strong": 0.65032,
+     "saving_vs_strong": {
+      "ci90": [
+       0.199804,
+       0.267157
+      ],
+      "est": 0.232167
+     }
+    },
+    "primary_cost_minus_sr_vs_strong": {
+     "ci90": [
+      0.128161,
+      0.254516
+     ],
+     "est": 0.191874
+    }
+   },
+   "router": "karpo-4b/narrow_score (cost-blind)",
+   "router_cost": "pending",
+   "router_cost_usd": 0.0,
+   "status": "exploratory",
+   "threshold": 0.36415
+  },
+  {
+   "equal_weight": {
+    "cost_curve_area": 0.597557,
+    "cpt50_saving_vs_strong": {
+     "ci90": [
+      0.526332,
+      0.714177
+     ],
+     "est": 0.604702
+    },
+    "cpt80_minus_random_vs_strong": {
+     "ci90": [
+      -0.248167,
+      0.070807
+     ],
+     "est": -0.091938
+    },
+    "cpt80_minus_sr_vs_strong": {
+     "ci90": [
+      -0.143498,
+      0.244217
+     ],
+     "est": 0.021375
+    },
+    "cpt80_saving_vs_strong": {
+     "ci90": [
+      0.143105,
+      0.401074
+     ],
+     "est": 0.289813
+    },
+    "primary": {
+     "gap_recovered": {
+      "ci90": [
+       0.35805,
+       0.506671
+      ],
+      "est": 0.429214
+     },
+     "routed_strong": 0.727079,
+     "saving_vs_strong": {
+      "ci90": [
+       0.640098,
+       0.739274
+      ],
+      "est": 0.692615
+     }
+    },
+    "primary_cost_minus_sr_vs_strong": {
+     "ci90": [
+      -0.078208,
+      0.0477
+     ],
+     "est": -0.012428
+    }
+   },
+   "family": "decision",
+   "features": 9,
+   "gain_roc_auc": 0.652793,
+   "l2": {
+    "cheap": 0.1,
+    "log_extra_cost": 0.001,
+    "strong_given_cheap_fails": 0.001
+   },
+   "label": "directional",
+   "leave_one_dataset_out": {
+    "aime": {
+     "cpt80_saving": 0.102593,
+     "gap_at_threshold": 0.0,
+     "n": 12,
+     "saving_at_threshold": 0.995342
+    },
+    "arenahard": {
+     "cpt80_saving": 0.184567,
+     "gap_at_threshold": 0.104712,
+     "n": 150,
+     "saving_at_threshold": 0.924355
+    },
+    "gpqa": {
+     "cpt80_saving": 0.533797,
+     "gap_at_threshold": 1.0,
+     "n": 39,
+     "saving_at_threshold": 0.085781
+    },
+    "humaneval": {
+     "cpt80_saving": 0.53057,
+     "gap_at_threshold": 1.0,
+     "n": 33,
+     "saving_at_threshold": 0.0
+    },
+    "livecodebench": {
+     "cpt80_saving": 0.231058,
+     "gap_at_threshold": 0.0,
+     "n": 211,
+     "saving_at_threshold": 0.982175
+    },
+    "livemathbench": {
+     "cpt80_saving": 0.339334,
+     "gap_at_threshold": 0.4,
+     "n": 24,
+     "saving_at_threshold": 0.645157
+    }
+   },
+   "pooled": {
+    "cost_curve_area": 0.625924,
+    "cpt50_saving_vs_strong": {
+     "ci90": [
+      0.597949,
+      0.731014
+     ],
+     "est": 0.679035
+    },
+    "cpt80_minus_random_vs_strong": {
+     "ci90": [
+      -0.200029,
+      -0.032884
+     ],
+     "est": -0.123757
+    },
+    "cpt80_minus_sr_vs_strong": {
+     "ci90": [
+      0.0048,
+      0.154856
+     ],
+     "est": 0.080161
+    },
+    "cpt80_saving_vs_strong": {
+     "ci90": [
+      0.271885,
+      0.365236
+     ],
+     "est": 0.320604
+    },
+    "primary": {
+     "gap_recovered": {
+      "ci90": [
+       0.647361,
+       0.744741
+      ],
+      "est": 0.696104
+     },
+     "routed_strong": 0.727079,
+     "saving_vs_strong": {
+      "ci90": [
+       0.414433,
+       0.506644
+      ],
+      "est": 0.460756
+     }
+    },
+    "primary_cost_minus_sr_vs_strong": {
+     "ci90": [
+      -0.100356,
+      0.029455
+     ],
+     "est": -0.036716
+    }
+   },
+   "router": "karpo-4b/nine",
+   "router_cost": "pending",
+   "router_cost_usd": 0.0,
+   "status": "preregistered",
+   "threshold": 30.259573
+  },
+  {
+   "equal_weight": {
+    "cost_curve_area": 0.499875,
+    "cpt50_saving_vs_strong": {
+     "ci90": [
+      0.34454,
+      0.61522
+     ],
+     "est": 0.464658
+    },
+    "cpt80_minus_random_vs_strong": {
+     "ci90": [
+      -0.07045,
+      0.169932
+     ],
+     "est": 0.04931
+    },
+    "cpt80_minus_sr_vs_strong": {
+     "ci90": [
+      0.009086,
+      0.354243
+     ],
+     "est": 0.162623
+    },
+    "cpt80_saving_vs_strong": {
+     "ci90": [
+      0.108168,
+      0.207143
+     ],
+     "est": 0.148565
+    },
+    "primary": {
+     "gap_recovered": {
+      "ci90": [
+       0.870273,
+       0.976809
+      ],
+      "est": 0.924652
+     },
+     "routed_strong": 0.759062,
+     "saving_vs_strong": {
+      "ci90": [
+       0.053602,
+       0.090442
+      ],
+      "est": 0.07037
+     }
+    },
+    "primary_cost_minus_sr_vs_strong": {
+     "ci90": [
+      0.531168,
+      0.677095
+     ],
+     "est": 0.609818
+    }
+   },
+   "family": "decision",
+   "features": 9,
+   "gain_roc_auc": 0.652793,
+   "l2": {
+    "cheap": 0.1,
+    "log_extra_cost": 0.001,
+    "strong_given_cheap_fails": 0.001
+   },
+   "label": "directional",
+   "leave_one_dataset_out": {
+    "aime": {
+     "cpt80_saving": 0.102593,
+     "gap_at_threshold": 0.555556,
+     "n": 12,
+     "saving_at_threshold": 0.408252
+    },
+    "arenahard": {
+     "cpt80_saving": 0.132455,
+     "gap_at_threshold": 0.141361,
+     "n": 150,
+     "saving_at_threshold": 0.833693
+    },
+    "gpqa": {
+     "cpt80_saving": 0.167126,
+     "gap_at_threshold": 1.0,
+     "n": 39,
+     "saving_at_threshold": -0.0
+    },
+    "humaneval": {
+     "cpt80_saving": 0.840309,
+     "gap_at_threshold": 1.0,
+     "n": 33,
+     "saving_at_threshold": 0.143373
+    },
+    "livecodebench": {
+     "cpt80_saving": 0.142113,
+     "gap_at_threshold": 0.0,
+     "n": 211,
+     "saving_at_threshold": 0.982175
+    },
+    "livemathbench": {
+     "cpt80_saving": 0.092743,
+     "gap_at_threshold": 0.8,
+     "n": 24,
+     "saving_at_threshold": 0.022772
+    }
+   },
+   "pooled": {
+    "cost_curve_area": 0.482165,
+    "cpt50_saving_vs_strong": {
+     "ci90": [
+      0.398309,
+      0.511761
+     ],
+     "est": 0.450869
+    },
+    "cpt80_minus_random_vs_strong": {
+     "ci90": [
+      -0.048247,
+      0.100975
+     ],
+     "est": 0.022159
+    },
+    "cpt80_minus_sr_vs_strong": {
+     "ci90": [
+      0.133456,
+      0.300731
+     ],
+     "est": 0.226076
+    },
+    "cpt80_saving_vs_strong": {
+     "ci90": [
+      0.145726,
+      0.21045
+     ],
+     "est": 0.174689
+    },
+    "primary": {
+     "gap_recovered": {
+      "ci90": [
+       0.826203,
+       0.907124
+      ],
+      "est": 0.864935
+     },
+     "routed_strong": 0.759062,
+     "saving_vs_strong": {
+      "ci90": [
+       0.096686,
+       0.137676
+      ],
+      "est": 0.116997
+     }
+    },
+    "primary_cost_minus_sr_vs_strong": {
+     "ci90": [
+      0.248252,
+      0.363668
+     ],
+     "est": 0.307043
+    }
+   },
+   "router": "karpo-4b/nine (cost-blind)",
+   "router_cost": "pending",
+   "router_cost_usd": 0.0,
+   "status": "exploratory",
+   "threshold": 0.349909
+  },
+  {
+   "equal_weight": {
+    "cost_curve_area": 0.565451,
+    "cpt50_saving_vs_strong": {
+     "ci90": [
+      0.479358,
+      0.668227
+     ],
+     "est": 0.560043
+    },
+    "cpt80_minus_random_vs_strong": {
+     "ci90": [
+      -0.216743,
+      0.086335
+     ],
+     "est": -0.07899
+    },
+    "cpt80_minus_sr_vs_strong": {
+     "ci90": [
+      -0.105749,
+      0.269006
+     ],
+     "est": 0.034323
+    },
+    "cpt80_saving_vs_strong": {
+     "ci90": [
+      0.148637,
+      0.3729
+     ],
+     "est": 0.276865
+    },
+    "primary": {
+     "gap_recovered": {
+      "ci90": [
+       0.560236,
+       0.729406
+      ],
+      "est": 0.64237
+     },
+     "routed_strong": 0.857143,
+     "saving_vs_strong": {
+      "ci90": [
+       0.318963,
+       0.502789
+      ],
+      "est": 0.416948
+     }
+    },
+    "primary_cost_minus_sr_vs_strong": {
+     "ci90": [
+      0.186493,
+      0.348806
+     ],
+     "est": 0.26324
+    }
+   },
+   "family": "decision",
+   "features": 1,
+   "gain_roc_auc": 0.481784,
+   "l2": {
+    "cheap": 0.001,
+    "log_extra_cost": 0.001,
+    "strong_given_cheap_fails": 100
+   },
+   "label": "directional",
+   "leave_one_dataset_out": {
+    "aime": {
+     "cpt80_saving": 0.163394,
+     "gap_at_threshold": 0.111111,
+     "n": 12,
+     "saving_at_threshold": 0.897745
+    },
+    "arenahard": {
+     "cpt80_saving": 0.218568,
+     "gap_at_threshold": 0.774869,
+     "n": 150,
+     "saving_at_threshold": 0.230911
+    },
+    "gpqa": {
+     "cpt80_saving": 0.491412,
+     "gap_at_threshold": 1.0,
+     "n": 39,
+     "saving_at_threshold": 0.041179
+    },
+    "humaneval": {
+     "cpt80_saving": 0.112452,
+     "gap_at_threshold": 1.0,
+     "n": 33,
+     "saving_at_threshold": 0.0
+    },
+    "livecodebench": {
+     "cpt80_saving": 0.386833,
+     "gap_at_threshold": 0.848485,
+     "n": 211,
+     "saving_at_threshold": 0.280711
+    },
+    "livemathbench": {
+     "cpt80_saving": 0.192398,
+     "gap_at_threshold": 0.8,
+     "n": 24,
+     "saving_at_threshold": 0.168973
+    }
+   },
+   "pooled": {
+    "cost_curve_area": 0.548147,
+    "cpt50_saving_vs_strong": {
+     "ci90": [
+      0.495517,
+      0.608512
+     ],
+     "est": 0.547755
+    },
+    "cpt80_minus_random_vs_strong": {
+     "ci90": [
+      -0.169714,
+      -0.002111
+     ],
+     "est": -0.093278
+    },
+    "cpt80_minus_sr_vs_strong": {
+     "ci90": [
+      0.022469,
+      0.197429
+     ],
+     "est": 0.110639
+    },
+    "cpt80_saving_vs_strong": {
+     "ci90": [
+      0.230027,
+      0.338237
+     ],
+     "est": 0.290125
+    },
+    "primary": {
+     "gap_recovered": {
+      "ci90": [
+       0.797175,
+       0.875936
+      ],
+      "est": 0.838961
+     },
+     "routed_strong": 0.857143,
+     "saving_vs_strong": {
+      "ci90": [
+       0.188058,
+       0.272951
+      ],
+      "est": 0.230742
+     }
+    },
+    "primary_cost_minus_sr_vs_strong": {
+     "ci90": [
+      0.134673,
+      0.253207
+     ],
+     "est": 0.193298
+    }
+   },
+   "router": "karpo-4b/pair_choice",
+   "router_cost": "pending",
+   "router_cost_usd": 0.0,
+   "status": "exploratory",
+   "threshold": 34.589823
+  },
+  {
+   "equal_weight": {
+    "cost_curve_area": 0.464459,
+    "cpt50_saving_vs_strong": {
+     "ci90": [
+      0.289488,
+      0.535522
+     ],
+     "est": 0.457808
+    },
+    "cpt80_minus_random_vs_strong": {
+     "ci90": [
+      -0.069002,
+      0.166258
+     ],
+     "est": 0.040032
+    },
+    "cpt80_minus_sr_vs_strong": {
+     "ci90": [
+      0.006436,
+      0.349923
+     ],
+     "est": 0.153346
+    },
+    "cpt80_saving_vs_strong": {
+     "ci90": [
+      0.108462,
+      0.200898
+     ],
+     "est": 0.157843
+    },
+    "primary": {
+     "gap_recovered": {
+      "ci90": [
+       0.748948,
+       0.880119
+      ],
+      "est": 0.815679
+     },
+     "routed_strong": 0.71855,
+     "saving_vs_strong": {
+      "ci90": [
+       0.121758,
+       0.182687
+      ],
+      "est": 0.150371
+     }
+    },
+    "primary_cost_minus_sr_vs_strong": {
+     "ci90": [
+      0.443411,
+      0.607497
+     ],
+     "est": 0.529817
+    }
+   },
+   "family": "decision",
+   "features": 1,
+   "gain_roc_auc": 0.481784,
+   "l2": {
+    "cheap": 0.001,
+    "log_extra_cost": 0.001,
+    "strong_given_cheap_fails": 100
+   },
+   "label": "directional",
+   "leave_one_dataset_out": {
+    "aime": {
+     "cpt80_saving": 0.163394,
+     "gap_at_threshold": 1.0,
+     "n": 12,
+     "saving_at_threshold": -0.0
+    },
+    "arenahard": {
+     "cpt80_saving": 0.162775,
+     "gap_at_threshold": 0.418848,
+     "n": 150,
+     "saving_at_threshold": 0.562082
+    },
+    "gpqa": {
+     "cpt80_saving": 0.050779,
+     "gap_at_threshold": 0.733333,
+     "n": 39,
+     "saving_at_threshold": 0.096735
+    },
+    "humaneval": {
+     "cpt80_saving": 0.791598,
+     "gap_at_threshold": 1.5,
+     "n": 33,
+     "saving_at_threshold": 0.688734
+    },
+    "livecodebench": {
+     "cpt80_saving": 0.132798,
+     "gap_at_threshold": 0.969697,
+     "n": 211,
+     "saving_at_threshold": 0.043977
+    },
+    "livemathbench": {
+     "cpt80_saving": 0.419667,
+     "gap_at_threshold": 0.8,
+     "n": 24,
+     "saving_at_threshold": 0.047584
+    }
+   },
+   "pooled": {
+    "cost_curve_area": 0.470978,
+    "cpt50_saving_vs_strong": {
+     "ci90": [
+      0.379728,
+      0.497816
+     ],
+     "est": 0.43269
+    },
+    "cpt80_minus_random_vs_strong": {
+     "ci90": [
+      -0.055575,
+      0.103138
+     ],
+     "est": 0.019918
+    },
+    "cpt80_minus_sr_vs_strong": {
+     "ci90": [
+      0.140761,
+      0.291216
+     ],
+     "est": 0.223836
+    },
+    "cpt80_saving_vs_strong": {
+     "ci90": [
+      0.129128,
+      0.226244
+     ],
+     "est": 0.176929
+    },
+    "primary": {
+     "gap_recovered": {
+      "ci90": [
+       0.696192,
+       0.792412
+      ],
+      "est": 0.745455
+     },
+     "routed_strong": 0.71855,
+     "saving_vs_strong": {
+      "ci90": [
+       0.193274,
+       0.283493
+      ],
+      "est": 0.236026
+     }
+    },
+    "primary_cost_minus_sr_vs_strong": {
+     "ci90": [
+      0.127665,
+      0.251227
+     ],
+     "est": 0.188015
+    }
+   },
+   "router": "karpo-4b/pair_choice (cost-blind)",
+   "router_cost": "pending",
+   "router_cost_usd": 0.0,
+   "status": "exploratory",
+   "threshold": 0.430839
+  },
+  {
+   "equal_weight": {
+    "cost_curve_area": 0.573889,
+    "cpt50_saving_vs_strong": {
+     "ci90": [
+      0.533562,
+      0.701862
+     ],
+     "est": 0.640026
+    },
+    "cpt80_minus_random_vs_strong": {
+     "ci90": [
+      -0.205766,
+      0.162685
+     ],
+     "est": -0.004653
+    },
+    "cpt80_minus_sr_vs_strong": {
+     "ci90": [
+      -0.108126,
+      0.348749
+     ],
+     "est": 0.10866
+    },
+    "cpt80_saving_vs_strong": {
+     "ci90": [
+      0.064831,
+      0.365699
+     ],
+     "est": 0.202528
+    },
+    "primary": {
+     "gap_recovered": {
+      "ci90": [
+       0.314003,
+       0.458409
+      ],
+      "est": 0.381645
+     },
+     "routed_strong": 0.769723,
+     "saving_vs_strong": {
+      "ci90": [
+       0.684972,
+       0.764068
+      ],
+      "est": 0.727204
+     }
+    },
+    "primary_cost_minus_sr_vs_strong": {
+     "ci90": [
+      -0.11163,
+      0.010941
+     ],
+     "est": -0.047017
+    }
+   },
+   "family": "decision",
+   "features": 7,
+   "gain_roc_auc": 0.625102,
+   "l2": {
+    "cheap": 0.1,
+    "log_extra_cost": 10,
+    "strong_given_cheap_fails": 100
+   },
+   "label": "directional",
+   "leave_one_dataset_out": {
+    "aime": {
+     "cpt80_saving": 0.058303,
+     "gap_at_threshold": 0.0,
+     "n": 12,
+     "saving_at_threshold": 0.995342
+    },
+    "arenahard": {
+     "cpt80_saving": 0.127343,
+     "gap_at_threshold": 0.141361,
+     "n": 150,
+     "saving_at_threshold": 0.791655
+    },
+    "gpqa": {
+     "cpt80_saving": 0.305166,
+     "gap_at_threshold": 0.266667,
+     "n": 39,
+     "saving_at_threshold": 0.608212
+    },
+    "humaneval": {
+     "cpt80_saving": 0.749621,
+     "gap_at_threshold": 1.0,
+     "n": 33,
+     "saving_at_threshold": 0.0
+    },
+    "livecodebench": {
+     "cpt80_saving": 0.128306,
+     "gap_at_threshold": 1.0,
+     "n": 211,
+     "saving_at_threshold": 0.002653
+    },
+    "livemathbench": {
+     "cpt80_saving": 0.058274,
+     "gap_at_threshold": 0.0,
+     "n": 24,
+     "saving_at_threshold": 0.989352
+    }
+   },
+   "pooled": {
+    "cost_curve_area": 0.587402,
+    "cpt50_saving_vs_strong": {
+     "ci90": [
+      0.567423,
+      0.663868
+     ],
+     "est": 0.613424
+    },
+    "cpt80_minus_random_vs_strong": {
+     "ci90": [
+      -0.201245,
+      -0.023993
+     ],
+     "est": -0.130075
+    },
+    "cpt80_minus_sr_vs_strong": {
+     "ci90": [
+      0.010848,
+      0.161779
+     ],
+     "est": 0.073843
+    },
+    "cpt80_saving_vs_strong": {
+     "ci90": [
+      0.254051,
+      0.375364
+     ],
+     "est": 0.326922
+    },
+    "primary": {
+     "gap_recovered": {
+      "ci90": [
+       0.682983,
+       0.78086
+      ],
+      "est": 0.732468
+     },
+     "routed_strong": 0.769723,
+     "saving_vs_strong": {
+      "ci90": [
+       0.348765,
+       0.441318
+      ],
+      "est": 0.393588
+     }
+    },
+    "primary_cost_minus_sr_vs_strong": {
+     "ci90": [
+      -0.018615,
+      0.078988
+     ],
+     "est": 0.030452
+    }
+   },
+   "router": "karpo-4b/task_category",
+   "router_cost": "pending",
+   "router_cost_usd": 0.0,
+   "status": "exploratory",
+   "threshold": 28.834349
+  },
+  {
+   "equal_weight": {
+    "cost_curve_area": 0.527886,
+    "cpt50_saving_vs_strong": {
+     "ci90": [
+      0.372453,
+      0.640383
+     ],
+     "est": 0.499264
+    },
+    "cpt80_minus_random_vs_strong": {
+     "ci90": [
+      -0.065067,
+      0.19449
+     ],
+     "est": 0.056703
+    },
+    "cpt80_minus_sr_vs_strong": {
+     "ci90": [
+      0.004551,
+      0.383412
+     ],
+     "est": 0.170017
+    },
+    "cpt80_saving_vs_strong": {
+     "ci90": [
+      0.081459,
+      0.209587
+     ],
+     "est": 0.141172
+    },
+    "primary": {
+     "gap_recovered": {
+      "ci90": [
+       0.783217,
+       0.904514
+      ],
+      "est": 0.844072
+     },
+     "routed_strong": 0.759062,
+     "saving_vs_strong": {
+      "ci90": [
+       0.065309,
+       0.111512
+      ],
+      "est": 0.086623
+     }
+    },
+    "primary_cost_minus_sr_vs_strong": {
+     "ci90": [
+      0.51469,
+      0.664873
+     ],
+     "est": 0.593564
+    }
+   },
+   "family": "decision",
+   "features": 7,
+   "gain_roc_auc": 0.625102,
+   "l2": {
+    "cheap": 0.1,
+    "log_extra_cost": 10,
+    "strong_given_cheap_fails": 100
+   },
+   "label": "directional",
+   "leave_one_dataset_out": {
+    "aime": {
+     "cpt80_saving": 0.093859,
+     "gap_at_threshold": 0.666667,
+     "n": 12,
+     "saving_at_threshold": 0.254755
+    },
+    "arenahard": {
+     "cpt80_saving": 0.127343,
+     "gap_at_threshold": 0.193717,
+     "n": 150,
+     "saving_at_threshold": 0.751297
+    },
+    "gpqa": {
+     "cpt80_saving": 0.251541,
+     "gap_at_threshold": 1.0,
+     "n": 39,
+     "saving_at_threshold": 0.0
+    },
+    "humaneval": {
+     "cpt80_saving": 0.720705,
+     "gap_at_threshold": 1.0,
+     "n": 33,
+     "saving_at_threshold": 0.516677
+    },
+    "livecodebench": {
+     "cpt80_saving": 0.136977,
+     "gap_at_threshold": 0.015152,
+     "n": 211,
+     "saving_at_threshold": 0.955822
+    },
+    "livemathbench": {
+     "cpt80_saving": 0.035506,
+     "gap_at_threshold": 1.0,
+     "n": 24,
+     "saving_at_threshold": 0.0
+    }
+   },
+   "pooled": {
+    "cost_curve_area": 0.500228,
+    "cpt50_saving_vs_strong": {
+     "ci90": [
+      0.406566,
+      0.547619
+     ],
+     "est": 0.473552
+    },
+    "cpt80_minus_random_vs_strong": {
+     "ci90": [
+      0.004251,
+      0.149501
+     ],
+     "est": 0.080964
+    },
+    "cpt80_minus_sr_vs_strong": {
+     "ci90": [
+      0.178241,
+      0.351836
+     ],
+     "est": 0.284881
+    },
+    "cpt80_saving_vs_strong": {
+     "ci90": [
+      0.097648,
+      0.167618
+     ],
+     "est": 0.115883
+    },
+    "primary": {
+     "gap_recovered": {
+      "ci90": [
+       0.743865,
+       0.839184
+      ],
+      "est": 0.792208
+     },
+     "routed_strong": 0.759062,
+     "saving_vs_strong": {
+      "ci90": [
+       0.097188,
+       0.140857
+      ],
+      "est": 0.118739
+     }
+    },
+    "primary_cost_minus_sr_vs_strong": {
+     "ci90": [
+      0.247531,
+      0.363228
+     ],
+     "est": 0.305302
+    }
+   },
+   "router": "karpo-4b/task_category (cost-blind)",
+   "router_cost": "pending",
+   "router_cost_usd": 0.0,
+   "status": "exploratory",
+   "threshold": 0.351318
+  },
+  {
+   "equal_weight": {
+    "cost_curve_area": 0.627672,
+    "cpt50_saving_vs_strong": {
+     "ci90": [
+      0.587116,
+      0.719018
+     ],
+     "est": 0.664332
+    },
+    "cpt80_minus_random_vs_strong": {
+     "ci90": [
+      -0.286419,
+      0.053787
+     ],
+     "est": -0.108446
+    },
+    "cpt80_minus_sr_vs_strong": {
+     "ci90": [
+      -0.170273,
+      0.211904
+     ],
+     "est": 0.004867
+    },
+    "cpt80_saving_vs_strong": {
+     "ci90": [
+      0.189362,
+      0.44754
+     ],
+     "est": 0.306321
+    },
+    "primary": {
+     "gap_recovered": {
+      "ci90": [
+       0.53942,
+       0.746997
+      ],
+      "est": 0.645207
+     },
+     "routed_strong": 0.771855,
+     "saving_vs_strong": {
+      "ci90": [
+       0.474926,
+       0.647756
+      ],
+      "est": 0.568672
+     }
+    },
+    "primary_cost_minus_sr_vs_strong": {
+     "ci90": [
+      0.029665,
+      0.19421
+     ],
+     "est": 0.111516
+    }
+   },
+   "family": "decision",
+   "features": 6,
+   "gain_roc_auc": 0.644493,
+   "l2": {
+    "cheap": 0.001,
+    "log_extra_cost": 0.001,
+    "strong_given_cheap_fails": 0.001
+   },
+   "label": "directional",
+   "leave_one_dataset_out": {
+    "aime": {
+     "cpt80_saving": 0.226739,
+     "gap_at_threshold": 0.333333,
+     "n": 12,
+     "saving_at_threshold": 0.878948
+    },
+    "arenahard": {
+     "cpt80_saving": 0.273157,
+     "gap_at_threshold": 0.884817,
+     "n": 150,
+     "saving_at_threshold": 0.161447
+    },
+    "gpqa": {
+     "cpt80_saving": 0.31309,
+     "gap_at_threshold": 0.6,
+     "n": 39,
+     "saving_at_threshold": 0.620935
+    },
+    "humaneval": {
+     "cpt80_saving": 0.0,
+     "gap_at_threshold": 1.0,
+     "n": 33,
+     "saving_at_threshold": 0.0
+    },
+    "livecodebench": {
+     "cpt80_saving": 0.516002,
+     "gap_at_threshold": 0.893939,
+     "n": 211,
+     "saving_at_threshold": 0.376373
+    },
+    "livemathbench": {
+     "cpt80_saving": 0.529729,
+     "gap_at_threshold": 1.0,
+     "n": 24,
+     "saving_at_threshold": 0.423181
+    }
+   },
+   "pooled": {
+    "cost_curve_area": 0.646244,
+    "cpt50_saving_vs_strong": {
+     "ci90": [
+      0.637706,
+      0.728701
+     ],
+     "est": 0.676003
+    },
+    "cpt80_minus_random_vs_strong": {
+     "ci90": [
+      -0.276469,
+      -0.103969
+     ],
+     "est": -0.201516
+    },
+    "cpt80_minus_sr_vs_strong": {
+     "ci90": [
+      -0.081979,
+      0.090322
+     ],
+     "est": 0.002402
+    },
+    "cpt80_saving_vs_strong": {
+     "ci90": [
+      0.331131,
+      0.446091
+     ],
+     "est": 0.398363
+    },
+    "primary": {
+     "gap_recovered": {
+      "ci90": [
+       0.764397,
+       0.856022
+      ],
+      "est": 0.81039
+     },
+     "routed_strong": 0.771855,
+     "saving_vs_strong": {
+      "ci90": [
+       0.32718,
+       0.424651
+      ],
+      "est": 0.376486
+     }
+    },
+    "primary_cost_minus_sr_vs_strong": {
+     "ci90": [
+      -0.018169,
+      0.116324
+     ],
+     "est": 0.047554
+    }
+   },
+   "router": "otel-26b/difficulty_score",
+   "router_cost": "pending",
+   "router_cost_usd": 0.0,
+   "status": "exploratory",
+   "threshold": 26.850667
+  },
+  {
+   "equal_weight": {
+    "cost_curve_area": 0.617547,
+    "cpt50_saving_vs_strong": {
+     "ci90": [
+      0.566808,
+      0.730125
+     ],
+     "est": 0.682703
+    },
+    "cpt80_minus_random_vs_strong": {
+     "ci90": [
+      -0.300243,
+      -0.00303
+     ],
+     "est": -0.135951
+    },
+    "cpt80_minus_sr_vs_strong": {
+     "ci90": [
+      -0.20244,
+      0.148637
+     ],
+     "est": -0.022638
+    },
+    "cpt80_saving_vs_strong": {
+     "ci90": [
+      0.24777,
+      0.459149
+     ],
+     "est": 0.333826
+    },
+    "primary": {
+     "gap_recovered": {
+      "ci90": [
+       0.781909,
+       0.944101
+      ],
+      "est": 0.868025
+     },
+     "routed_strong": 0.692964,
+     "saving_vs_strong": {
+      "ci90": [
+       0.204098,
+       0.394596
+      ],
+      "est": 0.292471
+     }
+    },
+    "primary_cost_minus_sr_vs_strong": {
+     "ci90": [
+      0.254475,
+      0.513203
+     ],
+     "est": 0.387716
+    }
+   },
+   "family": "decision",
+   "features": 6,
+   "gain_roc_auc": 0.644493,
+   "l2": {
+    "cheap": 0.001,
+    "log_extra_cost": 0.001,
+    "strong_given_cheap_fails": 0.001
+   },
+   "label": "directional",
+   "leave_one_dataset_out": {
+    "aime": {
+     "cpt80_saving": 0.226739,
+     "gap_at_threshold": 0.888889,
+     "n": 12,
+     "saving_at_threshold": 0.226739
+    },
+    "arenahard": {
+     "cpt80_saving": 0.17383,
+     "gap_at_threshold": 0.848168,
+     "n": 150,
+     "saving_at_threshold": 0.129242
+    },
+    "gpqa": {
+     "cpt80_saving": 0.457416,
+     "gap_at_threshold": 0.733333,
+     "n": 39,
+     "saving_at_threshold": 0.643069
+    },
+    "humaneval": {
+     "cpt80_saving": 0.714988,
+     "gap_at_threshold": 1.5,
+     "n": 33,
+     "saving_at_threshold": 0.363482
+    },
+    "livecodebench": {
+     "cpt80_saving": 0.120342,
+     "gap_at_threshold": 0.545455,
+     "n": 211,
+     "saving_at_threshold": 0.445786
+    },
+    "livemathbench": {
+     "cpt80_saving": 0.504961,
+     "gap_at_threshold": 1.0,
+     "n": 24,
+     "saving_at_threshold": 0.26539
+    }
+   },
+   "pooled": {
+    "cost_curve_area": 0.564696,
+    "cpt50_saving_vs_strong": {
+     "ci90": [
+      0.524534,
+      0.61274
+     ],
+     "est": 0.566346
+    },
+    "cpt80_minus_random_vs_strong": {
+     "ci90": [
+      -0.191228,
+      -0.022654
+     ],
+     "est": -0.108109
+    },
+    "cpt80_minus_sr_vs_strong": {
+     "ci90": [
+      -0.00558,
+      0.177669
+     ],
+     "est": 0.095809
+    },
+    "cpt80_saving_vs_strong": {
+     "ci90": [
+      0.25285,
+      0.364079
+     ],
+     "est": 0.304956
+    },
+    "primary": {
+     "gap_recovered": {
+      "ci90": [
+       0.793905,
+       0.885292
+      ],
+      "est": 0.838961
+     },
+     "routed_strong": 0.692964,
+     "saving_vs_strong": {
+      "ci90": [
+       0.22569,
+       0.315044
+      ],
+      "est": 0.268732
+     }
+    },
+    "primary_cost_minus_sr_vs_strong": {
+     "ci90": [
+      0.084181,
+      0.225298
+     ],
+     "est": 0.155308
+    }
+   },
+   "router": "otel-26b/difficulty_score (cost-blind)",
+   "router_cost": "pending",
+   "router_cost_usd": 0.0,
+   "status": "exploratory",
+   "threshold": 0.406942
+  },
+  {
+   "equal_weight": {
+    "cost_curve_area": 0.598068,
+    "cpt50_saving_vs_strong": {
+     "ci90": [
+      0.536528,
+      0.702051
+     ],
+     "est": 0.641409
+    },
+    "cpt80_minus_random_vs_strong": {
+     "ci90": [
+      -0.242079,
+      0.059687
+     ],
+     "est": -0.091642
+    },
+    "cpt80_minus_sr_vs_strong": {
+     "ci90": [
+      -0.139912,
+      0.225551
+     ],
+     "est": 0.021671
+    },
+    "cpt80_saving_vs_strong": {
+     "ci90": [
+      0.193913,
+      0.398909
+     ],
+     "est": 0.289517
+    },
+    "primary": {
+     "gap_recovered": {
+      "ci90": [
+       0.509057,
+       0.708444
+      ],
+      "est": 0.606888
+     },
+     "routed_strong": 0.837953,
+     "saving_vs_strong": {
+      "ci90": [
+       0.49264,
+       0.643824
+      ],
+      "est": 0.576566
+     }
+    },
+    "primary_cost_minus_sr_vs_strong": {
+     "ci90": [
+      0.03612,
+      0.173817
+     ],
+     "est": 0.103621
+    }
+   },
+   "family": "decision",
+   "features": 1,
+   "gain_roc_auc": 0.598715,
+   "l2": {
+    "cheap": 0.001,
+    "log_extra_cost": 0.001,
+    "strong_given_cheap_fails": 10
+   },
+   "label": "directional",
+   "leave_one_dataset_out": {
+    "aime": {
+     "cpt80_saving": 0.145826,
+     "gap_at_threshold": 0.111111,
+     "n": 12,
+     "saving_at_threshold": 0.957498
+    },
+    "arenahard": {
+     "cpt80_saving": 0.189758,
+     "gap_at_threshold": 0.502618,
+     "n": 150,
+     "saving_at_threshold": 0.572779
+    },
+    "gpqa": {
+     "cpt80_saving": 0.19069,
+     "gap_at_threshold": 1.0,
+     "n": 39,
+     "saving_at_threshold": -0.0
+    },
+    "humaneval": {
+     "cpt80_saving": 0.275158,
+     "gap_at_threshold": 1.0,
+     "n": 33,
+     "saving_at_threshold": -0.0
+    },
+    "livecodebench": {
+     "cpt80_saving": 0.305332,
+     "gap_at_threshold": 1.0,
+     "n": 211,
+     "saving_at_threshold": 0.0
+    },
+    "livemathbench": {
+     "cpt80_saving": 0.657416,
+     "gap_at_threshold": 0.4,
+     "n": 24,
+     "saving_at_threshold": 0.847507
+    }
+   },
+   "pooled": {
+    "cost_curve_area": 0.590262,
+    "cpt50_saving_vs_strong": {
+     "ci90": [
+      0.574107,
+      0.669723
+     ],
+     "est": 0.61522
+    },
+    "cpt80_minus_random_vs_strong": {
+     "ci90": [
+      -0.200406,
+      -0.015398
+     ],
+     "est": -0.105623
+    },
+    "cpt80_minus_sr_vs_strong": {
+     "ci90": [
+      0.020439,
+      0.168663
+     ],
+     "est": 0.098295
+    },
+    "cpt80_saving_vs_strong": {
+     "ci90": [
+      0.241545,
+      0.371585
+     ],
+     "est": 0.30247
+    },
+    "primary": {
+     "gap_recovered": {
+      "ci90": [
+       0.733325,
+       0.823543
+      ],
+      "est": 0.779221
+     },
+     "routed_strong": 0.837953,
+     "saving_vs_strong": {
+      "ci90": [
+       0.301797,
+       0.402762
+      ],
+      "est": 0.352985
+     }
+    },
+    "primary_cost_minus_sr_vs_strong": {
+     "ci90": [
+      0.019318,
+      0.123027
+     ],
+     "est": 0.071055
+    }
+   },
+   "router": "otel-26b/direct_choice",
+   "router_cost": "pending",
+   "router_cost_usd": 0.0,
+   "status": "exploratory",
+   "threshold": 32.039976
+  },
+  {
+   "equal_weight": {
+    "cost_curve_area": 0.425698,
+    "cpt50_saving_vs_strong": {
+     "ci90": [
+      0.284785,
+      0.436111
+     ],
+     "est": 0.342346
+    },
+    "cpt80_minus_random_vs_strong": {
+     "ci90": [
+      -0.063514,
+      0.168877
+     ],
+     "est": 0.051239
+    },
+    "cpt80_minus_sr_vs_strong": {
+     "ci90": [
+      0.015438,
+      0.354207
+     ],
+     "est": 0.164553
+    },
+    "cpt80_saving_vs_strong": {
+     "ci90": [
+      0.113102,
+      0.191583
+     ],
+     "est": 0.146636
+    },
+    "primary": {
+     "gap_recovered": {
+      "ci90": [
+       0.829973,
+       0.945532
+      ],
+      "est": 0.888561
+     },
+     "routed_strong": 0.731343,
+     "saving_vs_strong": {
+      "ci90": [
+       0.083507,
+       0.119395
+      ],
+      "est": 0.100506
+     }
+    },
+    "primary_cost_minus_sr_vs_strong": {
+     "ci90": [
+      0.501547,
+      0.649935
+     ],
+     "est": 0.579682
+    }
+   },
+   "family": "decision",
+   "features": 1,
+   "gain_roc_auc": 0.598715,
+   "l2": {
+    "cheap": 0.001,
+    "log_extra_cost": 0.001,
+    "strong_given_cheap_fails": 10
+   },
+   "label": "directional",
+   "leave_one_dataset_out": {
+    "aime": {
+     "cpt80_saving": 0.037845,
+     "gap_at_threshold": 1.0,
+     "n": 12,
+     "saving_at_threshold": -0.0
+    },
+    "arenahard": {
+     "cpt80_saving": 0.135786,
+     "gap_at_threshold": 0.811518,
+     "n": 150,
+     "saving_at_threshold": 0.11648
+    },
+    "gpqa": {
+     "cpt80_saving": 0.362304,
+     "gap_at_threshold": 1.0,
+     "n": 39,
+     "saving_at_threshold": 0.0
+    },
+    "humaneval": {
+     "cpt80_saving": 0.437593,
+     "gap_at_threshold": 0.0,
+     "n": 33,
+     "saving_at_threshold": 0.88227
+    },
+    "livecodebench": {
+     "cpt80_saving": 0.134314,
+     "gap_at_threshold": 0.80303,
+     "n": 211,
+     "saving_at_threshold": 0.121954
+    },
+    "livemathbench": {
+     "cpt80_saving": 0.308527,
+     "gap_at_threshold": 1.0,
+     "n": 24,
+     "saving_at_threshold": 0.012734
+    }
+   },
+   "pooled": {
+    "cost_curve_area": 0.416246,
+    "cpt50_saving_vs_strong": {
+     "ci90": [
+      0.312387,
+      0.409013
+     ],
+     "est": 0.367912
+    },
+    "cpt80_minus_random_vs_strong": {
+     "ci90": [
+      -0.00765,
+      0.128092
+     ],
+     "est": 0.05247
+    },
+    "cpt80_minus_sr_vs_strong": {
+     "ci90": [
+      0.168855,
+      0.328338
+     ],
+     "est": 0.256388
+    },
+    "cpt80_saving_vs_strong": {
+     "ci90": [
+      0.115321,
+      0.170908
+     ],
+     "est": 0.144377
+    },
+    "primary": {
+     "gap_recovered": {
+      "ci90": [
+       0.765955,
+       0.858229
+      ],
+      "est": 0.812987
+     },
+     "routed_strong": 0.731343,
+     "saving_vs_strong": {
+      "ci90": [
+       0.114835,
+       0.159563
+      ],
+      "est": 0.136407
+     }
+    },
+    "primary_cost_minus_sr_vs_strong": {
+     "ci90": [
+      0.228814,
+      0.346536
+     ],
+     "est": 0.287634
+    }
+   },
+   "router": "otel-26b/direct_choice (cost-blind)",
+   "router_cost": "pending",
+   "router_cost_usd": 0.0,
+   "status": "exploratory",
+   "threshold": 0.446434
+  },
+  {
+   "equal_weight": {
+    "cost_curve_area": 0.584861,
+    "cpt50_saving_vs_strong": {
+     "ci90": [
+      0.462874,
+      0.732836
+     ],
+     "est": 0.582915
+    },
+    "cpt80_minus_random_vs_strong": {
+     "ci90": [
+      -0.219721,
+      0.051672
+     ],
+     "est": -0.090342
+    },
+    "cpt80_minus_sr_vs_strong": {
+     "ci90": [
+      -0.126015,
+      0.218477
+     ],
+     "est": 0.022971
+    },
+    "cpt80_saving_vs_strong": {
+     "ci90": [
+      0.19692,
+      0.365983
+     ],
+     "est": 0.288217
+    },
+    "primary": {
+     "gap_recovered": {
+      "ci90": [
+       0.38782,
+       0.544646
+      ],
+      "est": 0.461032
+     },
+     "routed_strong": 0.810235,
+     "saving_vs_strong": {
+      "ci90": [
+       0.628592,
+       0.725457
+      ],
+      "est": 0.681769
+     }
+    },
+    "primary_cost_minus_sr_vs_strong": {
+     "ci90": [
+      -0.069773,
+      0.060951
+     ],
+     "est": -0.001582
+    }
+   },
+   "family": "decision",
+   "features": 1,
+   "gain_roc_auc": 0.578736,
+   "l2": {
+    "cheap": 10,
+    "log_extra_cost": 10,
+    "strong_given_cheap_fails": 0.001
+   },
+   "label": "directional",
+   "leave_one_dataset_out": {
+    "aime": {
+     "cpt80_saving": 0.145826,
+     "gap_at_threshold": 0.0,
+     "n": 12,
+     "saving_at_threshold": 0.995342
+    },
+    "arenahard": {
+     "cpt80_saving": 0.291231,
+     "gap_at_threshold": 1.0,
+     "n": 150,
+     "saving_at_threshold": 0.0
+    },
+    "gpqa": {
+     "cpt80_saving": 0.253013,
+     "gap_at_threshold": 0.333333,
+     "n": 39,
+     "saving_at_threshold": 0.776473
+    },
+    "humaneval": {
+     "cpt80_saving": 0.065824,
+     "gap_at_threshold": 1.0,
+     "n": 33,
+     "saving_at_threshold": -0.0
+    },
+    "livecodebench": {
+     "cpt80_saving": 0.429697,
+     "gap_at_threshold": 1.0,
+     "n": 211,
+     "saving_at_threshold": 0.0
+    },
+    "livemathbench": {
+     "cpt80_saving": 0.161771,
+     "gap_at_threshold": 0.0,
+     "n": 24,
+     "saving_at_threshold": 0.882561
+    }
+   },
+   "pooled": {
+    "cost_curve_area": 0.620009,
+    "cpt50_saving_vs_strong": {
+     "ci90": [
+      0.628074,
+      0.703497
+     ],
+     "est": 0.671431
+    },
+    "cpt80_minus_random_vs_strong": {
+     "ci90": [
+      -0.243894,
+      -0.050281
+     ],
+     "est": -0.159993
+    },
+    "cpt80_minus_sr_vs_strong": {
+     "ci90": [
+      -0.02985,
+      0.138641
+     ],
+     "est": 0.043924
+    },
+    "cpt80_saving_vs_strong": {
+     "ci90": [
+      0.271717,
+      0.421917
+     ],
+     "est": 0.35684
+    },
+    "primary": {
+     "gap_recovered": {
+      "ci90": [
+       0.75979,
+       0.847835
+      ],
+      "est": 0.802597
+     },
+     "routed_strong": 0.810235,
+     "saving_vs_strong": {
+      "ci90": [
+       0.310335,
+       0.400636
+      ],
+      "est": 0.35684
+     }
+    },
+    "primary_cost_minus_sr_vs_strong": {
+     "ci90": [
+      0.006104,
+      0.132942
+     ],
+     "est": 0.0672
+    }
+   },
+   "router": "otel-26b/direct_noul",
+   "router_cost": "pending",
+   "router_cost_usd": 0.0,
+   "status": "exploratory",
+   "threshold": 28.060112
+  },
+  {
+   "equal_weight": {
+    "cost_curve_area": 0.545296,
+    "cpt50_saving_vs_strong": {
+     "ci90": [
+      0.40252,
+      0.647423
+     ],
+     "est": 0.54324
+    },
+    "cpt80_minus_random_vs_strong": {
+     "ci90": [
+      -0.165254,
+      0.161998
+     ],
+     "est": 0.046901
+    },
+    "cpt80_minus_sr_vs_strong": {
+     "ci90": [
+      -0.075243,
+      0.343582
+     ],
+     "est": 0.160214
+    },
+    "cpt80_saving_vs_strong": {
+     "ci90": [
+      0.102508,
+      0.326914
+     ],
+     "est": 0.150974
+    },
+    "primary": {
+     "gap_recovered": {
+      "ci90": [
+       0.829979,
+       0.948221
+      ],
+      "est": 0.888776
+     },
+     "routed_strong": 0.769723,
+     "saving_vs_strong": {
+      "ci90": [
+       0.079221,
+       0.112646
+      ],
+      "est": 0.094537
+     }
+    },
+    "primary_cost_minus_sr_vs_strong": {
+     "ci90": [
+      0.506968,
+      0.654709
+     ],
+     "est": 0.58565
+    }
+   },
+   "family": "decision",
+   "features": 1,
+   "gain_roc_auc": 0.578736,
+   "l2": {
+    "cheap": 10,
+    "log_extra_cost": 10,
+    "strong_given_cheap_fails": 0.001
+   },
+   "label": "directional",
+   "leave_one_dataset_out": {
+    "aime": {
+     "cpt80_saving": 0.145826,
+     "gap_at_threshold": 1.0,
+     "n": 12,
+     "saving_at_threshold": -0.0
+    },
+    "arenahard": {
+     "cpt80_saving": 0.098795,
+     "gap_at_threshold": 0.774869,
+     "n": 150,
+     "saving_at_threshold": 0.120712
+    },
+    "gpqa": {
+     "cpt80_saving": 0.248884,
+     "gap_at_threshold": 0.933333,
+     "n": 39,
+     "saving_at_threshold": 0.016883
+    },
+    "humaneval": {
+     "cpt80_saving": 0.708459,
+     "gap_at_threshold": 0.5,
+     "n": 33,
+     "saving_at_threshold": 0.834166
+    },
+    "livecodebench": {
+     "cpt80_saving": 0.128582,
+     "gap_at_threshold": 0.787879,
+     "n": 211,
+     "saving_at_threshold": 0.133226
+    },
+    "livemathbench": {
+     "cpt80_saving": 0.174505,
+     "gap_at_threshold": 1.0,
+     "n": 24,
+     "saving_at_threshold": 0.0
+    }
+   },
+   "pooled": {
+    "cost_curve_area": 0.520882,
+    "cpt50_saving_vs_strong": {
+     "ci90": [
+      0.45901,
+      0.629383
+     ],
+     "est": 0.545897
+    },
+    "cpt80_minus_random_vs_strong": {
+     "ci90": [
+      0.00739,
+      0.140341
+     ],
+     "est": 0.06655
+    },
+    "cpt80_minus_sr_vs_strong": {
+     "ci90": [
+      0.186052,
+      0.341481
+     ],
+     "est": 0.270467
+    },
+    "cpt80_saving_vs_strong": {
+     "ci90": [
+      0.107265,
+      0.152733
+     ],
+     "est": 0.130297
+    },
+    "primary": {
+     "gap_recovered": {
+      "ci90": [
+       0.7859,
+       0.874386
+      ],
+      "est": 0.831169
+     },
+     "routed_strong": 0.769723,
+     "saving_vs_strong": {
+      "ci90": [
+       0.093464,
+       0.132722
+      ],
+      "est": 0.112344
+     }
+    },
+    "primary_cost_minus_sr_vs_strong": {
+     "ci90": [
+      0.253712,
+      0.370401
+     ],
+     "est": 0.311696
+    }
+   },
+   "router": "otel-26b/direct_noul (cost-blind)",
+   "router_cost": "pending",
+   "router_cost_usd": 0.0,
+   "status": "exploratory",
+   "threshold": 0.409166
+  },
+  {
+   "equal_weight": {
+    "cost_curve_area": 0.641724,
+    "cpt50_saving_vs_strong": {
+     "ci90": [
+      0.594266,
+      0.729057
+     ],
+     "est": 0.662581
+    },
+    "cpt80_minus_random_vs_strong": {
+     "ci90": [
+      -0.325008,
+      -0.019044
+     ],
+     "est": -0.161918
+    },
+    "cpt80_minus_sr_vs_strong": {
+     "ci90": [
+      -0.2139,
+      0.124705
+     ],
+     "est": -0.048604
+    },
+    "cpt80_saving_vs_strong": {
+     "ci90": [
+      0.257496,
+      0.485956
+     ],
+     "est": 0.359793
+    },
+    "primary": {
+     "gap_recovered": {
+      "ci90": [
+       0.546629,
+       0.755062
+      ],
+      "est": 0.650874
+     },
+     "routed_strong": 0.733475,
+     "saving_vs_strong": {
+      "ci90": [
+       0.498332,
+       0.667211
+      ],
+      "est": 0.591264
+     }
+    },
+    "primary_cost_minus_sr_vs_strong": {
+     "ci90": [
+      0.011663,
+      0.171791
+     ],
+     "est": 0.088924
+    }
+   },
+   "family": "decision",
+   "features": 5,
+   "gain_roc_auc": 0.656306,
+   "l2": {
+    "cheap": 1,
+    "log_extra_cost": 0.001,
+    "strong_given_cheap_fails": 100
+   },
+   "label": "directional",
+   "leave_one_dataset_out": {
+    "aime": {
+     "cpt80_saving": 0.337197,
+     "gap_at_threshold": 0.333333,
+     "n": 12,
+     "saving_at_threshold": 0.878948
+    },
+    "arenahard": {
+     "cpt80_saving": 0.26789,
+     "gap_at_threshold": 0.900524,
+     "n": 150,
+     "saving_at_threshold": 0.146813
+    },
+    "gpqa": {
+     "cpt80_saving": 0.50669,
+     "gap_at_threshold": 0.6,
+     "n": 39,
+     "saving_at_threshold": 0.702606
+    },
+    "humaneval": {
+     "cpt80_saving": 0.74175,
+     "gap_at_threshold": 1.0,
+     "n": 33,
+     "saving_at_threshold": -0.0
+    },
+    "livecodebench": {
+     "cpt80_saving": 0.517447,
+     "gap_at_threshold": 0.80303,
+     "n": 211,
+     "saving_at_threshold": 0.482754
+    },
+    "livemathbench": {
+     "cpt80_saving": 0.529729,
+     "gap_at_threshold": 0.8,
+     "n": 24,
+     "saving_at_threshold": 0.492414
+    }
+   },
+   "pooled": {
+    "cost_curve_area": 0.643802,
+    "cpt50_saving_vs_strong": {
+     "ci90": [
+      0.629174,
+      0.714618
+     ],
+     "est": 0.669758
+    },
+    "cpt80_minus_random_vs_strong": {
+     "ci90": [
+      -0.293485,
+      -0.120464
+     ],
+     "est": -0.222438
+    },
+    "cpt80_minus_sr_vs_strong": {
+     "ci90": [
+      -0.097525,
+      0.068214
+     ],
+     "est": -0.01852
+    },
+    "cpt80_saving_vs_strong": {
+     "ci90": [
+      0.351693,
+      0.46083
+     ],
+     "est": 0.419285
+    },
+    "primary": {
+     "gap_recovered": {
+      "ci90": [
+       0.775652,
+       0.863654
+      ],
+      "est": 0.820779
+     },
+     "routed_strong": 0.733475,
+     "saving_vs_strong": {
+      "ci90": [
+       0.342757,
+       0.441446
+      ],
+      "est": 0.392595
+     }
+    },
+    "primary_cost_minus_sr_vs_strong": {
+     "ci90": [
+      -0.035743,
+      0.098828
+     ],
+     "est": 0.031446
+    }
+   },
+   "router": "otel-26b/direct_score",
+   "router_cost": "pending",
+   "router_cost_usd": 0.0,
+   "status": "exploratory",
+   "threshold": 31.29021
+  },
+  {
+   "equal_weight": {
+    "cost_curve_area": 0.629223,
+    "cpt50_saving_vs_strong": {
+     "ci90": [
+      0.601816,
+      0.748073
+     ],
+     "est": 0.708025
+    },
+    "cpt80_minus_random_vs_strong": {
+     "ci90": [
+      -0.333967,
+      -0.009481
+     ],
+     "est": -0.187637
+    },
+    "cpt80_minus_sr_vs_strong": {
+     "ci90": [
+      -0.225111,
+      0.124347
+     ],
+     "est": -0.074324
+    },
+    "cpt80_saving_vs_strong": {
+     "ci90": [
+      0.255729,
+      0.489348
+     ],
+     "est": 0.385512
+    },
+    "primary": {
+     "gap_recovered": {
+      "ci90": [
+       0.794116,
+       0.941497
+      ],
+      "est": 0.873986
+     },
+     "routed_strong": 0.705757,
+     "saving_vs_strong": {
+      "ci90": [
+       0.166188,
+       0.354802
+      ],
+      "est": 0.254493
+     }
+    },
+    "primary_cost_minus_sr_vs_strong": {
+     "ci90": [
+      0.294483,
+      0.552301
+     ],
+     "est": 0.425694
+    }
+   },
+   "family": "decision",
+   "features": 5,
+   "gain_roc_auc": 0.656306,
+   "l2": {
+    "cheap": 1,
+    "log_extra_cost": 0.001,
+    "strong_given_cheap_fails": 100
+   },
+   "label": "directional",
+   "leave_one_dataset_out": {
+    "aime": {
+     "cpt80_saving": 0.337197,
+     "gap_at_threshold": 0.888889,
+     "n": 12,
+     "saving_at_threshold": 0.337197
+    },
+    "arenahard": {
+     "cpt80_saving": 0.200715,
+     "gap_at_threshold": 0.931937,
+     "n": 150,
+     "saving_at_threshold": 0.084267
+    },
+    "gpqa": {
+     "cpt80_saving": 0.50669,
+     "gap_at_threshold": 0.866667,
+     "n": 39,
+     "saving_at_threshold": 0.342394
+    },
+    "humaneval": {
+     "cpt80_saving": 0.320533,
+     "gap_at_threshold": 1.0,
+     "n": 33,
+     "saving_at_threshold": 0.260893
+    },
+    "livecodebench": {
+     "cpt80_saving": 0.125292,
+     "gap_at_threshold": 0.530303,
+     "n": 211,
+     "saving_at_threshold": 0.329609
+    },
+    "livemathbench": {
+     "cpt80_saving": 0.55501,
+     "gap_at_threshold": 1.0,
+     "n": 24,
+     "saving_at_threshold": 0.290671
+    }
+   },
+   "pooled": {
+    "cost_curve_area": 0.586378,
+    "cpt50_saving_vs_strong": {
+     "ci90": [
+      0.563109,
+      0.672881
+     ],
+     "est": 0.614399
+    },
+    "cpt80_minus_random_vs_strong": {
+     "ci90": [
+      -0.186627,
+      0.005451
+     ],
+     "est": -0.09808
+    },
+    "cpt80_minus_sr_vs_strong": {
+     "ci90": [
+      0.006254,
+      0.207455
+     ],
+     "est": 0.105837
+    },
+    "cpt80_saving_vs_strong": {
+     "ci90": [
+      0.220271,
+      0.363148
+     ],
+     "est": 0.294928
+    },
+    "primary": {
+     "gap_recovered": {
+      "ci90": [
+       0.792132,
+       0.878462
+      ],
+      "est": 0.836364
+     },
+     "routed_strong": 0.705757,
+     "saving_vs_strong": {
+      "ci90": [
+       0.189817,
+       0.277304
+      ],
+      "est": 0.231767
+     }
+    },
+    "primary_cost_minus_sr_vs_strong": {
+     "ci90": [
+      0.123534,
+      0.260182
+     ],
+     "est": 0.192273
+    }
+   },
+   "router": "otel-26b/direct_score (cost-blind)",
+   "router_cost": "pending",
+   "router_cost_usd": 0.0,
+   "status": "exploratory",
+   "threshold": 0.431492
+  },
+  {
+   "equal_weight": {
+    "cost_curve_area": 0.644135,
+    "cpt50_saving_vs_strong": {
+     "ci90": [
+      0.594973,
+      0.754042
+     ],
+     "est": 0.654491
+    },
+    "cpt80_minus_random_vs_strong": {
+     "ci90": [
+      -0.318995,
+      0.029098
+     ],
+     "est": -0.157502
+    },
+    "cpt80_minus_sr_vs_strong": {
+     "ci90": [
+      -0.195045,
+      0.157632
+     ],
+     "est": -0.044189
+    },
+    "cpt80_saving_vs_strong": {
+     "ci90": [
+      0.205917,
+      0.471313
+     ],
+     "est": 0.355377
+    },
+    "primary": {
+     "gap_recovered": {
+      "ci90": [
+       0.444882,
+       0.642791
+      ],
+      "est": 0.540831
+     },
+     "routed_strong": 0.712154,
+     "saving_vs_strong": {
+      "ci90": [
+       0.557583,
+       0.708164
+      ],
+      "est": 0.64151
+     }
+    },
+    "primary_cost_minus_sr_vs_strong": {
+     "ci90": [
+      -0.031531,
+      0.111801
+     ],
+     "est": 0.038677
+    }
+   },
+   "family": "decision",
+   "features": 44,
+   "gain_roc_auc": 0.689224,
+   "l2": {
+    "cheap": 10,
+    "log_extra_cost": 10,
+    "strong_given_cheap_fails": 10
+   },
+   "label": "directional",
+   "leave_one_dataset_out": {
+    "aime": {
+     "cpt80_saving": 0.232106,
+     "gap_at_threshold": 0.111111,
+     "n": 12,
+     "saving_at_threshold": 0.957498
+    },
+    "arenahard": {
+     "cpt80_saving": 0.268786,
+     "gap_at_threshold": 0.685864,
+     "n": 150,
+     "saving_at_threshold": 0.361514
+    },
+    "gpqa": {
+     "cpt80_saving": 0.524586,
+     "gap_at_threshold": 0.533333,
+     "n": 39,
+     "saving_at_threshold": 0.711495
+    },
+    "humaneval": {
+     "cpt80_saving": 0.830131,
+     "gap_at_threshold": 1.0,
+     "n": 33,
+     "saving_at_threshold": -0.0
+    },
+    "livecodebench": {
+     "cpt80_saving": 0.487463,
+     "gap_at_threshold": 0.5,
+     "n": 211,
+     "saving_at_threshold": 0.717765
+    },
+    "livemathbench": {
+     "cpt80_saving": 0.302019,
+     "gap_at_threshold": 0.4,
+     "n": 24,
+     "saving_at_threshold": 0.651864
+    }
+   },
+   "pooled": {
+    "cost_curve_area": 0.659441,
+    "cpt50_saving_vs_strong": {
+     "ci90": [
+      0.671515,
+      0.741529
+     ],
+     "est": 0.711803
+    },
+    "cpt80_minus_random_vs_strong": {
+     "ci90": [
+      -0.287314,
+      -0.119537
+     ],
+     "est": -0.210634
+    },
+    "cpt80_minus_sr_vs_strong": {
+     "ci90": [
+      -0.087822,
+      0.069795
+     ],
+     "est": -0.006717
+    },
+    "cpt80_saving_vs_strong": {
+     "ci90": [
+      0.35341,
+      0.457768
+     ],
+     "est": 0.407481
+    },
+    "primary": {
+     "gap_recovered": {
+      "ci90": [
+       0.70764,
+       0.806456
+      ],
+      "est": 0.758442
+     },
+     "routed_strong": 0.712154,
+     "saving_vs_strong": {
+      "ci90": [
+       0.393123,
+       0.493856
+      ],
+      "est": 0.444398
+     }
+    },
+    "primary_cost_minus_sr_vs_strong": {
+     "ci90": [
+      -0.083279,
+      0.045611
+     ],
+     "est": -0.020358
+    }
+   },
+   "router": "otel-26b/narrow_score",
+   "router_cost": "pending",
+   "router_cost_usd": 0.0,
+   "status": "exploratory",
+   "threshold": 28.563889
+  },
+  {
+   "equal_weight": {
+    "cost_curve_area": 0.58445,
+    "cpt50_saving_vs_strong": {
+     "ci90": [
+      0.478461,
+      0.660153
+     ],
+     "est": 0.580298
+    },
+    "cpt80_minus_random_vs_strong": {
+     "ci90": [
+      -0.274984,
+      0.088653
+     ],
+     "est": -0.108134
+    },
+    "cpt80_minus_sr_vs_strong": {
+     "ci90": [
+      -0.150924,
+      0.228414
+     ],
+     "est": 0.00518
+    },
+    "cpt80_saving_vs_strong": {
+     "ci90": [
+      0.156366,
+      0.427991
+     ],
+     "est": 0.306009
+    },
+    "primary": {
+     "gap_recovered": {
+      "ci90": [
+       0.679161,
+       0.878215
+      ],
+      "est": 0.780634
+     },
+     "routed_strong": 0.618337,
+     "saving_vs_strong": {
+      "ci90": [
+       0.252335,
+       0.474674
+      ],
+      "est": 0.361258
+     }
+    },
+    "primary_cost_minus_sr_vs_strong": {
+     "ci90": [
+      0.208922,
+      0.430541
+     ],
+     "est": 0.31893
+    }
+   },
+   "family": "decision",
+   "features": 44,
+   "gain_roc_auc": 0.689224,
+   "l2": {
+    "cheap": 10,
+    "log_extra_cost": 10,
+    "strong_given_cheap_fails": 10
+   },
+   "label": "directional",
+   "leave_one_dataset_out": {
+    "aime": {
+     "cpt80_saving": 0.121648,
+     "gap_at_threshold": 0.333333,
+     "n": 12,
+     "saving_at_threshold": 0.709079
+    },
+    "arenahard": {
+     "cpt80_saving": 0.181083,
+     "gap_at_threshold": 0.65445,
+     "n": 150,
+     "saving_at_threshold": 0.35059
+    },
+    "gpqa": {
+     "cpt80_saving": 0.143437,
+     "gap_at_threshold": 1.0,
+     "n": 39,
+     "saving_at_threshold": 0.0
+    },
+    "humaneval": {
+     "cpt80_saving": 0.845151,
+     "gap_at_threshold": 1.0,
+     "n": 33,
+     "saving_at_threshold": 0.700535
+    },
+    "livecodebench": {
+     "cpt80_saving": 0.11683,
+     "gap_at_threshold": 0.121212,
+     "n": 211,
+     "saving_at_threshold": 0.625942
+    },
+    "livemathbench": {
+     "cpt80_saving": 0.206442,
+     "gap_at_threshold": 0.8,
+     "n": 24,
+     "saving_at_threshold": 0.206442
+    }
+   },
+   "pooled": {
+    "cost_curve_area": 0.551525,
+    "cpt50_saving_vs_strong": {
+     "ci90": [
+      0.465285,
+      0.589863
+     ],
+     "est": 0.530535
+    },
+    "cpt80_minus_random_vs_strong": {
+     "ci90": [
+      -0.161502,
+      -0.002906
+     ],
+     "est": -0.088643
+    },
+    "cpt80_minus_sr_vs_strong": {
+     "ci90": [
+      0.024406,
+      0.200596
+     ],
+     "est": 0.115275
+    },
+    "cpt80_saving_vs_strong": {
+     "ci90": [
+      0.236084,
+      0.330534
+     ],
+     "est": 0.28549
+    },
+    "primary": {
+     "gap_recovered": {
+      "ci90": [
+       0.745831,
+       0.841226
+      ],
+      "est": 0.794805
+     },
+     "routed_strong": 0.618337,
+     "saving_vs_strong": {
+      "ci90": [
+       0.252154,
+       0.333222
+      ],
+      "est": 0.291255
+     }
+    },
+    "primary_cost_minus_sr_vs_strong": {
+     "ci90": [
+      0.067357,
+      0.201223
+     ],
+     "est": 0.132785
+    }
+   },
+   "router": "otel-26b/narrow_score (cost-blind)",
+   "router_cost": "pending",
+   "router_cost_usd": 0.0,
+   "status": "exploratory",
+   "threshold": 0.384024
+  },
+  {
+   "equal_weight": {
+    "cost_curve_area": 0.616915,
+    "cpt50_saving_vs_strong": {
+     "ci90": [
+      0.564818,
+      0.712691
+     ],
+     "est": 0.649609
+    },
+    "cpt80_minus_random_vs_strong": {
+     "ci90": [
+      -0.329162,
+      0.040815
+     ],
+     "est": -0.204044
+    },
+    "cpt80_minus_sr_vs_strong": {
+     "ci90": [
+      -0.191453,
+      0.18212
+     ],
+     "est": -0.09073
+    },
+    "cpt80_saving_vs_strong": {
+     "ci90": [
+      0.180356,
+      0.480008
+     ],
+     "est": 0.401919
+    },
+    "primary": {
+     "gap_recovered": {
+      "ci90": [
+       0.468983,
+       0.677407
+      ],
+      "est": 0.573337
+     },
+     "routed_strong": 0.746269,
+     "saving_vs_strong": {
+      "ci90": [
+       0.518049,
+       0.682206
+      ],
+      "est": 0.60685
+     }
+    },
+    "primary_cost_minus_sr_vs_strong": {
+     "ci90": [
+      -0.004094,
+      0.15385
+     ],
+     "est": 0.073338
+    }
+   },
+   "family": "decision",
+   "features": 9,
+   "gain_roc_auc": 0.668039,
+   "l2": {
+    "cheap": 10,
+    "log_extra_cost": 0.001,
+    "strong_given_cheap_fails": 10
+   },
+   "label": "directional",
+   "leave_one_dataset_out": {
+    "aime": {
+     "cpt80_saving": 0.163394,
+     "gap_at_threshold": 0.333333,
+     "n": 12,
+     "saving_at_threshold": 0.878948
+    },
+    "arenahard": {
+     "cpt80_saving": 0.209194,
+     "gap_at_threshold": 0.356021,
+     "n": 150,
+     "saving_at_threshold": 0.614125
+    },
+    "gpqa": {
+     "cpt80_saving": 0.499396,
+     "gap_at_threshold": 0.666667,
+     "n": 39,
+     "saving_at_threshold": 0.608537
+    },
+    "humaneval": {
+     "cpt80_saving": 0.618102,
+     "gap_at_threshold": 1.0,
+     "n": 33,
+     "saving_at_threshold": 0.0
+    },
+    "livecodebench": {
+     "cpt80_saving": 0.33008,
+     "gap_at_threshold": 0.106061,
+     "n": 211,
+     "saving_at_threshold": 0.931645
+    },
+    "livemathbench": {
+     "cpt80_saving": 0.492414,
+     "gap_at_threshold": 0.6,
+     "n": 24,
+     "saving_at_threshold": 0.558145
+    }
+   },
+   "pooled": {
+    "cost_curve_area": 0.624972,
+    "cpt50_saving_vs_strong": {
+     "ci90": [
+      0.592443,
+      0.716119
+     ],
+     "est": 0.64197
+    },
+    "cpt80_minus_random_vs_strong": {
+     "ci90": [
+      -0.257163,
+      -0.092997
+     ],
+     "est": -0.178537
+    },
+    "cpt80_minus_sr_vs_strong": {
+     "ci90": [
+      -0.05373,
+      0.097785
+     ],
+     "est": 0.02538
+    },
+    "cpt80_saving_vs_strong": {
+     "ci90": [
+      0.324825,
+      0.427695
+     ],
+     "est": 0.375385
+    },
+    "primary": {
+     "gap_recovered": {
+      "ci90": [
+       0.702546,
+       0.803714
+      ],
+      "est": 0.753247
+     },
+     "routed_strong": 0.746269,
+     "saving_vs_strong": {
+      "ci90": [
+       0.373378,
+       0.473444
+      ],
+      "est": 0.424835
+     }
+    },
+    "primary_cost_minus_sr_vs_strong": {
+     "ci90": [
+      -0.061793,
+      0.069453
+     ],
+     "est": -0.000795
+    }
+   },
+   "router": "otel-26b/nine",
+   "router_cost": "pending",
+   "router_cost_usd": 0.0,
+   "status": "preregistered",
+   "threshold": 28.682451
+  },
+  {
+   "equal_weight": {
+    "cost_curve_area": 0.53758,
+    "cpt50_saving_vs_strong": {
+     "ci90": [
+      0.435084,
+      0.695206
+     ],
+     "est": 0.576991
+    },
+    "cpt80_minus_random_vs_strong": {
+     "ci90": [
+      -0.06308,
+      0.171161
+     ],
+     "est": 0.052934
+    },
+    "cpt80_minus_sr_vs_strong": {
+     "ci90": [
+      0.014805,
+      0.362708
+     ],
+     "est": 0.166247
+    },
+    "cpt80_saving_vs_strong": {
+     "ci90": [
+      0.107526,
+      0.200468
+     ],
+     "est": 0.144941
+    },
+    "primary": {
+     "gap_recovered": {
+      "ci90": [
+       0.823896,
+       0.947675
+      ],
+      "est": 0.886447
+     },
+     "routed_strong": 0.688699,
+     "saving_vs_strong": {
+      "ci90": [
+       0.082311,
+       0.123861
+      ],
+      "est": 0.101618
+     }
+    },
+    "primary_cost_minus_sr_vs_strong": {
+     "ci90": [
+      0.498524,
+      0.648491
+     ],
+     "est": 0.57857
+    }
+   },
+   "family": "decision",
+   "features": 9,
+   "gain_roc_auc": 0.668039,
+   "l2": {
+    "cheap": 10,
+    "log_extra_cost": 0.001,
+    "strong_given_cheap_fails": 10
+   },
+   "label": "directional",
+   "leave_one_dataset_out": {
+    "aime": {
+     "cpt80_saving": 0.102593,
+     "gap_at_threshold": 1.0,
+     "n": 12,
+     "saving_at_threshold": 0.0
+    },
+    "arenahard": {
+     "cpt80_saving": 0.171488,
+     "gap_at_threshold": 0.649215,
+     "n": 150,
+     "saving_at_threshold": 0.324213
+    },
+    "gpqa": {
+     "cpt80_saving": 0.367039,
+     "gap_at_threshold": 1.0,
+     "n": 39,
+     "saving_at_threshold": -0.0
+    },
+    "humaneval": {
+     "cpt80_saving": 0.868989,
+     "gap_at_threshold": 1.5,
+     "n": 33,
+     "saving_at_threshold": 0.402843
+    },
+    "livecodebench": {
+     "cpt80_saving": 0.114387,
+     "gap_at_threshold": 0.181818,
+     "n": 211,
+     "saving_at_threshold": 0.573365
+    },
+    "livemathbench": {
+     "cpt80_saving": 0.286523,
+     "gap_at_threshold": 1.0,
+     "n": 24,
+     "saving_at_threshold": 0.012734
+    }
+   },
+   "pooled": {
+    "cost_curve_area": 0.500327,
+    "cpt50_saving_vs_strong": {
+     "ci90": [
+      0.426025,
+      0.55065
+     ],
+     "est": 0.479246
+    },
+    "cpt80_minus_random_vs_strong": {
+     "ci90": [
+      -0.054914,
+      0.102778
+     ],
+     "est": 0.011918
+    },
+    "cpt80_minus_sr_vs_strong": {
+     "ci90": [
+      0.127677,
+      0.307916
+     ],
+     "est": 0.215836
+    },
+    "cpt80_saving_vs_strong": {
+     "ci90": [
+      0.131978,
+      0.225232
+     ],
+     "est": 0.184929
+    },
+    "primary": {
+     "gap_recovered": {
+      "ci90": [
+       0.76469,
+       0.855609
+      ],
+      "est": 0.81039
+     },
+     "routed_strong": 0.688699,
+     "saving_vs_strong": {
+      "ci90": [
+       0.146993,
+       0.198791
+      ],
+      "est": 0.171369
+     }
+    },
+    "primary_cost_minus_sr_vs_strong": {
+     "ci90": [
+      0.192263,
+      0.314807
+     ],
+     "est": 0.252671
+    }
+   },
+   "router": "otel-26b/nine (cost-blind)",
+   "router_cost": "pending",
+   "router_cost_usd": 0.0,
+   "status": "exploratory",
+   "threshold": 0.363876
+  },
+  {
+   "equal_weight": {
+    "cost_curve_area": 0.520607,
+    "cpt50_saving_vs_strong": {
+     "ci90": [
+      0.352511,
+      0.655337
+     ],
+     "est": 0.546486
+    },
+    "cpt80_minus_random_vs_strong": {
+     "ci90": [
+      -0.105762,
+      0.161107
+     ],
+     "est": 0.035535
+    },
+    "cpt80_minus_sr_vs_strong": {
+     "ci90": [
+      -0.017137,
+      0.33028
+     ],
+     "est": 0.148848
+    },
+    "cpt80_saving_vs_strong": {
+     "ci90": [
+      0.104223,
+      0.255503
+     ],
+     "est": 0.162341
+    },
+    "primary": {
+     "gap_recovered": {
+      "ci90": [
+       0.64031,
+       0.829167
+      ],
+      "est": 0.739233
+     },
+     "routed_strong": 0.869936,
+     "saving_vs_strong": {
+      "ci90": [
+       0.148096,
+       0.348079
+      ],
+      "est": 0.242532
+     }
+    },
+    "primary_cost_minus_sr_vs_strong": {
+     "ci90": [
+      0.319995,
+      0.55066
+     ],
+     "est": 0.437655
+    }
+   },
+   "family": "decision",
+   "features": 1,
+   "gain_roc_auc": 0.58223,
+   "l2": {
+    "cheap": 0.001,
+    "log_extra_cost": 0.001,
+    "strong_given_cheap_fails": 100
+   },
+   "label": "directional",
+   "leave_one_dataset_out": {
+    "aime": {
+     "cpt80_saving": 0.121648,
+     "gap_at_threshold": 0.777778,
+     "n": 12,
+     "saving_at_threshold": 0.267474
+    },
+    "arenahard": {
+     "cpt80_saving": 0.264311,
+     "gap_at_threshold": 0.52356,
+     "n": 150,
+     "saving_at_threshold": 0.538812
+    },
+    "gpqa": {
+     "cpt80_saving": 0.181707,
+     "gap_at_threshold": 0.8,
+     "n": 39,
+     "saving_at_threshold": 0.140198
+    },
+    "humaneval": {
+     "cpt80_saving": 0.065824,
+     "gap_at_threshold": 1.0,
+     "n": 33,
+     "saving_at_threshold": -0.0
+    },
+    "livecodebench": {
+     "cpt80_saving": 0.190911,
+     "gap_at_threshold": 1.0,
+     "n": 211,
+     "saving_at_threshold": 0.0
+    },
+    "livemathbench": {
+     "cpt80_saving": 0.050022,
+     "gap_at_threshold": 0.2,
+     "n": 24,
+     "saving_at_threshold": 0.326857
+    }
+   },
+   "pooled": {
+    "cost_curve_area": 0.562007,
+    "cpt50_saving_vs_strong": {
+     "ci90": [
+      0.523926,
+      0.643741
+     ],
+     "est": 0.564483
+    },
+    "cpt80_minus_random_vs_strong": {
+     "ci90": [
+      -0.118829,
+      0.052211
+     ],
+     "est": -0.027387
+    },
+    "cpt80_minus_sr_vs_strong": {
+     "ci90": [
+      0.087495,
+      0.241044
+     ],
+     "est": 0.17653
+    },
+    "cpt80_saving_vs_strong": {
+     "ci90": [
+      0.176128,
+      0.292507
+     ],
+     "est": 0.224234
+    },
+    "primary": {
+     "gap_recovered": {
+      "ci90": [
+       0.746691,
+       0.841098
+      ],
+      "est": 0.794805
+     },
+     "routed_strong": 0.869936,
+     "saving_vs_strong": {
+      "ci90": [
+       0.180128,
+       0.286145
+      ],
+      "est": 0.232459
+     }
+    },
+    "primary_cost_minus_sr_vs_strong": {
+     "ci90": [
+      0.134822,
+      0.250128
+     ],
+     "est": 0.191581
+    }
+   },
+   "router": "otel-26b/pair_choice",
+   "router_cost": "pending",
+   "router_cost_usd": 0.0,
+   "status": "exploratory",
+   "threshold": 31.798779
+  },
+  {
+   "equal_weight": {
+    "cost_curve_area": 0.479079,
+    "cpt50_saving_vs_strong": {
+     "ci90": [
+      0.295841,
+      0.591306
+     ],
+     "est": 0.439453
+    },
+    "cpt80_minus_random_vs_strong": {
+     "ci90": [
+      -0.065631,
+      0.17085
+     ],
+     "est": 0.043871
+    },
+    "cpt80_minus_sr_vs_strong": {
+     "ci90": [
+      0.010917,
+      0.357758
+     ],
+     "est": 0.157184
+    },
+    "cpt80_saving_vs_strong": {
+     "ci90": [
+      0.105683,
+      0.208905
+     ],
+     "est": 0.154004
+    },
+    "primary": {
+     "gap_recovered": {
+      "ci90": [
+       0.846896,
+       0.937141
+      ],
+      "est": 0.894176
+     },
+     "routed_strong": 0.742004,
+     "saving_vs_strong": {
+      "ci90": [
+       0.071034,
+       0.109078
+      ],
+      "est": 0.088375
+     }
+    },
+    "primary_cost_minus_sr_vs_strong": {
+     "ci90": [
+      0.512826,
+      0.661922
+     ],
+     "est": 0.591813
+    }
+   },
+   "family": "decision",
+   "features": 1,
+   "gain_roc_auc": 0.58223,
+   "l2": {
+    "cheap": 0.001,
+    "log_extra_cost": 0.001,
+    "strong_given_cheap_fails": 100
+   },
+   "label": "directional",
+   "leave_one_dataset_out": {
+    "aime": {
+     "cpt80_saving": 0.051676,
+     "gap_at_threshold": 1.0,
+     "n": 12,
+     "saving_at_threshold": 0.0
+    },
+    "arenahard": {
+     "cpt80_saving": 0.173846,
+     "gap_at_threshold": 0.780105,
+     "n": 150,
+     "saving_at_threshold": 0.180887
+    },
+    "gpqa": {
+     "cpt80_saving": 0.207116,
+     "gap_at_threshold": 1.0,
+     "n": 39,
+     "saving_at_threshold": 0.0
+    },
+    "humaneval": {
+     "cpt80_saving": 0.803532,
+     "gap_at_threshold": 1.0,
+     "n": 33,
+     "saving_at_threshold": 0.582193
+    },
+    "livecodebench": {
+     "cpt80_saving": 0.10718,
+     "gap_at_threshold": 0.454545,
+     "n": 211,
+     "saving_at_threshold": 0.366254
+    },
+    "livemathbench": {
+     "cpt80_saving": 0.662495,
+     "gap_at_threshold": 1.0,
+     "n": 24,
+     "saving_at_threshold": 0.012734
+    }
+   },
+   "pooled": {
+    "cost_curve_area": 0.437796,
+    "cpt50_saving_vs_strong": {
+     "ci90": [
+      0.33776,
+      0.45967
+     ],
+     "est": 0.418738
+    },
+    "cpt80_minus_random_vs_strong": {
+     "ci90": [
+      -0.00423,
+      0.133381
+     ],
+     "est": 0.059578
+    },
+    "cpt80_minus_sr_vs_strong": {
+     "ci90": [
+      0.176999,
+      0.331304
+     ],
+     "est": 0.263495
+    },
+    "cpt80_saving_vs_strong": {
+     "ci90": [
+      0.115717,
+      0.163217
+     ],
+     "est": 0.13727
+    },
+    "primary": {
+     "gap_recovered": {
+      "ci90": [
+       0.722916,
+       0.817695
+      ],
+      "est": 0.771429
+     },
+     "routed_strong": 0.742004,
+     "saving_vs_strong": {
+      "ci90": [
+       0.125651,
+       0.180001
+      ],
+      "est": 0.151284
+     }
+    },
+    "primary_cost_minus_sr_vs_strong": {
+     "ci90": [
+      0.211145,
+      0.334126
+     ],
+     "est": 0.272756
+    }
+   },
+   "router": "otel-26b/pair_choice (cost-blind)",
+   "router_cost": "pending",
+   "router_cost_usd": 0.0,
+   "status": "exploratory",
+   "threshold": 0.379197
+  },
+  {
+   "equal_weight": {
+    "cost_curve_area": 0.592801,
+    "cpt50_saving_vs_strong": {
+     "ci90": [
+      0.537898,
+      0.712254
+     ],
+     "est": 0.648161
+    },
+    "cpt80_minus_random_vs_strong": {
+     "ci90": [
+      -0.216358,
+      0.067956
+     ],
+     "est": -0.082627
+    },
+    "cpt80_minus_sr_vs_strong": {
+     "ci90": [
+      -0.123082,
+      0.252642
+     ],
+     "est": 0.030686
+    },
+    "cpt80_saving_vs_strong": {
+     "ci90": [
+      0.179063,
+      0.371297
+     ],
+     "est": 0.280502
+    },
+    "primary": {
+     "gap_recovered": {
+      "ci90": [
+       0.420786,
+       0.579744
+      ],
+      "est": 0.494321
+     },
+     "routed_strong": 0.840085,
+     "saving_vs_strong": {
+      "ci90": [
+       0.599545,
+       0.694881
+      ],
+      "est": 0.651308
+     }
+    },
+    "primary_cost_minus_sr_vs_strong": {
+     "ci90": [
+      -0.03411,
+      0.087928
+     ],
+     "est": 0.028879
+    }
+   },
+   "family": "decision",
+   "features": 7,
+   "gain_roc_auc": 0.585504,
+   "l2": {
+    "cheap": 10,
+    "log_extra_cost": 100,
+    "strong_given_cheap_fails": 100
+   },
+   "label": "directional",
+   "leave_one_dataset_out": {
+    "aime": {
+     "cpt80_saving": 0.145826,
+     "gap_at_threshold": 1.0,
+     "n": 12,
+     "saving_at_threshold": -0.0
+    },
+    "arenahard": {
+     "cpt80_saving": 0.23351,
+     "gap_at_threshold": 0.853403,
+     "n": 150,
+     "saving_at_threshold": 0.147736
+    },
+    "gpqa": {
+     "cpt80_saving": 0.202428,
+     "gap_at_threshold": 0.4,
+     "n": 39,
+     "saving_at_threshold": 0.525684
+    },
+    "humaneval": {
+     "cpt80_saving": 0.821705,
+     "gap_at_threshold": 1.0,
+     "n": 33,
+     "saving_at_threshold": 0.0
+    },
+    "livecodebench": {
+     "cpt80_saving": 0.223717,
+     "gap_at_threshold": 1.0,
+     "n": 211,
+     "saving_at_threshold": -0.0
+    },
+    "livemathbench": {
+     "cpt80_saving": 0.187309,
+     "gap_at_threshold": 1.0,
+     "n": 24,
+     "saving_at_threshold": 0.012804
+    }
+   },
+   "pooled": {
+    "cost_curve_area": 0.584633,
+    "cpt50_saving_vs_strong": {
+     "ci90": [
+      0.552632,
+      0.632991
+     ],
+     "est": 0.596328
+    },
+    "cpt80_minus_random_vs_strong": {
+     "ci90": [
+      -0.215632,
+      -0.050846
+     ],
+     "est": -0.135193
+    },
+    "cpt80_minus_sr_vs_strong": {
+     "ci90": [
+      -0.002743,
+      0.125327
+     ],
+     "est": 0.068724
+    },
+    "cpt80_saving_vs_strong": {
+     "ci90": [
+      0.281343,
+      0.387425
+     ],
+     "est": 0.332041
+    },
+    "primary": {
+     "gap_recovered": {
+      "ci90": [
+       0.779526,
+       0.862505
+      ],
+      "est": 0.820779
+     },
+     "routed_strong": 0.840085,
+     "saving_vs_strong": {
+      "ci90": [
+       0.269748,
+       0.364165
+      ],
+      "est": 0.315625
+     }
+    },
+    "primary_cost_minus_sr_vs_strong": {
+     "ci90": [
+      0.064597,
+      0.154564
+     ],
+     "est": 0.108416
+    }
+   },
+   "router": "otel-26b/task_category",
+   "router_cost": "pending",
+   "router_cost_usd": 0.0,
+   "status": "exploratory",
+   "threshold": 25.339208
+  },
+  {
+   "equal_weight": {
+    "cost_curve_area": 0.473487,
+    "cpt50_saving_vs_strong": {
+     "ci90": [
+      0.305497,
+      0.553983
+     ],
+     "est": 0.446174
+    },
+    "cpt80_minus_random_vs_strong": {
+     "ci90": [
+      -0.064939,
+      0.171173
+     ],
+     "est": 0.052387
+    },
+    "cpt80_minus_sr_vs_strong": {
+     "ci90": [
+      0.015295,
+      0.357745
+     ],
+     "est": 0.1657
+    },
+    "cpt80_saving_vs_strong": {
+     "ci90": [
+      0.10933,
+      0.201874
+     ],
+     "est": 0.145488
+    },
+    "primary": {
+     "gap_recovered": {
+      "ci90": [
+       1.0,
+       1.0
+      ],
+      "est": 1.0
+     },
+     "routed_strong": 1.0,
+     "saving_vs_strong": {
+      "ci90": [
+       -0.0,
+       0.0
+      ],
+      "est": 0.0
+     }
+    },
+    "primary_cost_minus_sr_vs_strong": {
+     "ci90": [
+      0.609896,
+      0.742521
+     ],
+     "est": 0.680187
+    }
+   },
+   "family": "decision",
+   "features": 7,
+   "gain_roc_auc": 0.585504,
+   "l2": {
+    "cheap": 10,
+    "log_extra_cost": 100,
+    "strong_given_cheap_fails": 100
+   },
+   "label": "directional",
+   "leave_one_dataset_out": {
+    "aime": {
+     "cpt80_saving": 0.145826,
+     "gap_at_threshold": 1.0,
+     "n": 12,
+     "saving_at_threshold": -0.0
+    },
+    "arenahard": {
+     "cpt80_saving": 0.178448,
+     "gap_at_threshold": 0.921466,
+     "n": 150,
+     "saving_at_threshold": 0.073628
+    },
+    "gpqa": {
+     "cpt80_saving": 0.122126,
+     "gap_at_threshold": 1.0,
+     "n": 39,
+     "saving_at_threshold": 0.0
+    },
+    "humaneval": {
+     "cpt80_saving": 0.821705,
+     "gap_at_threshold": 1.0,
+     "n": 33,
+     "saving_at_threshold": 0.0
+    },
+    "livecodebench": {
+     "cpt80_saving": 0.145058,
+     "gap_at_threshold": 0.0,
+     "n": 211,
+     "saving_at_threshold": 0.982175
+    },
+    "livemathbench": {
+     "cpt80_saving": 0.465226,
+     "gap_at_threshold": 1.0,
+     "n": 24,
+     "saving_at_threshold": 0.0
+    }
+   },
+   "pooled": {
+    "cost_curve_area": 0.454408,
+    "cpt50_saving_vs_strong": {
+     "ci90": [
+      0.313476,
+      0.467536
+     ],
+     "est": 0.360094
+    },
+    "cpt80_minus_random_vs_strong": {
+     "ci90": [
+      0.023049,
+      0.159347
+     ],
+     "est": 0.080656
+    },
+    "cpt80_minus_sr_vs_strong": {
+     "ci90": [
+      0.202702,
+      0.355771
+     ],
+     "est": 0.284573
+    },
+    "cpt80_saving_vs_strong": {
+     "ci90": [
+      0.093675,
+      0.132945
+     ],
+     "est": 0.116192
+    },
+    "primary": {
+     "gap_recovered": {
+      "ci90": [
+       1.0,
+       1.0
+      ],
+      "est": 1.0
+     },
+     "routed_strong": 1.0,
+     "saving_vs_strong": {
+      "ci90": [
+       -0.0,
+       0.0
+      ],
+      "est": -0.0
+     }
+    },
+    "primary_cost_minus_sr_vs_strong": {
+     "ci90": [
+      0.374401,
+      0.473581
+     ],
+     "est": 0.42404
+    }
+   },
+   "router": "otel-26b/task_category (cost-blind)",
+   "router_cost": "pending",
+   "router_cost_usd": 0.0,
+   "status": "exploratory",
+   "threshold": 0.376848
+  },
+  {
+   "equal_weight": {
+    "cost_curve_area": 0.417323,
+    "cpt50_saving_vs_strong": {
+     "ci90": [
+      0.311668,
+      0.489233
+     ],
+     "est": 0.420212
+    },
+    "cpt80_minus_random_vs_strong": {
+     "ci90": [
+      -0.028199,
+      0.200438
+     ],
+     "est": 0.080416
+    },
+    "cpt80_minus_sr_vs_strong": {
+     "ci90": [
+      0.047857,
+      0.386619
+     ],
+     "est": 0.193729
+    },
+    "cpt80_saving_vs_strong": {
+     "ci90": [
+      0.083739,
+      0.1526
+     ],
+     "est": 0.11746
+    },
+    "primary": {
+     "gap_recovered": {
+      "ci90": [
+       0.736039,
+       0.881873
+      ],
+      "est": 0.81443
+     },
+     "routed_strong": 0.803838,
+     "saving_vs_strong": {
+      "ci90": [
+       0.078094,
+       0.156058
+      ],
+      "est": 0.111874
+     }
+    },
+    "primary_cost_minus_sr_vs_strong": {
+     "ci90": [
+      0.469345,
+      0.650451
+     ],
+     "est": 0.568314
+    }
+   },
+   "family": "self-check",
+   "features": 8,
+   "gain_roc_auc": 0.483783,
+   "l2": {
+    "cheap": 100,
+    "log_extra_cost": 100,
+    "strong_given_cheap_fails": 100
+   },
+   "label": "directional",
+   "leave_one_dataset_out": {
+    "aime": {
+     "cpt80_saving": 0.037845,
+     "gap_at_threshold": 0.777778,
+     "n": 12,
+     "saving_at_threshold": 0.096148
+    },
+    "arenahard": {
+     "cpt80_saving": 0.198661,
+     "gap_at_threshold": 0.82199,
+     "n": 150,
+     "saving_at_threshold": 0.17435
+    },
+    "gpqa": {
+     "cpt80_saving": 0.16141,
+     "gap_at_threshold": 0.866667,
+     "n": 39,
+     "saving_at_threshold": 0.107792
+    },
+    "humaneval": {
+     "cpt80_saving": 0.215834,
+     "gap_at_threshold": 0.5,
+     "n": 33,
+     "saving_at_threshold": 0.270382
+    },
+    "livecodebench": {
+     "cpt80_saving": 0.259467,
+     "gap_at_threshold": 0.80303,
+     "n": 211,
+     "saving_at_threshold": 0.259467
+    },
+    "livemathbench": {
+     "cpt80_saving": 0.112652,
+     "gap_at_threshold": 0.6,
+     "n": 24,
+     "saving_at_threshold": 0.148401
+    }
+   },
+   "pooled": {
+    "cost_curve_area": 0.457607,
+    "cpt50_saving_vs_strong": {
+     "ci90": [
+      0.385163,
+      0.49251
+     ],
+     "est": 0.440118
+    },
+    "cpt80_minus_random_vs_strong": {
+     "ci90": [
+      -0.017962,
+      0.128084
+     ],
+     "est": 0.050019
+    },
+    "cpt80_minus_sr_vs_strong": {
+     "ci90": [
+      0.162578,
+      0.325782
+     ],
+     "est": 0.253937
+    },
+    "cpt80_saving_vs_strong": {
+     "ci90": [
+      0.115186,
+      0.186114
+     ],
+     "est": 0.146828
+    },
+    "primary": {
+     "gap_recovered": {
+      "ci90": [
+       0.739757,
+       0.83619
+      ],
+      "est": 0.787013
+     },
+     "routed_strong": 0.803838,
+     "saving_vs_strong": {
+      "ci90": [
+       0.127408,
+       0.191588
+      ],
+      "est": 0.158545
+     }
+    },
+    "primary_cost_minus_sr_vs_strong": {
+     "ci90": [
+      0.200609,
+      0.329232
+     ],
+     "est": 0.265495
+    }
+   },
+   "router": "random-features",
+   "router_cost": "pending",
+   "router_cost_usd": 0.0,
+   "status": "self-check",
+   "threshold": 38.196073
+  },
+  {
+   "equal_weight": {
+    "cost_curve_area": 0.638802,
+    "cpt50_saving_vs_strong": {
+     "ci90": [
+      0.61334,
+      0.768078
+     ],
+     "est": 0.699569
+    },
+    "cpt80_minus_random_vs_strong": {
+     "ci90": [
+      -0.329873,
+      0.045988
+     ],
+     "est": -0.113313
+    },
+    "cpt80_minus_sr_vs_strong": {
+     "ci90": [
+      0.0,
+      0.0
+     ],
+     "est": 0.0
+    },
+    "cpt80_saving_vs_strong": {
+     "ci90": [
+      0.179496,
+      0.489798
+     ],
+     "est": 0.311188
+    },
+    "primary": {
+     "gap_recovered": {
+      "ci90": [
+       0.446503,
+       0.633059
+      ],
+      "est": 0.537074
+     },
+     "routed_strong": 0.724947,
+     "saving_vs_strong": {
+      "ci90": [
+       0.609896,
+       0.742521
+      ],
+      "est": 0.680187
+     }
+    },
+    "primary_cost_minus_sr_vs_strong": {
+     "ci90": [
+      0.0,
+      0.0
+     ],
+     "est": 0.0
+    }
+   },
+   "family": "sr",
+   "features": 782,
+   "gain_roc_auc": 0.652695,
+   "l2": {
+    "cheap": 100,
+    "log_extra_cost": 100,
+    "strong_given_cheap_fails": 100
+   },
+   "label": "directional",
+   "leave_one_dataset_out": {
+    "aime": {
+     "cpt80_saving": 0.102593,
+     "gap_at_threshold": 0.111111,
+     "n": 12,
+     "saving_at_threshold": 0.957498
+    },
+    "arenahard": {
+     "cpt80_saving": 0.213521,
+     "gap_at_threshold": 0.706806,
+     "n": 150,
+     "saving_at_threshold": 0.346162
+    },
+    "gpqa": {
+     "cpt80_saving": 0.177108,
+     "gap_at_threshold": 0.533333,
+     "n": 39,
+     "saving_at_threshold": 0.636175
+    },
+    "humaneval": {
+     "cpt80_saving": 0.84361,
+     "gap_at_threshold": 1.0,
+     "n": 33,
+     "saving_at_threshold": -0.0
+    },
+    "livecodebench": {
+     "cpt80_saving": 0.241655,
+     "gap_at_threshold": 0.636364,
+     "n": 211,
+     "saving_at_threshold": 0.44062
+    },
+    "livemathbench": {
+     "cpt80_saving": 0.327703,
+     "gap_at_threshold": 0.4,
+     "n": 24,
+     "saving_at_threshold": 0.709343
+    }
+   },
+   "pooled": {
+    "cost_curve_area": 0.637697,
+    "cpt50_saving_vs_strong": {
+     "ci90": [
+      0.653442,
+      0.737259
+     ],
+     "est": 0.694709
+    },
+    "cpt80_minus_random_vs_strong": {
+     "ci90": [
+      -0.291181,
+      -0.108309
+     ],
+     "est": -0.203917
+    },
+    "cpt80_minus_sr_vs_strong": {
+     "ci90": [
+      0.0,
+      0.0
+     ],
+     "est": 0.0
+    },
+    "cpt80_saving_vs_strong": {
+     "ci90": [
+      0.321347,
+      0.463143
+     ],
+     "est": 0.400765
+    },
+    "primary": {
+     "gap_recovered": {
+      "ci90": [
+       0.73791,
+       0.834646
+      ],
+      "est": 0.787013
+     },
+     "routed_strong": 0.724947,
+     "saving_vs_strong": {
+      "ci90": [
+       0.374401,
+       0.473581
+      ],
+      "est": 0.42404
+     }
+    },
+    "primary_cost_minus_sr_vs_strong": {
+     "ci90": [
+      0.0,
+      0.0
+     ],
+     "est": 0.0
+    }
+   },
+   "router": "sr",
+   "router_cost": "pending",
+   "router_cost_usd": 0.0,
+   "status": "preregistered",
+   "threshold": 22.219615
+  },
+  {
+   "equal_weight": {
+    "cost_curve_area": 0.591478,
+    "cpt50_saving_vs_strong": {
+     "ci90": [
+      0.453701,
+      0.667894
+     ],
+     "est": 0.535716
+    },
+    "cpt80_minus_random_vs_strong": {
+     "ci90": [
+      -0.278172,
+      0.027437
+     ],
+     "est": -0.137301
+    },
+    "cpt80_minus_sr_vs_strong": {
+     "ci90": [
+      -0.131441,
+      0.189983
+     ],
+     "est": -0.023987
+    },
+    "cpt80_saving_vs_strong": {
+     "ci90": [
+      0.209151,
+      0.428574
+     ],
+     "est": 0.335176
+    },
+    "primary": {
+     "gap_recovered": {
+      "ci90": [
+       0.571891,
+       0.80052
+      ],
+      "est": 0.685027
+     },
+     "routed_strong": 0.622601,
+     "saving_vs_strong": {
+      "ci90": [
+       0.323418,
+       0.549162
+      ],
+      "est": 0.436239
+     }
+    },
+    "primary_cost_minus_sr_vs_strong": {
+     "ci90": [
+      0.139015,
+      0.347472
+     ],
+     "est": 0.243949
+    }
+   },
+   "family": "sr",
+   "features": 782,
+   "gain_roc_auc": 0.652695,
+   "l2": {
+    "cheap": 100,
+    "log_extra_cost": 100,
+    "strong_given_cheap_fails": 100
+   },
+   "label": "directional",
+   "leave_one_dataset_out": {
+    "aime": {
+     "cpt80_saving": 0.209511,
+     "gap_at_threshold": 0.333333,
+     "n": 12,
+     "saving_at_threshold": 0.705848
+    },
+    "arenahard": {
+     "cpt80_saving": 0.173961,
+     "gap_at_threshold": 0.554974,
+     "n": 150,
+     "saving_at_threshold": 0.42311
+    },
+    "gpqa": {
+     "cpt80_saving": 0.13664,
+     "gap_at_threshold": 0.933333,
+     "n": 39,
+     "saving_at_threshold": 0.080095
+    },
+    "humaneval": {
+     "cpt80_saving": 0.729611,
+     "gap_at_threshold": 1.5,
+     "n": 33,
+     "saving_at_threshold": 0.095904
+    },
+    "livecodebench": {
+     "cpt80_saving": 0.158601,
+     "gap_at_threshold": 0.363636,
+     "n": 211,
+     "saving_at_threshold": 0.673068
+    },
+    "livemathbench": {
+     "cpt80_saving": 0.351413,
+     "gap_at_threshold": 1.0,
+     "n": 24,
+     "saving_at_threshold": 0.157791
+    }
+   },
+   "pooled": {
+    "cost_curve_area": 0.560373,
+    "cpt50_saving_vs_strong": {
+     "ci90": [
+      0.516115,
+      0.613105
+     ],
+     "est": 0.559834
+    },
+    "cpt80_minus_random_vs_strong": {
+     "ci90": [
+      -0.158829,
+      0.01375
+     ],
+     "est": -0.069632
+    },
+    "cpt80_minus_sr_vs_strong": {
+     "ci90": [
+      0.045068,
+      0.203201
+     ],
+     "est": 0.134285
+    },
+    "cpt80_saving_vs_strong": {
+     "ci90": [
+      0.219211,
+      0.332652
+     ],
+     "est": 0.26648
+    },
+    "primary": {
+     "gap_recovered": {
+      "ci90": [
+       0.704022,
+       0.808161
+      ],
+      "est": 0.755844
+     },
+     "routed_strong": 0.622601,
+     "saving_vs_strong": {
+      "ci90": [
+       0.274396,
+       0.368792
+      ],
+      "est": 0.320013
+     }
+    },
+    "primary_cost_minus_sr_vs_strong": {
+     "ci90": [
+      0.046163,
+      0.164663
+     ],
+     "est": 0.104028
+    }
+   },
+   "router": "sr (cost-blind)",
+   "router_cost": "pending",
+   "router_cost_usd": 0.0,
+   "status": "exploratory",
+   "threshold": 0.350108
+  },
+  {
+   "equal_weight": {
+    "cost_curve_area": 0.627752,
+    "cpt50_saving_vs_strong": {
+     "ci90": [
+      0.625984,
+      0.753146
+     ],
+     "est": 0.696646
+    },
+    "cpt80_minus_random_vs_strong": {
+     "ci90": [
+      -0.274973,
+      0.048561
+     ],
+     "est": -0.120243
+    },
+    "cpt80_minus_sr_vs_strong": {
+     "ci90": [
+      -0.173069,
+      0.222617
+     ],
+     "est": -0.00693
+    },
+    "cpt80_saving_vs_strong": {
+     "ci90": [
+      0.188746,
+      0.433121
+     ],
+     "est": 0.318118
+    },
+    "primary": {
+     "gap_recovered": {
+      "ci90": [
+       0.351399,
+       0.474033
+      ],
+      "est": 0.403509
+     },
+     "routed_strong": 0.769723,
+     "saving_vs_strong": {
+      "ci90": [
+       0.751923,
+       0.810702
+      ],
+      "est": 0.782449
+     }
+    },
+    "primary_cost_minus_sr_vs_strong": {
+     "ci90": [
+      -0.166295,
+      -0.045994
+     ],
+     "est": -0.102261
+    }
+   },
+   "family": "baseline",
+   "features": 6,
+   "gain_roc_auc": 0.69119,
+   "l2": null,
+   "label": "directional",
+   "leave_one_dataset_out": "n/a: a held-out dataset has no train rate",
+   "pooled": {
+    "cost_curve_area": 0.598833,
+    "cpt50_saving_vs_strong": {
+     "ci90": [
+      0.55709,
+      0.667436
+     ],
+     "est": 0.599795
+    },
+    "cpt80_minus_random_vs_strong": {
+     "ci90": [
+      -0.245631,
+      -0.077096
+     ],
+     "est": -0.170965
+    },
+    "cpt80_minus_sr_vs_strong": {
+     "ci90": [
+      -0.039917,
+      0.103059
+     ],
+     "est": 0.032952
+    },
+    "cpt80_saving_vs_strong": {
+     "ci90": [
+      0.31162,
+      0.412606
+     ],
+     "est": 0.367813
+    },
+    "primary": {
+     "gap_recovered": {
+      "ci90": [
+       0.801019,
+       0.88022
+      ],
+      "est": 0.838961
+     },
+     "routed_strong": 0.769723,
+     "saving_vs_strong": {
+      "ci90": [
+       0.294599,
+       0.355013
+      ],
+      "est": 0.323707
+     }
+    },
+    "primary_cost_minus_sr_vs_strong": {
+     "ci90": [
+      0.04592,
+      0.15695
+     ],
+     "est": 0.100334
+    }
+   },
+   "router": "dataset",
+   "router_cost": "pending",
+   "router_cost_usd": 0.0,
+   "status": "exploratory",
+   "threshold": 34.396121
+  },
+  {
+   "equal_weight": {
+    "cost_curve_area": 0.53158,
+    "cpt50_saving_vs_strong": {
+     "ci90": [
+      0.446485,
+      0.597374
+     ],
+     "est": 0.519898
+    },
+    "cpt80_minus_random_vs_strong": {
+     "ci90": [
+      -0.250499,
+      0.018914
+     ],
+     "est": -0.115815
+    },
+    "cpt80_minus_sr_vs_strong": {
+     "ci90": [
+      -0.162939,
+      0.18878
+     ],
+     "est": -0.002501
+    },
+    "cpt80_saving_vs_strong": {
+     "ci90": [
+      0.23976,
+      0.389204
+     ],
+     "est": 0.31369
+    },
+    "primary": {
+     "gap_recovered": {
+      "ci90": [
+       0.809485,
+       0.976362
+      ],
+      "est": 0.885704
+     },
+     "routed_strong": 0.878465,
+     "saving_vs_strong": {
+      "ci90": [
+       0.220522,
+       0.32998
+      ],
+      "est": 0.272326
+     }
+    },
+    "primary_cost_minus_sr_vs_strong": {
+     "ci90": [
+      0.302767,
+      0.500566
+     ],
+     "est": 0.407861
+    }
+   },
+   "family": "baseline",
+   "features": 6,
+   "gain_roc_auc": 0.69119,
+   "l2": null,
+   "label": "directional",
+   "leave_one_dataset_out": "n/a: a held-out dataset has no train rate",
+   "pooled": {
+    "cost_curve_area": 0.523964,
+    "cpt50_saving_vs_strong": {
+     "ci90": [
+      0.47177,
+      0.582544
+     ],
+     "est": 0.531857
+    },
+    "cpt80_minus_random_vs_strong": {
+     "ci90": [
+      -0.127927,
+      0.034844
+     ],
+     "est": -0.046001
+    },
+    "cpt80_minus_sr_vs_strong": {
+     "ci90": [
+      0.060307,
+      0.233534
+     ],
+     "est": 0.157917
+    },
+    "cpt80_saving_vs_strong": {
+     "ci90": [
+      0.204283,
+      0.297223
+     ],
+     "est": 0.242848
+    },
+    "primary": {
+     "gap_recovered": {
+      "ci90": [
+       0.934335,
+       0.994709
+      ],
+      "est": 0.963636
+     },
+     "routed_strong": 0.878465,
+     "saving_vs_strong": {
+      "ci90": [
+       0.113253,
+       0.163802
+      ],
+      "est": 0.137023
+     }
+    },
+    "primary_cost_minus_sr_vs_strong": {
+     "ci90": [
+      0.228911,
+      0.344245
+     ],
+     "est": 0.287017
+    }
+   },
+   "router": "dataset (cost-blind)",
+   "router_cost": "pending",
+   "router_cost_usd": 0.0,
+   "status": "exploratory",
+   "threshold": 0.344392
+  }
+ ],
+ "skipped": []
+}
