@@ -1,0 +1,37 @@
+# Claude Opus as a ModelService backed by Anthropic's API. Create the Secret first:
+#   kubectl create secret generic anthropic-opus --from-file=api-key=<key file>
+apiVersion: modelplane.ai/v1alpha1
+kind: ModelEndpoint
+metadata:
+  name: anthropic-opus
+  labels:
+    modelplane.ai/provider: anthropic
+    modelplane.ai/model: opus
+spec:
+  origin: https://api.anthropic.com
+  api:
+    schema: Anthropic
+  model: claude-opus-5-5
+  credential:
+    method: APIKey
+    apiKey:
+      secretRef:
+        name: anthropic-opus
+        key: api-key
+---
+apiVersion: modelplane.ai/v1alpha1
+kind: ModelService
+metadata:
+  name: opus
+spec:
+  endpoints:
+  - name: anthropic
+    priority: 0
+    weight: 1
+    selector:
+      matchLabels:
+        modelplane.ai/provider: anthropic
+        modelplane.ai/model: opus
+  timeouts:
+    request: 1800s
+    idle: 1800s
