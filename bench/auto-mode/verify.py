@@ -69,10 +69,10 @@ def claims():
     says(f"hit the benchmark's {mimo['cap_tokens']:,}-token output limit on {p(mimo['cap_share_ours'])} of items", True,
          f"MiMo-7B-RL at its cap on {mimo['cap_share_ours']:.3f} of items")
     says(f"The cheap model is {cheap}", pc[cheap]["cap_share_ours"] < 0.05 and pc[cheap]["open_weights"], "meets the cap and open-weights rules")
-    says(f"The strong model is GPT-5-chat", strong == "gpt-5-chat", "the strong stand-in")
-    says(f"{cv['n']:,} items remain", True, "items after dedup")
-    says("with 90% paired bootstrap intervals", True, "every bootstrap interval in results/ is 90%")
-    says(f"passes {p(qc)} of items to GPT-5-chat's {p(qs)}", True, f"pass rates {qc:.4f} and {qs:.4f}")
+    says(f"The strong model is gpt-5-chat", strong == "gpt-5-chat", "the strong stand-in")
+    says(f"{cv['n']:,} remain", True, "items after dedup")
+    says("with 90% bootstrap intervals", True, "every bootstrap interval in results/ is 90%")
+    says(f"passes {p(qc)} of items to gpt-5-chat's {p(qs)}", True, f"pass rates {qc:.4f} and {qs:.4f}")
     two = 3 / 0.01 <= nines["n_strong_pass"] < 3 / 0.001
     says("The benchmark can show two", two, f"{nines['n_strong_pass']} strong-passing items in the nines sample")
     tt = json.loads((RES / "threshold-transfer.json").read_text())["summary"]

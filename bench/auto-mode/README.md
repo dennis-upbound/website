@@ -35,6 +35,10 @@ It lives here while the post is in draft.
   conversation, with the strong model as the fallback. `decide.py` holds the
   input rule and request it shares with the benchmark (needs `tiktoken`). Set
   `FLEET_URL` and `FLEET_TOKEN_FILE`. The post's Claude Code run used it.
+  `pinstore.py` shares pins across replicas, `meter.py` holds the fallback
+  spend cap, the shadow sample and the regression monitor, `shadow_run.py`
+  reruns shadowed tasks on the strong model, and `flips.py` counts decisions
+  that change with the batch.
 - `recipes/opus.yaml` fronts Claude Opus as a ModelService backed by
   Anthropic's API, so the gateway routes `ml-team/opus` like any other model.
 - `proxy/gif/` records the post's subagent demo (asciinema, then agg).

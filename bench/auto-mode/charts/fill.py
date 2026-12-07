@@ -101,8 +101,8 @@ STATUS = {"ok": "meets", "unresolved": "unresolved", "not reached": "not reached
 SHOWN = ["karpo-4b/nine", "otel-26b/nine", "sr", "bge", "features", "dataset"]  # the post's routers
 
 
-def ci(v, lohi):
-    return f"{v:.0%}" if not lohi else f"{v:.0%} ({lohi[0]:.0%} to {lohi[1]:.0%})"
+def ci(v, lohi, d=0):
+    return f"{v:.{d}%}" if not lohi else f"{v:.{d}%} ({lohi[0]:.{d}%} to {lohi[1]:.{d}%})"
 
 
 def nines_table(pub):
@@ -117,7 +117,7 @@ def nines_table(pub):
         if k == "random":
             c = {"cpt80": pub["meta"]["random_cpt80"]}
         out.append(f"| {r['label'] if k not in ('random', 'oracle') else k.capitalize()} | {ci(s['saving'], s.get('saving_ci90'))} | "
-                   f"{STATUS.get(s.get('status'), 'reference')} | {ci(s['regression'], s.get('regression_ci90'))} | "
+                   f"{STATUS.get(s.get('status'), 'reference')} | {ci(s['regression'], s.get('regression_ci90'), 1)} | "
                    f"{ci(s['net'], s.get('net_ci90'))} | {cpt(c.get('cpt80'))} | "
                    f"{'' if c.get('roc_auc') is None else format(c['roc_auc'], '.2f')} |")
     plus = sorted((r for r in pub["routers"] if r["id"].endswith("+dataset")), key=lambda r: r["cpt80"]["est"])
@@ -134,7 +134,7 @@ def ladder(pub):
     rows = pub["nines"]["frozen pair"]["rows"]
     cell = lambda s: (f"{s['saving']:.0%}" + ("" if s.get("status") in (None, "ok") else f", {STATUS[s['status']]}")
                       if s.get("status") not in ("not reached", "not resolvable") else STATUS[s["status"]])
-    out = ["| Target | Best router | Semantic Router | Random | Oracle |", "|---|---|---|---|---|"]
+    out = ["| Target | Highest saving | Semantic Router | Random | Oracle |", "|---|---|---|---|---|"]
     for t, name in (("0.1", "1 nine (90%)"), ("0.01", "2 nines (99%)"), ("0.001", "3 nines (99.9%)")):
         best = max((k for k in SHOWN if k in rows), key=lambda k: rows[k]["targets"][t]["saving"])
         b = rows[best]["targets"][t]
@@ -188,7 +188,7 @@ def main():
     t = pathlib.Path(a.post).read_text()
     if pub.get("nines"):
         t = fill(t, "benchmark", benchmark(pub))
-        t = fill(t, "chart-curves", image("pareto", "Regression rate in nines against cost: the frontier, karpo 4B and Semantic Router with 90% bootstrap bands, random routing, and always cheap, always strong and the oracle"))
+        t = fill(t, "chart-curves", image("pareto", "Regression rate in nines against cost per router, with the frontier, 90% bootstrap bands for karpo 4B and Semantic Router, and random routing, the oracle and both fixed choices for reference"))
         t = fill(t, "chart-cost80", image("saving-by-nines", "Saving at one nine per router with 90% intervals, against random and the oracle, and what two and three nines show") + "\n\n" + ladder(pub))
         t = fill(t, "table-public", nines_table(pub))
     else:
