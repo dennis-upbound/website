@@ -156,6 +156,12 @@ def ladder(pub):
         bc = cell(b) if b.get("status") in ("not reached", "not resolvable") else f"{plots.name(best)}, {cell(b)}"
         out.append(f"| {name} | {bc} | {cell(rows['sr']['targets'][t])} | {cell(rows['random']['targets'][t])} | "
                    f"{cell(rows['oracle']['targets'][t])} |" + (f" {cell(rows['cascade']['targets'][t])} |" if casc else ""))
+    if casc:  # what nines.py's cascade() computes
+        assert len({round(rows["cascade"]["targets"][t]["saving"], 6) for t in rows["cascade"]["targets"]}) == 1
+        out += ["", "The cascade column is not a router we ran. It tries the cheap model on every request, a perfect verifier "
+                "(the benchmark's stored outcome) checks the answer, and a failed check sends the request to the strong model, "
+                "paying for both calls. It never regresses, so its saving is the same at every target. No real verifier is "
+                "perfect, so it bounds what verification could buy."]
     return "\n".join(out)
 
 
@@ -204,12 +210,12 @@ def main():
     if pub.get("nines"):
         t = fill(t, "benchmark", benchmark(pub))
         t = fill(t, "chart-curves", image("pareto", "Regression rate in nines against cost for karpo 4B and Semantic Router with 90% bootstrap bands, and Random, each with its operating point and saving at one nine, plus Always cheap, Always strong and Oracle"))
-        t = fill(t, "chart-cost80", image("saving-by-nines", "Saving at one nine for each router and Random with 90% intervals, filled where the router meets one nine, against the Oracle") + "\n\n" + ladder(pub))
+        t = fill(t, "chart-saving", image("saving-by-nines", "Saving at one nine for each router and Random with 90% intervals, filled where the router meets one nine, against the Oracle") + "\n\n" + ladder(pub))
         t = fill(t, "table-public", nines_table(pub))
     else:
         t = fill(t, "benchmark", f"{m.get('n', m['n_test']):,} items. Cheap model: {m['cheap']}. Strong model: {m['strong']}.")
         t = fill(t, "chart-curves", image("cost-vs-quality", "Quality gap recovered against cost for each router, with random routing and the oracle for reference"))
-        t = fill(t, "chart-cost80", image("cost-at-80", "Each router's cost to recover 80% of the quality gap, with 90% intervals"))
+        t = fill(t, "chart-saving", image("cost-at-80", "Each router's cost to recover 80% of the quality gap, with 90% intervals"))
         t = fill(t, "table-public", table(pub))
     if pub.get("asking"):
         t = fill(t, "chart-asking", asking(pub))

@@ -23,7 +23,8 @@ import plots  # the site's surfaces, inks and fonts
 from plots import BAD, BG, GOOD, HEAD, INK, INK2, INK3, PCT, SMALL, TEXT, TITLE_FONT, W, bare, heading, name, plt
 
 SR_INK = "#9DB4C8"                # Semantic Router: light grey-blue, neither good nor bad
-LABEL_AT = {"karpo-4b/nine": ((-8, 8), "right"), "sr": ((-8, -12), "right"), "random": ((8, -12), "left")}  # operating-point label offsets, points
+# operating-point labels: (cost share, nines) in empty space; a thin leader runs to the dot when it isn't adjacent
+LABEL_AT = {"karpo-4b/nine": (0.56, 1.45), "sr": (0.62, 0.45), "random": (0.90, 0.55)}
 FLOOR = 1e-3                      # three nines; anything better is drawn at the floor
 SHOWN = ["karpo-4b/nine", "otel-26b/nine", "sr", "bge", "features", "dataset"]  # the post's routers
 TIPS = {}
@@ -84,10 +85,10 @@ def pareto(run, out, name_):
         dot = ax.scatter([x], [y], s=60, color=c, edgecolor=BG, linewidth=1.5, zorder=5)
         tip(dot, f"{name(k)} at one nine: saving {pct(s['saving'])}, regression {s['regression']:.1%}")
         short = {"karpo-4b/nine": "karpo"}.get(k, name(k))
-        off, ha = LABEL_AT[k]
-        ax.annotate(f"{short} {pct(s['saving'])}", (x, y), xytext=off, textcoords="offset points",
-                    fontsize=SMALL, color=INK, ha=ha, va="bottom" if off[1] > 0 else "top", zorder=6,
-                    bbox=dict(boxstyle="square,pad=0.15", facecolor=BG, edgecolor="none", alpha=0.85))
+        lx, ln_ = LABEL_AT[k]
+        ax.annotate(f"{short} {pct(s['saving'])}", (x, y), xytext=(lx, 10 ** -ln_), textcoords="data",
+                    fontsize=SMALL, color=INK, ha="center", va="center", zorder=6,
+                    arrowprops=dict(arrowstyle="-", color=INK3, linewidth=0.8, shrinkA=4, shrinkB=4))
     for lab, a, off, ha in (("Always cheap", run["always_cheap"], (8, -10), "left"),
                             ("Oracle", rows["oracle"]["targets"]["0.1"], (10, -5), "left"),
                             ("Always strong", run["always_strong"], (-10, -14), "right")):
@@ -99,11 +100,12 @@ def pareto(run, out, name_):
     keep = [rows[k]["targets"]["0.1"]["saving"] for k in SHOWN if k in rows and k != "dataset"]
     rnd = rows["random"]["targets"]["0.1"]["saving"]
     two = all(rows[k]["targets"]["0.01"]["status"] == "not reached" for k in SHOWN if k in rows)
-    title = ("Learned routers save over twice what random does at one nine." if min(keep) > 2 * rnd else
-             f"Learned routers save {pct(min(keep))} to {pct(max(keep))} at one nine, random {pct(rnd)}.")
-    heading(fig, title + (" None reaches two." if two else ""),
-            f"Up and to the left is better. Stand-in pair: {short_model(run['pair']['cheap'])} to "
-            f"{run['pair']['strong']}, {run['n']:,} items.", 0.97)
+    named = [rows[k]["targets"]["0.1"]["saving"] for k in ("karpo-4b/nine", "otel-26b/nine", "sr")]
+    title = ("Decision models and Semantic Router save over 2x random at one nine." if min(named) > 2 * rnd else
+             f"Decision models and Semantic Router save {pct(min(named))} to {pct(max(named))} at one nine, random {pct(rnd)}.")
+    heading(fig, title.rstrip("."),
+            ("No router reaches two nines. " if two else "") + "Up and to the left is better.\n"
+            f"Stand-in pair: {short_model(run['pair']['cheap'])} to {run['pair']['strong']}, {run['n']:,} items.", 0.97)
     save(fig, out, name_)
     with open(out / f"{name_}.csv", "w", newline="") as fh:  # the table view
         w = csv.writer(fh)

@@ -304,8 +304,7 @@ encoders see a request's first 512 tokens.
 
 Each router traces a curve of cost against regression rate as its threshold
 moves. The chart puts regression rate on a log scale, one nine per step, and
-draws the frontier across routers as
-[RouterBench](https://arxiv.org/abs/2403.12031) does.
+marks where each router's one-nine threshold lands.
 The score is the saving against always strong at one nine and at two. The
 dataset-only baseline
 matters because the datasets differ a lot in how often the cheap model fails,
@@ -359,7 +358,7 @@ The benchmark has 2,348 items. The nines use the 1,598 outside arenahard, whose 
 ![Regression rate in nines against cost for karpo 4B and Semantic Router with 90% bootstrap bands, and Random, each with its operating point and saving at one nine, plus Always cheap, Always strong and Oracle](/blog/auto-mode-on-modelplane/pareto.svg)
 {/* /AUTO:chart-curves */}
 
-{/* AUTO:chart-cost80 */}
+{/* AUTO:chart-saving */}
 ![Saving at one nine for each router and Random with 90% intervals, filled where the router meets one nine, against the Oracle](/blog/auto-mode-on-modelplane/saving-by-nines.svg)
 
 | Target | Best point estimate | Semantic Router | Random | Oracle | Cascade, perfect verifier |
@@ -367,7 +366,9 @@ The benchmark has 2,348 items. The nines use the 1,598 outside arenahard, whose 
 | 1 nine (90%) | karpo 4B, 31% | 26%, unresolved | 12%, unresolved | 61% | 18% |
 | 2 nines (99%) | not reached | not reached | not reached | 61% | 18% |
 | 3 nines (99.9%) | can't resolve | can't resolve | can't resolve | 61% | 18% |
-{/* /AUTO:chart-cost80 */}
+
+The cascade column is not a router we ran. It tries the cheap model on every request, a perfect verifier (the benchmark's stored outcome) checks the answer, and a failed check sends the request to the strong model, paying for both calls. It never regresses, so its saving is the same at every target. No real verifier is perfect, so it bounds what verification could buy.
+{/* /AUTO:chart-saving */}
 
 {/* AUTO:table-public */}
 | Router | Saving at one nine (90% interval) | Regression rate (upper end of 90% interval) | Status |
@@ -397,8 +398,10 @@ The benchmark has 2,348 items. The nines use the 1,598 outside arenahard, whose 
 </details>
 {/* /AUTO:table-public */}
 
-A router meets the target when the 90% interval on its regression rate stays
-under it, and is unresolved when the interval crosses it: karpo's tops out at
+Each fold picks its threshold on validation data, the cheapest whose 95%
+Clopper-Pearson bound on regression rate is under the target, then held-out
+data judges it. A router meets the target when the 90% interval on its
+held-out regression rate stays under it, and is unresolved when the interval crosses it: karpo's tops out at
 9.6%, Semantic Router's at 10.1%. A target is not reached when, in every fold,
 only sending everything to the strong model meets it on validation, and can't
 resolve when the sample has fewer than 3/target items the strong model

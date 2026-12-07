@@ -88,7 +88,7 @@ def claims():
         notes.append("Part 4 subagent scores (OTel 1.00/1.00, karpo 0.08/0.24, gpt-6-luna 0.35/0.46): no router log, unverified")
 
 
-FILLED = {"benchmark", "chart-curves", "chart-cost80", "table-public", "chart-asking", "chart-agent", "table-agent"}  # fill.py
+FILLED = {"benchmark", "chart-curves", "chart-saving", "table-public", "chart-asking", "chart-agent", "table-agent"}  # fill.py
 BY_HAND = {"headline", "takes", "table-e2e", "cost", "summary", "nemotron"}  # written by hand from committed results
 
 
