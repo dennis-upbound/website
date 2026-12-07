@@ -29,7 +29,8 @@ Modelplane doesn't have an auto mode. We built a prototype of one from parts
 Modelplane already has, to show how you could build your own. The cheap model,
 MiMo-V2.6-Flash, and the decision model that routes are ordinary
 ModelDeployments. Claude Opus 5.5 is a ModelService backed by Anthropic's API.
-The gateway routes all three by name, and a small auto router picks the name. We compared ways to route: the
+The gateway routes all three by name, and a small auto router picks the name.
+We compared ways to route: the
 classifier in
 [vLLM Semantic Router](https://github.com/vllm-project/semantic-router), an
 embedding, the karpo-decision models from 0.8B to 26B, OTel-2.0-Decision-26B
@@ -243,8 +244,8 @@ TBD: the numbers.
 
 ## Caveats
 
-- None of the decision models publish their training data, so they may have
-  seen these datasets. We also score every router on MiMo paraphrases of 500
+- The decision models' training data is unpublished, so they may have seen
+  these datasets. We also score every router on MiMo paraphrases of 500
   test items, where memorized benchmark text wouldn't help, and the agent
   traffic is private by construction. TBD: the paraphrase result.
 - The benchmark pair is the nearest match to MiMo and Opus, not the pair itself.
