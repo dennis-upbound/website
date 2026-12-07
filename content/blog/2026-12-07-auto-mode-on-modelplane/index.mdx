@@ -25,10 +25,10 @@ which is which before the request runs.
 [LiteLLM](https://docs.litellm.ai/blog/auto-router-cost-quality-benchmark) each
 offer a version.
 
-Modelplane doesn't have an auto mode. We built a draft of one from parts
+Modelplane doesn't have an auto mode. We built a prototype of one from parts
 Modelplane already has, to show how you could build your own. Every model, the
 router model included, is an ordinary ModelDeployment, and a small router
-service hooks into the gateway. The draft routes between GLM-5.3 and Claude
+service hooks into the gateway. The prototype routes between GLM-5.3 and Claude
 Opus 5.5. We compared routers: the classifier in
 [vLLM Semantic Router](https://github.com/vllm-project/semantic-router), an
 embedding, the decision models from
@@ -37,7 +37,7 @@ NVIDIA's [Nemotron decision models](TBD) on release day.
 
 TBD: the result in two or three sentences, including where it lost.
 
-## The draft
+## The prototype
 
 ![Auto mode on Modelplane: a router in the gateway sends each request to GLM or Claude Opus](/blog/auto-mode-on-modelplane/auto-mode.svg)
 
@@ -53,7 +53,7 @@ The router model is an ordinary ModelDeployment next to GLM. Requests that name
 a model skip the router. If the router fails or times out, the request goes to
 Opus. An outage costs money, and quality holds.
 
-We're trialing the draft internally on subagents only. Our Claude Code sessions
+We're trialing the prototype internally on subagents only. Our Claude Code sessions
 keep Opus for the main conversation and send subagents to `model: auto` through
 Claude Code's subagent model setting. A subagent starts with a fresh context and
 one task. The router picks a model from the subagent's first request and keeps
