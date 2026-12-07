@@ -82,7 +82,8 @@ The answer is a probability per option, here `frontier` at 1.00. Above 0.5 the
 auto router rewrites `auto` to `ml-team/opus`, otherwise to `ml-team/mimo`.
 Requests that name a model skip it, and if it fails, requests go to Opus. For
 this prototype it runs as a [small proxy](https://github.com/modelplaneai/website/tree/main/bench/auto-mode/proxy) in front of the
-gateway.
+gateway. The decision model can also be hosted: OpenAI's Decisions API takes
+the same question as a `choice` for gpt-6-luna, and the benchmark scores both.
 
 We're trialing it on [subagents](https://code.claude.com/docs/en/sub-agents)
 only. Our Claude Code sessions call the gateway through its
@@ -157,7 +158,9 @@ that knows every outcome bracket them.
 ### Asking a decision model
 
 The prototype asks one question through vLLM's
-[System One API](https://github.com/vllm-project/vllm/blob/main/docs/models/structured_decisions_models.md).
+[System One API](https://github.com/vllm-project/vllm/blob/main/docs/models/structured_decisions_models.md),
+and gpt-6-luna gets the same questions through OpenAI's, where yes/no questions
+are called predicates.
 Our last post found that narrow questions beat asking for the decision, so the
 benchmark's decision-model routers ask nine, in the same request: whether a request needs dependent reasoning steps, an exact result, code
 changes, changes in several places, specialist knowledge, several explicit
