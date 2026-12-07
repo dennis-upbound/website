@@ -188,7 +188,7 @@ def demo():
     for m, p, v in (("karpo 0.8B", 0.85, 0.55), ("karpo 2B", 2.2, 0.47), ("karpo 9B", 8.4, 0.39), ("OTel 26B", 26, 0.37)):
         R.append(dict(id=m, label=f"Decision model, {m}", family="decision", model=m, params_b=p, regime="questions", cpt80=est(v)))
     R.append(dict(id="nem", label="Nemotron", family="nemotron", model="Nemotron", params_b=12, regime="questions", cpt80=est(0.36)))
-    return {"slice": "public", "meta": {"cheap": "GLM-5.3", "strong": "Claude Opus", "n_test": 2140, "illustrative": True}, "routers": R}
+    return {"slice": "public", "meta": {"cheap": "MiMo-V2.6-Flash", "strong": "Claude Opus", "n_test": 2140, "illustrative": True}, "routers": R}
 
 
 def main():

@@ -5,7 +5,7 @@ summary differs.
 
     {
       "slice": "public",                      # or "champagne"
-      "meta": {"cheap": "GLM-5.3", "strong": "Claude Opus", "n_test": 2140,
+      "meta": {"cheap": "MiMo-V2.6-Flash", "strong": "Claude Opus", "n_test": 2140,
                "pipeline_hash": "abc1234", "illustrative": false},
       "routers": [
         {"id": "karpo-4b-questions",          # unique
