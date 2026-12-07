@@ -1,0 +1,142 @@
+---
+title: "Auto Mode on Modelplane: Experimenting with Semantic Router, Decision Models and More"
+description: "TBD: one sentence with the main result."
+date: "2026-12-07"
+authors:
+  - name: "Dennis Ramdass"
+    title: "Principal AI Engineer, Upbound"
+    url: "https://github.com/dennis-upbound"
+    avatar: "/authors/dennis.jpg"
+    github: "https://github.com/dennis-upbound"
+    bio: "Dennis is a Principal AI Engineer at Upbound and a core maintainer of Modelplane. He's spent the last two decades on cloud infrastructure and, more recently, AI agents, and is now bringing that work to AI inference with Modelplane."
+tags: ["inference", "models", "benchmarks", "agents", "routing"]
+draft: true
+---
+
+{/* DRAFT. Every number marked TBD comes from the committed bench. Pipeline hash: TBD. */}
+
+Most requests an agent sends don't need the strongest model. Auto mode lets a
+caller send `model: auto` and leave the choice to the platform: each request
+goes to a cheap model when that's good enough and to a strong one when it
+isn't. The hard part is knowing which requests are which before you send them.
+
+We prototyped auto mode on Modelplane, routing between GLM and Claude Opus, and
+tried several ways to make the call:
+[vLLM Semantic Router](https://github.com/vllm-project/semantic-router), the
+decision models from [our last post](/blog/decision-models-on-modelplane),
+NVIDIA's new [Nemotron decision models](TBD) on the day they came out, and
+simpler routers that run on a CPU.
+
+TBD: the result in two or three sentences, including where it lost.
+
+## How auto mode works
+
+![Auto mode on Modelplane: a router in the gateway sends each request to GLM or Claude Opus](/blog/auto-mode-on-modelplane/auto-mode.svg)
+
+The router runs inside Modelplane's fleet gateway as an
+[Envoy external processor](https://www.envoyproxy.io/docs/envoy/latest/configuration/http/http_filters/ext_proc_filter),
+where vLLM Semantic Router also runs. For each request with `model: auto`, the
+router asks its router model whether the cheap model will be good enough, then
+rewrites the model name to GLM or Opus. The gateway routes the request as if
+the caller had named that model.
+
+The router model is an ordinary ModelDeployment, served next to GLM. Requests
+that name a model skip the router. If the router fails or is slow, the request
+goes to Opus. A router outage costs money, not quality.
+
+## The routers we tried
+
+Every router looks at the request and produces a few signals: a category, a
+yes or no answer, a score. On their own, those signals say how hard a request
+is, not whether GLM will get it right. So for each router we
+learned, from requests where we know how GLM and Opus both did, how its signals
+predict that GLM fails and Opus succeeds. The learning step and the examples
+are the same for all of them. Only the signals differ.
+
+| Router | What it looks at | Runs on |
+|---|---|---|
+| Prompt features | Length, code blocks, tool mentions, turns | CPU |
+| Sentence embedding | A frozen BGE embedding of the request | CPU |
+| Semantic Router classifier | Its ModernBERT category and embedding | CPU |
+| Semantic Router d3 | Semantic Router's own decision model, asked our questions | One GPU |
+| Decision models | Answers to yes or no questions about the request | One GPU |
+| Large model | A large open model asked the same questions | Several GPUs |
+
+We also show two references that aren't routers: random routing, which
+[many routers fail to beat](https://arxiv.org/abs/2610.02762), and an oracle
+that knows every outcome in advance, which shows the most routing could save.
+
+### Asking a decision model
+
+Decision models answer typed questions about a piece of text with a probability
+for every option, through vLLM's System One API (`/v1/systemone`). One request
+carries the text and all the questions, and the model reads the text once. Our
+last post found that asking the narrow questions behind a decision beat asking
+for the decision. Here those questions are:
+
+| Key | Question |
+|---|---|
+| `steps` | Does answering this need several reasoning steps, each depending on the last? |
+| `exact` | Does this need an exact result, such as a calculation or a proof, where a small slip makes the answer wrong? |
+| `code` | Does this ask for code to be written or changed? |
+| `multi_place` | Would a correct answer need changes in more than one file or place? |
+| `specialist` | Does this need specialist knowledge that a well-read generalist would likely lack? |
+| `constraints` | Does this set several explicit constraints on the answer, such as format, length or things to avoid? |
+| `long_context` | Does answering this need keeping track of many details from a long input? |
+| `underspecified` | Is this request ambiguous or missing information, so that the answer needs judgment about what is wanted? |
+| `expert_time` | Would a skilled expert need more than ten minutes to do this well? |
+
+Against these we asked for the decision directly, as a choice between a small,
+fast model and a frontier model. Other ways of asking we tried:
+
+- The same choice with the options named GLM and Opus.
+- A difficulty score from trivial to expert.
+- A task category, the decision-model counterpart of Semantic Router's
+  categories.
+
+We tried karpo-decision from 0.8B to 26B, OTel-2.0-Decision-26B-A4B from our
+last post, and Nemotron. TBD: one line on how each is served.
+
+## The benchmark
+
+TBD: [LLMRouterBench](https://arxiv.org/abs/2601.07206), every dataset except
+MMLU-Pro, the model pair closest to GLM and Opus, train/validation/test sizes.
+
+We score each router by what it costs to recover 80% of the quality gap
+between always using the cheap model and always using the strong one, the
+measure [RouteLLM](https://arxiv.org/abs/2406.18665) uses. The router's own
+serving cost counts.
+
+## Results
+
+TBD: cost-vs-quality chart.
+
+TBD: a table of each router's cost at 80% gap recovered, with 95% intervals.
+
+TBD: the narrow questions against the direct question, and the other ways of
+asking.
+
+TBD: decision model sizes as a curve.
+
+## Nemotron
+
+TBD: deployed on day 0, the same questions, results.
+
+## On our own agent traffic
+
+TBD: about N subagent tasks from our own agents, each rerun on GLM and Opus and
+graded by its checks. Direction and intervals, not a verdict.
+
+## What it costs to run
+
+TBD: router cost per request at 10% and 50% GPU utilization and the break-even
+request rate. Compare with Semantic Router's classifier on a CPU.
+
+## Caveats
+
+TBD: public benchmarks the decision models may have seen; a small agent-traffic
+set from one team. Every router needs retraining for a new model pair.
+
+## Try it
+
+TBD: link to the bench script, the recipes and the question list.

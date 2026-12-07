@@ -1,0 +1,46 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 420" font-family="Inter, -apple-system, Segoe UI, Helvetica, Arial, sans-serif">
+  <defs>
+    <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse">
+      <path d="M0,0 L10,5 L0,10 z" fill="#B0AFCC"/>
+    </marker>
+  </defs>
+  <rect width="960" height="420" rx="16" fill="#001D2F"/>
+
+  <!-- Caller -->
+  <rect x="30" y="160" width="150" height="80" rx="10" fill="#183D54" stroke="#2C5067" stroke-width="2"/>
+  <text x="105" y="195" fill="#ffffff" font-size="17" font-weight="600" text-anchor="middle">Agent</text>
+  <text x="105" y="218" fill="#B0AFCC" font-size="13" text-anchor="middle">or any caller</text>
+
+  <line x1="180" y1="200" x2="268" y2="200" stroke="#B0AFCC" stroke-width="2" marker-end="url(#arrow)"/>
+  <text x="224" y="188" fill="#FFCD3C" font-size="13" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" text-anchor="middle">model: auto</text>
+
+  <!-- Gateway -->
+  <rect x="270" y="40" width="330" height="340" rx="12" fill="none" stroke="#3FA0F5" stroke-width="2" stroke-dasharray="6 5"/>
+  <text x="435" y="68" fill="#3FA0F5" font-size="15" font-weight="600" text-anchor="middle">Modelplane fleet gateway (Envoy)</text>
+
+  <rect x="300" y="160" width="270" height="80" rx="10" fill="#183D54" stroke="#9A5EFC" stroke-width="2"/>
+  <text x="435" y="194" fill="#ffffff" font-size="17" font-weight="600" text-anchor="middle">Router (ext_proc)</text>
+  <text x="435" y="217" fill="#B0AFCC" font-size="13" text-anchor="middle">picks cheap or strong, rewrites model</text>
+
+  <!-- Router model -->
+  <rect x="300" y="290" width="270" height="70" rx="10" fill="#183D54" stroke="#9A5EFC" stroke-width="2"/>
+  <text x="435" y="320" fill="#ffffff" font-size="16" font-weight="600" text-anchor="middle">Router model</text>
+  <text x="435" y="342" fill="#B0AFCC" font-size="13" text-anchor="middle">a ModelDeployment, e.g. a decision model</text>
+  <line x1="420" y1="240" x2="420" y2="288" stroke="#B0AFCC" stroke-width="2" marker-end="url(#arrow)"/>
+  <line x1="450" y1="288" x2="450" y2="242" stroke="#B0AFCC" stroke-width="2" marker-end="url(#arrow)"/>
+  <text x="462" y="270" fill="#B0AFCC" font-size="12">questions, probabilities</text>
+
+  <!-- Models -->
+  <rect x="700" y="80" width="230" height="90" rx="10" fill="#183D54" stroke="#35D0BA" stroke-width="2"/>
+  <text x="815" y="118" fill="#ffffff" font-size="17" font-weight="600" text-anchor="middle">GLM</text>
+  <text x="815" y="142" fill="#B0AFCC" font-size="13" text-anchor="middle">cheap, served on Modelplane</text>
+
+  <rect x="700" y="230" width="230" height="90" rx="10" fill="#183D54" stroke="#F3807B" stroke-width="2"/>
+  <text x="815" y="268" fill="#ffffff" font-size="17" font-weight="600" text-anchor="middle">Claude Opus</text>
+  <text x="815" y="292" fill="#B0AFCC" font-size="13" text-anchor="middle">strong, through the API</text>
+
+  <line x1="570" y1="185" x2="697" y2="130" stroke="#35D0BA" stroke-width="2" marker-end="url(#arrow)"/>
+  <text x="640" y="142" fill="#35D0BA" font-size="13" text-anchor="middle">most requests</text>
+  <line x1="570" y1="215" x2="697" y2="270" stroke="#F3807B" stroke-width="2" marker-end="url(#arrow)"/>
+  <text x="640" y="268" fill="#F3807B" font-size="13" text-anchor="middle">hard ones</text>
+</svg>
