@@ -73,9 +73,9 @@ the hook vLLM Semantic Router uses. For the prototype it's a
 in front of the gateway. Requests that name a model skip it.
 
 An agent sends many requests per conversation. The router picks a model on a
-conversation's first request and pins the conversation to it, so no
-conversation switches models mid-task and its prompt cache stays warm. A
-conversation too long for MiMo's context goes to Opus, and so does one the
+conversation's first request and pins the conversation to it, so it keeps one
+model and a warm prompt cache. A conversation too long for MiMo's context goes
+to Opus, including one that outgrows it partway through, and so does one the
 router fails to decide. Keeping it on the replica that has its cache, not
 just on its model, needs
 [session affinity](https://github.com/modelplaneai/modelplane/issues/693),
@@ -361,31 +361,30 @@ read these results as directional. Thresholds come from validation, we scored
 the test split once, and intervals are 90% paired bootstrap intervals,
 resampled within each dataset.
 
-The score is a router's cost at its chosen threshold, including its own cost,
-and the quality it keeps there, against always using the strong model. We also
-report the cost to recover 80% of the quality gap between always cheap and
-always strong, [RouteLLM](https://arxiv.org/abs/2406.18665)'s CPT(80%) in
-dollars instead of strong-model calls, and each router's ROC AUC at predicting
-when the cheap model fails and the strong one succeeds. A GPU router's cost
-comes from its measured throughput with the GPU half busy, and gpt-6-luna's
-from its token bill. Every router sees the same text, cut the same way when
-it's long.
+The score is the cost to recover 80% of the quality gap between always cheap
+and always strong, including the router's own cost:
+[RouteLLM](https://arxiv.org/abs/2406.18665)'s CPT(80%), in dollars instead of
+strong-model calls. We report it with paired intervals against Semantic Router
+and against random. We also report cost and quality at the threshold chosen on
+validation, and each router's ROC AUC at predicting when the cheap model fails
+and the strong one succeeds. A GPU router's cost comes from its measured
+throughput with the GPU half busy, and gpt-6-luna's from its token bill.
+Decision models see the first 2,000 and last 6,000 tokens of a long request.
+The CPU encoders see their first 512.
 
-We wrote the rules down before testing:
-
-- The reported cost uses the threshold chosen on validation.
-- A decision model passes if it's no worse than tuned Semantic Router by more
-  than the width of the bootstrap interval, and better than random.
-- Anything else is exploratory.
-
-We changed one after seeing the test split. The preregistered routers ranked
-requests by how likely the cheap model was to fail and ignored what the strong
-model would charge. The strong model often writes its longest answers for the
-requests the cheap model fails, so in dollars every router scored close to
-random. Each router now also predicts the strong model's cost. Because we
-changed it after looking at test, the results below are exploratory. The
+We wrote the rules down before testing, then changed two things after seeing
+test results. The first cheap stand-in turned out to be truncated, so we
+changed the pair. The routers also ranked requests by how likely the cheap
+model was to fail, ignoring what the strong model would charge. The strong
+model often writes its longest answers for exactly those requests, so in
+dollars every router scored close to random. Each router now also predicts the
+strong model's cost. Because of both changes, the public benchmark here is
+exploratory. We rank routers by cross-validation over all 2,348 items rather
+than one test split. A router that only knows which dataset a request came from
+is a baseline too, because the datasets differ a lot in how often the cheap
+model fails, and agent traffic has no such label. The
 [preregistration](https://github.com/modelplaneai/website/tree/main/bench/auto-mode)
-records the change and the first run.
+records every change and every earlier run.
 
 gpt-6-luna is rate limited to 50 requests a day, so it only answers the direct
 question, on a smaller sample of the test set. We score the other routers on
@@ -509,8 +508,8 @@ Auto mode then runs inside Modelplane, with no proxy in front. At fleet scale:
 
 - The decision models' training data is unpublished, so they may have seen
   these datasets. Every router is also scored on paraphrases of the test items
-  with exact answers, written by a model outside the pair, and the agent
-  traffic is private.
+  with exact answers, written by MiMo, which isn't in the benchmark pair, and
+  the agent traffic is private.
 
   {/* AUTO:leakage */}{/* /AUTO:leakage */}
 - The benchmark pair isn't MiMo and Opus, and its prompts are bare requests,
