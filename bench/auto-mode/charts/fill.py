@@ -118,12 +118,19 @@ def main():
         sys.exit("refusing to put illustrative data in the real post")
     args = ["--demo"] if a.demo else ["--public", a.public] + (["--champagne", a.champagne] if a.champagne else [])
     subprocess.run([sys.executable, str(pathlib.Path(__file__).with_name("plots.py")), *args, "--out", a.assets], check=True)
+    nines = a.bench and (pathlib.Path(a.bench) / "nines.json").exists()
+    if nines:  # the Pareto and saving-by-nines charts, from nines.json and threshold-transfer.json
+        subprocess.run([sys.executable, str(pathlib.Path(__file__).with_name("nines_charts.py")), "--bench", a.bench, "--out", a.assets], check=True)
     m = pub["meta"]
     t = pathlib.Path(a.post).read_text()
     t = fill(t, "benchmark", f"{m.get('n', m['n_test']):,} items, nested cross-validation; {m['n_test']:,} in the test split. Cheap model: {m['cheap']}. Strong model: {m['strong']}."
                              + (f" Pipeline `{m['pipeline_hash']}`." if m.get("pipeline_hash") else ""))
-    t = fill(t, "chart-curves", image("cost-vs-quality", "Quality gap recovered against cost for each router, with random routing and the oracle for reference"))
-    t = fill(t, "chart-cost80", image("cost-at-80", "Each router's cost to recover 80% of the quality gap, with 90% intervals"))
+    if nines:
+        t = fill(t, "chart-curves", image("pareto", "Regression rate in nines and net shortfall against cost for each router's threshold sweep, with 90% refit-bootstrap bands, the frontier, random routing and the oracle"))
+        t = fill(t, "chart-cost80", image("saving-by-nines", "Saving at the cheapest threshold whose 95% Clopper-Pearson bound on regressions meets each target, with 90% refit-bootstrap intervals"))
+    else:
+        t = fill(t, "chart-curves", image("cost-vs-quality", "Quality gap recovered against cost for each router, with random routing and the oracle for reference"))
+        t = fill(t, "chart-cost80", image("cost-at-80", "Each router's cost to recover 80% of the quality gap, with 90% intervals"))
     t = fill(t, "table-public", table(pub))
     if pub.get("asking"):
         t = fill(t, "chart-asking", image("ways-of-asking", "Cost to recover 80% of the gap for each way of asking karpo and OTel, test split, with 90% intervals"))

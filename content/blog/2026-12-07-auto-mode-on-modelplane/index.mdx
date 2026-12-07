@@ -26,9 +26,10 @@ enough, a strong one when it isn't.
 offer a version.
 
 Modelplane doesn't have one yet. This is how we built one from parts it
-already has, and how we chose the router. Auto mode gives up quality to save
+mostly already has, and how we chose the router. Auto mode gives up quality to save
 cost, so we state the trade the way an SRE states availability: in nines of
-Opus's quality, each with its price.
+Opus's quality ([defined below](#part-5-set-a-quality-target)), each with its
+price.
 
 {/* AUTO:headline */}
 
@@ -39,8 +40,7 @@ each nine a sample can show, on LLMRouterBench and on SWE-bench Verified.
 
 ![Auto mode on Modelplane: an auto router in the fleet gateway sends each request to MiMo or Claude Opus](/blog/auto-mode-on-modelplane/auto-mode.svg)
 
-That's the target. The prototype is a proxy in front of the gateway, built in
-parts:
+That's the target. We built it in parts:
 
 1. [Route `auto`](#part-1-route-auto) to a cheap or a strong model.
 2. [Ask a decision model](#part-2-ask-a-decision-model) which one.
@@ -97,7 +97,7 @@ this need a frontier model, or will a small, fast one do? A decision model
 returns a probability per answer label, read from its output distribution. The
 prototype uses
 [OTel-2.0-Decision-26B](https://huggingface.co/farbodtavakkoli/OTel-2.0-Decision-26B-A4B-4bit),
-called OTel below (not OpenTelemetry).
+OTel-Decision below.
 
 <details>
 <summary>The request the auto router sends</summary>
@@ -123,79 +123,32 @@ called OTel below (not OpenTelemetry).
 </details>
 
 For the proof request, `frontier` gets 1.00. At 0.5 or above the router picks
-Opus. Sent as a bare string instead of a JSON state, OTel follows the prompt's
-own answer format and barely scores our labels.
+Opus.
 
 ## Part 3: Serve the decision model
 
-A decision model belongs behind a ModelService like any other model. The
-gateway then handles its keys, metrics and fallbacks, and swapping decision
-models doesn't touch the router. The gateway can't route decision models yet
-([modelplane#720](https://github.com/modelplaneai/modelplane/issues/720)), so
-the prototype calls the decision model's server directly:
-
-- **Hosted:** OpenAI's [Decisions API](https://developers.openai.com/api/docs/guides/decisions)
-  asks gpt-6-luna the same question as a `choice`. It's a ModelEndpoint like
-  Opus. Routing `/v1/decisions` needs [Agent Router](https://theagentrouter.ai/)
-  1.3, formerly Envoy AI Gateway, and Modelplane installs 1.1. OpenAI limits
-  gpt-6-luna to 50 requests a day, too few to benchmark.
-- **Self-hosted:** vLLM serves OTel through its
-  [System One API](https://github.com/vllm-project/vllm/blob/main/docs/models/structured_decisions_models.md),
-  and karpo's own server speaks the same API. Modelplane needs System One,
-  which Agent Router calls `TypeSafe`, as a ModelEndpoint schema before it can
-  route them.
-
-<details>
-<summary>gpt-6-luna as a ModelService</summary>
-
-```yaml
-apiVersion: modelplane.ai/v1alpha1
-kind: ModelEndpoint
-metadata:
-  name: openai-luna
-  namespace: ml-team
-  labels:
-    modelplane.ai/model: luna
-    modelplane.ai/provider: openai
-spec:
-  api:
-    prefix: /v1
-    schema: OpenAI
-  credential:
-    method: APIKey
-    apiKey:
-      secretRef:
-        name: openai-luna
-        key: api-key
-  model: gpt-6-luna
-  origin: https://api.openai.com
----
-apiVersion: modelplane.ai/v1alpha1
-kind: ModelService
-metadata:
-  name: luna
-  namespace: ml-team
-spec:
-  endpoints:
-  - name: openai
-    priority: 0
-    weight: 1
-    selector:
-      matchLabels:
-        modelplane.ai/model: luna
-        modelplane.ai/provider: openai
-```
-
-</details>
+A decision model belongs behind a ModelService like any other model, so the
+gateway handles its keys, metrics and fallbacks, and swapping decision models
+doesn't touch the router. The gateway can't route decision models yet
+([modelplane#720](https://github.com/modelplaneai/modelplane/issues/720)). It
+needs vLLM's
+[System One API](https://github.com/vllm-project/vllm/blob/main/docs/models/structured_decisions_models.md),
+the request format above, as an endpoint schema, and
+[Agent Router](https://theagentrouter.ai/) 1.3 for OpenAI's hosted
+[Decisions API](https://developers.openai.com/api/docs/guides/decisions). Until
+then the proxy calls the decision model's server directly. The
+[recipes](https://github.com/modelplaneai/website/tree/main/bench/auto-mode/recipes)
+include gpt-6-luna as a ModelEndpoint, though OpenAI's 50 requests a day are
+too few to benchmark it.
 
 ## Part 4: Try it
 
 ### On requests
 
 We sent ten requests, from arithmetic and a rename to a proof and a rollout
-plan. OTel decided once and
-[karpo-decision](https://github.com/machinepulse-ai/karpo-decision) 4B (karpo)
-once.
+plan, through OTel-Decision and through
+[karpo-decision](https://github.com/machinepulse-ai/karpo-decision) 4B
+(karpo).
 
 <details>
 <summary>The requests</summary>
@@ -243,16 +196,14 @@ region), write SQL for each region's top 3 customers by total spend in 2026.
 
 </details>
 
-![The smoke-test requests sent with model: auto. With OTel 26B deciding, the four simple ones go to MiMo and the other six to Opus, with P(frontier) of 0.00 or 1.00 except 0.95 for the SQL query. With karpo 4B deciding, the same four go to MiMo, the SQL query (0.20) and the vague dashboard request (0.45) also go to MiMo, and four go to Opus.](/blog/auto-mode-on-modelplane/smoke-test.gif)
+![The smoke-test requests sent with model: auto. With OTel-Decision 26B deciding, the four simple ones go to MiMo and the other six to Opus, with P(frontier) of 0.00 or 1.00 except 0.95 for the SQL query. With karpo 4B deciding, the same four go to MiMo, the SQL query (0.20) and the vague dashboard request (0.45) also go to MiMo, and four go to Opus.](/blog/auto-mode-on-modelplane/smoke-test.gif)
 
 | Decision model | Sent to Opus | Median decision time | Slowest |
 |---|---|---|---|
-| OTel 26B | 6 of 10 | 308ms | 783ms |
+| OTel-Decision 26B | 6 of 10 | 308ms | 783ms |
 | karpo 4B | 4 of 10 | 408ms | 989ms |
 
-Both send the easy requests to MiMo and the hard ones to Opus. They disagree
-on the SQL query and the vague request. OTel's scores sit near 0 or 1, and
-karpo's fall in between. The
+They disagree on the SQL query and the vague request. The
 [requests and answers](https://github.com/modelplaneai/website/tree/main/bench/auto-mode/examples)
 are in the repo.
 
@@ -263,10 +214,10 @@ first. The main conversation stays on Opus, and sessions set
 [`CLAUDE_CODE_SUBAGENT_MODEL=auto`](https://code.claude.com/docs/en/model-config).
 The main agent writes a subagent's task, so it's longer and more detailed than
 a person's request. We had Claude Code start a subagent to list the request ids
-in a file and another to explain how the proxy pins a subagent. OTel sent both
+in a file and another to explain how the proxy pins a subagent. OTel-Decision sent both
 to Opus in each of three runs. The others scored them lower:
 
-| Subagent task | OTel 26B | karpo 4B | gpt-6-luna |
+| Subagent task | OTel-Decision 26B | karpo 4B | gpt-6-luna |
 |---|---|---|---|
 | List the request ids in a file | 1.00 | 0.08 | 0.35 |
 | Explain how the proxy pins a subagent | 1.00 | 0.24 | 0.46 |
@@ -290,25 +241,22 @@ share auto mode gets wrong. One nine is under 10%, two nines under 1%. In a net
 pass rate, requests only MiMo gets right would cancel out the ones auto mode
 breaks, so we report net pass rate only alongside.
 
-Fitting a router takes requests where we know how both models did. Each router
-turns a request into signals, such as a category, an embedding or answer
-probabilities. Signals say how hard a request looks, not whether the cheap
-model will get it right. So they feed two regressions: the chance that the
-cheap model fails and the strong one succeeds, and the strong model's extra
-cost. Requests rank by chance per extra dollar. The threshold is the cheapest
-one whose 95% upper bound on regression rate, on validation, meets the target,
-as in [routing with safety guarantees](https://arxiv.org/abs/2603.14623). That
-bound covers only traffic like the traffic it was measured on. We fit offline,
-once per model pair, and auto mode uses the router that scores best in Part 6.
+Each router turns a request into signals, such as a category, an embedding or
+answer probabilities, and is fitted on requests where we know how both models
+did. From its signals it predicts two things: the chance that MiMo fails and
+Opus passes, and Opus's extra cost. Requests rank by the first divided by the
+second. The threshold is the cheapest one whose 95% upper bound on regression
+rate, on validation, meets the target, as in
+[routing with safety guarantees](https://arxiv.org/abs/2603.14623). Auto mode
+uses the router that scores best in Part 6.
 
 | Type | Router | Signals | Runs on |
 |---|---|---|---|
 | Features | Prompt features | Length, code blocks, tool mentions, turns | CPU |
 | Embedding | [BGE](https://huggingface.co/BAAI/bge-small-en-v1.5) | A frozen embedding of the request | CPU |
 | Classifier | [Semantic Router](https://github.com/vllm-project/semantic-router) | Its ModernBERT category and embedding | CPU |
-| Trained classifier | Fine-tuned ModernBERT | The request text, trained end to end on the chance | CPU |
 | Baseline | Dataset only | Which dataset the request came from | CPU |
-| Decision model | karpo 4B, OTel 26B | Answer probabilities for our questions | One GPU |
+| Decision model | karpo 4B, OTel-Decision 26B | Answer probabilities for our questions | One GPU |
 
 {/* AUTO:nemotron: if NVIDIA's Nemotron decision models are benchmarked, add them to the Decision model row above and to the results. Nothing visible until then. */}
 
@@ -318,15 +266,66 @@ An oracle that knows every outcome is the ceiling.
 
 ### Holding the target
 
-A threshold set on validation is only as good as the match between validation
-and live traffic. So the proxy marks a small share of the conversations it
+Live traffic drifts from validation. The proxy marks a small share of the conversations it
 sends to MiMo, and a runner reruns those tasks on Opus. Callers report each
 outcome to the proxy, which tracks the regression rate and its 95% upper bound
 and alerts when the bound crosses the target. Showing one nine takes about 30
 marked tasks that Opus passes. The share sets how fast drift shows up, and
 every rerun costs Opus tokens.
 
-### How we ask a decision model
+## Part 6: Measure it
+
+We measure on two public benchmarks that anyone can rerun: LLMRouterBench,
+scored offline against stored outcomes, and SWE-bench Verified, run end to end
+with Claude Code. Our own agent traffic is a third check. It's private and
+small, so it shows direction only.
+
+### On a public benchmark
+
+[LLMRouterBench](https://arxiv.org/abs/2601.07206) records how 33 models did on
+over 400,000 items from 21
+[datasets](https://github.com/ynulihao/LLMRouterBench). It has neither MiMo nor
+Opus, so we use a stand-in pair. The cheap model is Qwen2.5-Coder-7B-Instruct,
+the best-scoring open model in MiMo's price band whose answers the benchmark
+rarely cuts off. The strong model is GPT-5-chat. We price both at MiMo's and Opus's
+list prices.
+
+Without MMLU-Pro, which Semantic Router's classifier trained on, and without
+duplicate prompts, 2,348 items remain. We rank routers by cross-validation over
+all of them, with 90% paired bootstrap intervals resampled within each dataset.
+A GPU router's cost comes from its measured throughput at 50% GPU load. The CPU
+encoders see a request's first 512 tokens.
+
+Each router traces a curve of cost against regression rate as its threshold
+moves. The chart puts regression rate on a log scale, one nine per step, and
+draws the frontier across routers as
+[RouterBench](https://arxiv.org/abs/2403.12031)'s non-decreasing convex hull.
+The score is the saving against always strong at one nine and at two, with
+paired intervals against Semantic Router and random. The dataset-only baseline
+matters because the datasets differ a lot in how often the cheap model fails,
+and agent traffic has no such label.
+
+A sample can show only so many nines. If auto mode breaks none of n requests
+the strong model gets right, the 95% upper bound on the rate is about
+[3/n](https://en.wikipedia.org/wiki/Rule_of_three_(statistics)): 30 such
+requests for one nine, 300 for two, 3,000 for three. The benchmark can show
+two. For comparison with [RouteLLM](https://arxiv.org/abs/2406.18665), we also
+report CPT(80%), the cost to recover 80% of the gap between always cheap and
+always strong. On this pair, 80% of the gap loses at least 12% of what strong
+gets right, outside one nine.
+
+We changed course after seeing test results. The first cheap stand-in,
+MiMo-7B-RL, hit the benchmark's 2,048-token output limit on 93% of items, so
+its failures measured truncation and we changed the pair. The routers first
+ranked requests by the chance of a MiMo failure alone, but the strong model often writes its longest answers for the
+requests the cheap one fails. In dollars, every router scored close to random
+until it also predicted cost. We also moved from CPT(80%) to nines. This
+benchmark is exploratory, and the
+[preregistration](https://github.com/modelplaneai/website/tree/main/bench/auto-mode)
+records every change. The traffic test below was written down before anyone
+opened it.
+
+#### Narrow questions
 
 Our [last post](/blog/decision-models-on-modelplane) found narrow questions
 can beat asking for the decision directly, though not always. So on the
@@ -350,62 +349,9 @@ request needs an exact result or specialist knowledge.
 
 </details>
 
-The baseline is the direct question, in every System One form from yes/no to a
-score. Each set of questions goes in its own request, because karpo answers a
+The baseline is the direct question, in each answer type System One offers,
+from yes/no to a score. Each set of questions goes in its own request, because karpo answers a
 request's questions jointly.
-
-## Part 6: Measure it
-
-We measure on two public benchmarks that anyone can rerun: LLMRouterBench,
-scored offline against stored outcomes, and SWE-bench Verified, run end to end
-with Claude Code. Our own agent traffic is a third check. It's private and
-small, so it shows direction only.
-
-### On a public benchmark
-
-[LLMRouterBench](https://arxiv.org/abs/2601.07206) records how 33 models did on
-over 400,000 items from 21
-[datasets](https://github.com/ynulihao/LLMRouterBench). It has neither MiMo nor
-Opus, so we picked a stand-in pair by rules written down first. The cheap model
-is Qwen2.5-Coder-7B-Instruct, the best-scoring open model in MiMo's price band
-whose answers the benchmark rarely cuts off. MiMo-7B-RL hit the 2,048-token
-output limit on 93% of items. Its failures measured truncation, not
-difficulty. The strong model is GPT-5-chat. We price both at MiMo's and Opus's
-list prices.
-
-Without MMLU-Pro, which Semantic Router's classifier trained on, and without
-duplicate prompts, 2,348 items remain. We rank routers by cross-validation over
-all of them, with 90% paired bootstrap intervals resampled within each dataset.
-A GPU router's cost comes from its measured throughput at 50% GPU load. The CPU
-encoders see a request's first 512 tokens.
-
-Each router traces a curve of cost against regression rate as its threshold
-moves. The chart puts regression rate on a log scale, one nine per step, and
-draws the frontier across routers as
-[RouterBench](https://arxiv.org/abs/2403.12031)'s non-decreasing convex hull.
-The score is the saving against always strong at one nine and at two, with
-paired intervals against Semantic Router and random. A router that knows only
-which dataset a request came from is a baseline too. Datasets differ a lot in
-how often the cheap model fails, and agent traffic has no such label.
-
-A sample can show only so many nines. If auto mode breaks none of n requests
-the strong model gets right, the 95% upper bound on the rate is about
-[3/n](https://en.wikipedia.org/wiki/Rule_of_three_(statistics)): 30 such
-requests for one nine, 300 for two, 3,000 for three. The benchmark can show
-two. For comparison with [RouteLLM](https://arxiv.org/abs/2406.18665), we also
-report CPT(80%), the cost to recover 80% of the gap between always cheap and
-always strong. On this pair that's a 61% pass rate, 88% of strong's, short of
-one nine.
-
-We changed course after seeing test results. The first stand-in was
-truncated, so we changed the pair. The routers first ranked requests by the
-chance alone, but the strong model often writes its longest answers for the
-requests the cheap one fails. In dollars, every router scored close to random
-until it also predicted cost. We also moved from CPT(80%) to nines. This
-benchmark is exploratory, and the
-[preregistration](https://github.com/modelplaneai/website/tree/main/bench/auto-mode)
-records every change. The traffic test below was written down before anyone
-opened it.
 
 {/* AUTO:benchmark */}
 
@@ -449,9 +395,10 @@ Running.
 
 ### On our agent traffic
 
-We reran subagent tasks from our own agents that a script can grade, three
-times on MiMo and once on Opus, each in a fresh worktree. Routers fit on some
-task templates and are tested on others. Nobody opens the test set until the
+We reran gradable subagent tasks from our own agents in fresh worktrees. MiMo
+ran each task three times, which gives its pass rate per task, and Opus ran it
+once. Routers fit on some kinds of task and are tested on others, with
+near-identical tasks kept on one side. Nobody opens the test set until the
 router is frozen. The prompts stay on our cluster.
 
 {/* AUTO:chart-agent */}
@@ -484,11 +431,9 @@ Cost per request, the break-even request rate and the added latency: running.
 - **Stand-in pair.** The benchmark's prompts are bare requests, not subagent
   tasks. Its cheap model passes 24% of items to GPT-5-chat's 67%, a wider gap
   than we expect between MiMo and Opus, which would flatter routing.
-  Qwen3-235B, the cheapest large model, beats GPT-5-chat and leaves nothing to
-  route.
-- **Shifting traffic.** The bound on regression rate assumes live traffic
-  looks like the requests it was set on. The marked conversations catch drift
-  only as fast as they accumulate.
+- **Shifting traffic.** The bound on regression rate is valid only for traffic
+  like the requests it was set on. The marked conversations catch drift only
+  as fast as they accumulate.
 - **One pair.** Each router learns one model pair. Swap a model and you refit.
 
 ## What's next
