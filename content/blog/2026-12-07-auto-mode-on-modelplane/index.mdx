@@ -28,8 +28,8 @@ offer a version.
 Modelplane doesn't have an auto mode. We built a prototype of one from parts
 Modelplane already has, to show how you could build your own. The cheap model,
 MiMo-V2.6-Flash, and the decision model that routes are ordinary
-ModelDeployments. Claude Opus 5.5 is reached through the same gateway, and a
-small auto router service hooks into it. We compared ways to route: the
+ModelDeployments. Claude Opus 5.5 is a ModelService backed by Anthropic's API.
+The gateway routes all three by name, and a small auto router picks the name. We compared ways to route: the
 classifier in
 [vLLM Semantic Router](https://github.com/vllm-project/semantic-router), an
 embedding, the karpo-decision models from 0.8B to 26B, OTel-2.0-Decision-26B
@@ -43,13 +43,13 @@ TBD: the result in two or three sentences, including where it lost.
 
 ![Auto mode on Modelplane: an auto router in the gateway sends each request to MiMo or Claude Opus](/blog/auto-mode-on-modelplane/auto-mode.svg)
 
-The auto router is a small service we wrote, plugged into Modelplane's fleet
-gateway as an
+The auto router belongs in Modelplane's fleet gateway as an
 [Envoy external processor](https://www.envoyproxy.io/docs/envoy/latest/configuration/http/http_filters/ext_proc_filter),
-the same hook vLLM Semantic Router uses. For a
-request with `model: auto`, it asks a decision model whether MiMo will be good
-enough and rewrites the model name to MiMo or Opus. The gateway then routes the
-request as if the caller had named that model.
+the same hook vLLM Semantic Router uses. For a request with `model: auto`, it
+asks a decision model whether MiMo will be good enough and rewrites the model
+name to MiMo or Opus. The gateway then routes the request as if the caller had
+named that model. In this prototype the auto router runs as a small proxy in
+front of the gateway, with the same logic.
 
 Requests that name a model skip the auto router. If it fails or times out, the
 request goes to Opus. An outage costs money, and quality holds.
@@ -58,14 +58,15 @@ We're trialing the prototype internally on subagents only. Our Claude Code
 sessions keep Opus for the main conversation and send subagents to `model: auto` through
 Claude Code's subagent model setting. A subagent starts with a fresh context and
 one task. The auto router picks a model from the subagent's first request and
-keeps it for the rest of the subagent. The main conversation never switches
+keeps it for the rest of the subagent, keyed on its system prompt and first
+message. The main conversation never switches
 models, which keeps its prompt cache warm.
 
 Here is a Claude Code session doing that through a local copy of the auto
 router. Its main conversation names MiMo instead of Opus, which costs less for a
 demo. It launches two subagents with
 `model: auto`, one asked for 17 times 23 and one asked to prove that every
-finite integral domain is a field. The auto router's log, lightly trimmed:
+finite integral domain is a field. The auto router's log, lightly edited:
 
 ```
 08:03:30 /v1/messages -> ml-team/mimo     (named)
@@ -75,8 +76,8 @@ finite integral domain is a field. The auto router's log, lightly trimmed:
 08:03:42 /v1/messages -> ml-team/mimo     (named)
 ```
 
-The arithmetic subagent went to MiMo and the proof to Opus, each after about
-300ms spent on the decision model. This run asked OTel 26B to choose between a
+The arithmetic subagent went to MiMo and the proof to Opus, after 300 to 360ms
+on the decision model. This run asked OTel 26B to choose between a
 small model and a frontier model, and sent anything above 0.5 to Opus. The
 routers below learn from data instead. The
 [local auto router](https://github.com/modelplaneai/website/tree/main/bench/auto-mode/proxy)
@@ -154,8 +155,8 @@ from the direct question:
 | Move duplicated retry logic into one package and update the tests | 1.00 | 0.96 |
 | Plan a zero-downtime GPU migration for 40 deployments | 1.00 | 0.97 |
 
-The models agree on the clear cases and split on the SQL query and the vague
-request. OTel answers almost everything with 0 or 1, including some narrow
+The models agree on the clear cases and split on the SQL query. karpo is
+unsure about the vague request. OTel answers almost everything with 0 or 1, including some narrow
 questions it gets wrong: it says renaming a variable in a two-line script needs
 changes in more than one place (its `multi_place` answer). karpo hedges more.
 The
@@ -170,16 +171,17 @@ over 400,000 items from 21 datasets. We used its pair closest to MiMo and Opus
 on. The rest splits 60/20/20 into train, validation and test, with at least
 2,000 test items. Thresholds and settings come from validation, and we scored
 the test split once. Intervals come from a paired
-bootstrap.
-
-{/* AUTO:benchmark */}
-
-{/* /AUTO:benchmark */}
+bootstrap, and a leave-one-dataset-out run checks that routers aren't just
+learning which datasets are hard.
 
 The score is the cost to recover 80% of the quality gap between always-MiMo and
 always-Opus. It adapts [RouteLLM](https://arxiv.org/abs/2406.18665)'s CPT(80%),
 which counts calls to the strong model: we count dollars instead, including the
 router's own serving cost.
+
+{/* AUTO:benchmark */}
+
+{/* /AUTO:benchmark */}
 
 ## Results
 
@@ -220,8 +222,8 @@ many steps, and auto mode picks its model once.
 We collected subagent tasks from our own agents whose outcome a script can
 check, such as a test suite passing. We reran each task in a fresh worktree,
 three times on MiMo and once on Opus, and graded every run with the task's
-checks. A task MiMo passed in two of its three runs counts as two thirds of a
-pass. The routers learn on some tasks and we test on the rest, with tasks from
+checks. MiMo's quality on a task is the share of its three runs that passed,
+and Opus's single run gives its outcome. The routers learn on some tasks and we test on the rest, with tasks from
 the same session kept on one side. The prompts and outputs stay on our cluster.
 
 TBD (task count). The set is small and comes from one team, so read it for
