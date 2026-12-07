@@ -79,6 +79,13 @@ mode. 200 SWE-bench Verified tasks got the same answers scored alone and 32 at
 a time, shuffled. A shared pin store, if enabled, covers a fallback on one
 replica.
 
+The pin is also why routing pays where it does. Switching models mid-conversation
+throws away the prompt cache, and once a conversation is underway most of its
+input is cache reads, which Opus bills at $0.20 per million tokens against $4
+for fresh input. What auto mode saves is output and the fresh input each turn
+adds. That favours short, output-heavy work such as subagents and one-shot tasks
+over long interactive sessions.
+
 A conversation too long for MiMo goes to Opus, even partway through. So does
 one the router doesn't answer within 5 seconds, up to an hourly Opus spend cap
 per proxy replica. Keeping a conversation on the engine replica with its cache
@@ -193,7 +200,7 @@ The
 are in the repo.
 
 We want auto mode for [subagents](https://code.claude.com/docs/en/sub-agents)
-first. The main conversation stays on Opus, and sessions set
+first, and a main session can opt in the same way for short tasks. The main conversation stays on Opus, and sessions set
 [`CLAUDE_CODE_SUBAGENT_MODEL=auto`](https://code.claude.com/docs/en/model-config).
 We had Claude Code start a subagent to list the request ids in a file and
 another to explain how the proxy pins a subagent. OTel-Decision sent both to
@@ -409,7 +416,8 @@ Cost per request, the break-even request rate and the added latency: running.
 The router moves into the fleet gateway once the gateway can route decision
 models, and the fallback cap becomes an
 [Agent Router](https://theagentrouter.ai/) quota. Then we refit the
-router on our own traffic and on the Opus reruns.
+router on our own traffic and on the Opus reruns, and add cache reads to its
+cost estimate.
 
 ## Related work
 
