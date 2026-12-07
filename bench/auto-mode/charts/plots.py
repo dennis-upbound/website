@@ -34,7 +34,7 @@ plt.rcParams.update({
     "font.family": FONT, "font.size": 12, "text.color": INK, "axes.labelcolor": INK2,
     "axes.edgecolor": AXIS, "axes.facecolor": PANEL, "figure.facecolor": BG, "savefig.facecolor": BG,
     "xtick.color": INK2, "ytick.color": INK2, "axes.titlesize": 14, "axes.titleweight": "semibold",
-    "axes.titlelocation": "left", "axes.titlepad": 16, "svg.fonttype": "path",
+    "axes.titlelocation": "left", "axes.titlepad": 16, "svg.fonttype": "path", "svg.hashsalt": "auto-mode",
 })
 PCT = matplotlib.ticker.PercentFormatter(1.0, decimals=0)
 GOOD, BAD = "#0aac23", "#dc3c3d"  # dataviz status palette: good, critical; always with a marker and a label
@@ -74,7 +74,7 @@ def watermark(fig, meta):
 
 def save(fig, out, name, tight=True):
     for ext in ("svg", "png"):
-        fig.savefig(out / f"{name}.{ext}", dpi=200, **({"bbox_inches": "tight", "pad_inches": 0.25} if tight else {}))
+        fig.savefig(out / f"{name}.{ext}", dpi=200, metadata={"Date": None} if ext == "svg" else None, **({"bbox_inches": "tight", "pad_inches": 0.25} if tight else {}))
     plt.close(fig)
 
 

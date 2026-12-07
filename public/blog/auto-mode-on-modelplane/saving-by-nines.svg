@@ -6,7 +6,6 @@
   <rdf:RDF xmlns:dc="http://purl.org/dc/elements/1.1/" xmlns:cc="http://creativecommons.org/ns#" xmlns:rdf="http://www.w3.org/1999/02/22-rdf-syntax-ns#">
    <cc:Work>
     <dc:type rdf:resource="http://purl.org/dc/dcmitype/StillImage"/>
-    <dc:date>2026-12-07T13:50:11.723268</dc:date>
     <dc:format>image/svg+xml</dc:format>
     <dc:creator>
      <cc:Agent>
@@ -40,42 +39,42 @@ z
    <g id="line2d_1">
     <path d="M 224.666325 299.088 
 L 224.666325 98.208 
-" clip-path="url(#p9700974d6a)" style="fill: none; stroke-dasharray: 4.8,3.6; stroke-dashoffset: 0; stroke: #8b8aae; stroke-width: 1.2"/>
+" clip-path="url(#pc12eed62ff)" style="fill: none; stroke-dasharray: 4.8,3.6; stroke-dashoffset: 0; stroke: #8b8aae; stroke-width: 1.2"/>
    </g>
    <g id="line2d_2">
     <path d="M 450.617985 299.088 
 L 450.617985 98.208 
-" clip-path="url(#p9700974d6a)" style="fill: none; stroke-dasharray: 4.8,3.6; stroke-dashoffset: 0; stroke: #8b8aae; stroke-width: 1.2"/>
+" clip-path="url(#pc12eed62ff)" style="fill: none; stroke-dasharray: 4.8,3.6; stroke-dashoffset: 0; stroke: #8b8aae; stroke-width: 1.2"/>
    </g>
    <g id="line2d_3">
     <path d="M 258.668077 131.188299 
 L 348.449729 131.188299 
-" clip-path="url(#p9700974d6a)" style="fill: none; stroke: #8b8aae; stroke-width: 1.5; stroke-linecap: round"/>
+" clip-path="url(#pc12eed62ff)" style="fill: none; stroke: #8b8aae; stroke-width: 1.5; stroke-linecap: round"/>
    </g>
    <g id="line2d_4">
     <path d="M 257.022468 161.170388 
 L 345.463389 161.170388 
-" clip-path="url(#p9700974d6a)" style="fill: none; stroke: #8b8aae; stroke-width: 1.5; stroke-linecap: round"/>
+" clip-path="url(#pc12eed62ff)" style="fill: none; stroke: #8b8aae; stroke-width: 1.5; stroke-linecap: round"/>
    </g>
    <g id="line2d_5">
     <path d="M 229.987005 191.152478 
 L 321.217288 191.152478 
-" clip-path="url(#p9700974d6a)" style="fill: none; stroke: #8b8aae; stroke-width: 1.5; stroke-linecap: round"/>
+" clip-path="url(#pc12eed62ff)" style="fill: none; stroke: #8b8aae; stroke-width: 1.5; stroke-linecap: round"/>
    </g>
    <g id="line2d_6">
     <path d="M 233.933895 221.134567 
 L 319.557445 221.134567 
-" clip-path="url(#p9700974d6a)" style="fill: none; stroke: #8b8aae; stroke-width: 1.5; stroke-linecap: round"/>
+" clip-path="url(#pc12eed62ff)" style="fill: none; stroke: #8b8aae; stroke-width: 1.5; stroke-linecap: round"/>
    </g>
    <g id="line2d_7">
     <path d="M 228.196762 251.116657 
 L 310.600263 251.116657 
-" clip-path="url(#p9700974d6a)" style="fill: none; stroke: #8b8aae; stroke-width: 1.5; stroke-linecap: round"/>
+" clip-path="url(#pc12eed62ff)" style="fill: none; stroke: #8b8aae; stroke-width: 1.5; stroke-linecap: round"/>
    </g>
    <g id="line2d_8">
     <path d="M 203.62007 281.098746 
 L 291.493935 281.098746 
-" clip-path="url(#p9700974d6a)" style="fill: none; stroke: #8b8aae; stroke-width: 1.5; stroke-linecap: round"/>
+" clip-path="url(#pc12eed62ff)" style="fill: none; stroke: #8b8aae; stroke-width: 1.5; stroke-linecap: round"/>
    </g>
    <g id="matplotlib.axis_1">
     <g id="xtick_1">
@@ -1478,7 +1477,7 @@ z
    </g>
    <g id="tip0"><title>karpo-decision 4B: saving 31% (19% to 39%), regression 7%, meets one nine</title>
     <defs>
-     <path id="mf1d5b14688" d="M 0 4.1833 
+     <path id="m0deaebf352" d="M 0 4.1833 
 C 1.109424 4.1833 2.173559 3.742521 2.95804 2.95804 
 C 3.742521 2.173559 4.1833 1.109424 4.1833 0 
 C 4.1833 -1.109424 3.742521 -2.173559 2.95804 -2.95804 
@@ -1490,8 +1489,8 @@ C -2.173559 3.742521 -1.109424 4.1833 0 4.1833
 z
 " style="stroke: #0aac23; stroke-width: 2"/>
     </defs>
-    <g clip-path="url(#p9700974d6a)">
-     <use xlink:href="#mf1d5b14688" x="315.612851" y="131.188299" style="fill: #0aac23; stroke: #0aac23; stroke-width: 2"/>
+    <g clip-path="url(#pc12eed62ff)">
+     <use xlink:href="#m0deaebf352" x="315.612851" y="131.188299" style="fill: #0aac23; stroke: #0aac23; stroke-width: 2"/>
     </g>
    </g>
    <g id="text_14">
@@ -1543,8 +1542,8 @@ z
     </g>
    </g>
    <g id="tip1"><title>OTel-2.0-Decision-26B-A4B: saving 30% (19% to 38%), regression 7%, meets one nine</title>
-    <g clip-path="url(#p9700974d6a)">
-     <use xlink:href="#mf1d5b14688" x="307.969309" y="161.170388" style="fill: #0aac23; stroke: #0aac23; stroke-width: 2"/>
+    <g clip-path="url(#pc12eed62ff)">
+     <use xlink:href="#m0deaebf352" x="307.969309" y="161.170388" style="fill: #0aac23; stroke: #0aac23; stroke-width: 2"/>
     </g>
    </g>
    <g id="text_15">
@@ -1557,7 +1556,7 @@ z
    </g>
    <g id="tip2"><title>Semantic Router classifier: saving 26% (13% to 33%), regression 7%, unresolved</title>
     <defs>
-     <path id="m9448f47db3" d="M 0 4.1833 
+     <path id="md53d03c211" d="M 0 4.1833 
 C 1.109424 4.1833 2.173559 3.742521 2.95804 2.95804 
 C 3.742521 2.173559 4.1833 1.109424 4.1833 0 
 C 4.1833 -1.109424 3.742521 -2.173559 2.95804 -2.95804 
@@ -1569,8 +1568,8 @@ C -2.173559 3.742521 -1.109424 4.1833 0 4.1833
 z
 " style="stroke: #b0afcc; stroke-width: 2"/>
     </defs>
-    <g clip-path="url(#p9700974d6a)">
-     <use xlink:href="#m9448f47db3" x="289.458964" y="191.152478" style="fill: #001d2f; stroke: #b0afcc; stroke-width: 2"/>
+    <g clip-path="url(#pc12eed62ff)">
+     <use xlink:href="#md53d03c211" x="289.458964" y="191.152478" style="fill: #001d2f; stroke: #b0afcc; stroke-width: 2"/>
     </g>
    </g>
    <g id="text_16">
@@ -1582,8 +1581,8 @@ z
     </g>
    </g>
    <g id="tip3"><title>BGE embedding: saving 25% (14% to 32%), regression 7%, unresolved</title>
-    <g clip-path="url(#p9700974d6a)">
-     <use xlink:href="#m9448f47db3" x="285.007463" y="221.134567" style="fill: #001d2f; stroke: #b0afcc; stroke-width: 2"/>
+    <g clip-path="url(#pc12eed62ff)">
+     <use xlink:href="#md53d03c211" x="285.007463" y="221.134567" style="fill: #001d2f; stroke: #b0afcc; stroke-width: 2"/>
     </g>
    </g>
    <g id="text_17">
@@ -1595,8 +1594,8 @@ z
     </g>
    </g>
    <g id="tip4"><title>Prompt features: saving 24% (12% to 30%), regression 7%, unresolved</title>
-    <g clip-path="url(#p9700974d6a)">
-     <use xlink:href="#m9448f47db3" x="279.827284" y="251.116657" style="fill: #001d2f; stroke: #b0afcc; stroke-width: 2"/>
+    <g clip-path="url(#pc12eed62ff)">
+     <use xlink:href="#md53d03c211" x="279.827284" y="251.116657" style="fill: #001d2f; stroke: #b0afcc; stroke-width: 2"/>
     </g>
    </g>
    <g id="text_18">
@@ -1608,8 +1607,8 @@ z
     </g>
    </g>
    <g id="tip5"><title>Dataset only: saving 20% (7% to 26%), regression 5%, meets one nine</title>
-    <g clip-path="url(#p9700974d6a)">
-     <use xlink:href="#mf1d5b14688" x="261.158989" y="281.098746" style="fill: #0aac23; stroke: #0aac23; stroke-width: 2"/>
+    <g clip-path="url(#pc12eed62ff)">
+     <use xlink:href="#m0deaebf352" x="261.158989" y="281.098746" style="fill: #0aac23; stroke: #0aac23; stroke-width: 2"/>
     </g>
    </g>
    <g id="text_19">
@@ -2825,7 +2824,7 @@ z
   </g>
  </g>
  <defs>
-  <clipPath id="p9700974d6a">
+  <clipPath id="pc12eed62ff">
    <rect x="171.072" y="98.208" width="321.408" height="200.88"/>
   </clipPath>
  </defs>

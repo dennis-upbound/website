@@ -36,7 +36,7 @@ def tip(artist, text):
 
 def save(fig, out, name):
     for ext in ("svg", "png"):
-        fig.savefig(out / f"{name}.{ext}", dpi=200)
+        fig.savefig(out / f"{name}.{ext}", dpi=200, metadata={"Date": None} if ext == "svg" else None)
     plt.close(fig)
     svg = out / f"{name}.svg"
     s = svg.read_text()

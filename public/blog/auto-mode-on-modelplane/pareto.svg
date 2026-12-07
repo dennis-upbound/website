@@ -6,7 +6,6 @@
   <rdf:RDF xmlns:dc="http://purl.org/dc/elements/1.1/" xmlns:cc="http://creativecommons.org/ns#" xmlns:rdf="http://www.w3.org/1999/02/22-rdf-syntax-ns#">
    <cc:Work>
     <dc:type rdf:resource="http://purl.org/dc/dcmitype/StillImage"/>
-    <dc:date>2026-12-07T13:50:11.637629</dc:date>
     <dc:format>image/svg+xml</dc:format>
     <dc:creator>
      <cc:Agent>
@@ -40,7 +39,7 @@ z
    <g id="line2d_1">
     <path d="M 88.128 302.282776 
 L 497.664 302.282776 
-" clip-path="url(#pf4a1ff8b53)" style="fill: none; stroke: #8b8aae; stroke-linecap: square"/>
+" clip-path="url(#p1c91592808)" style="fill: none; stroke: #8b8aae; stroke-linecap: square"/>
    </g>
    <g id="tip0"><title>OTel-2.0-Decision-26B-A4B</title>
     <path d="M 96.158118 377.900446 
@@ -142,7 +141,7 @@ L 481.603765 205.303463
 L 481.603765 166.056034 
 L 489.633882 166.056034 
 L 489.633882 95.840329 
-" clip-path="url(#pf4a1ff8b53)" style="fill: none; stroke: #3e5a70; stroke-width: 1.2; stroke-linecap: square"/>
+" clip-path="url(#p1c91592808)" style="fill: none; stroke: #3e5a70; stroke-width: 1.2; stroke-linecap: square"/>
    </g>
    <g id="tip1"><title>BGE embedding</title>
     <path d="M 96.158118 377.741173 
@@ -244,7 +243,7 @@ L 481.603765 197.133398
 L 481.603765 143.165894 
 L 489.633882 143.165894 
 L 489.633882 95.840329 
-" clip-path="url(#pf4a1ff8b53)" style="fill: none; stroke: #3e5a70; stroke-width: 1.2; stroke-linecap: square"/>
+" clip-path="url(#p1c91592808)" style="fill: none; stroke: #3e5a70; stroke-width: 1.2; stroke-linecap: square"/>
    </g>
    <g id="tip2"><title>Prompt features</title>
     <path d="M 96.158118 377.979871 
@@ -346,7 +345,7 @@ L 481.603765 212.214907
 L 481.603765 187.129058 
 L 489.633882 187.129058 
 L 489.633882 95.840329 
-" clip-path="url(#pf4a1ff8b53)" style="fill: none; stroke: #3e5a70; stroke-width: 1.2; stroke-linecap: square"/>
+" clip-path="url(#p1c91592808)" style="fill: none; stroke: #3e5a70; stroke-width: 1.2; stroke-linecap: square"/>
    </g>
    <g id="tip3"><title>Dataset only</title>
     <path d="M 96.158118 377.900446 
@@ -448,11 +447,11 @@ L 481.603765 208.892251
 L 481.603765 181.142223 
 L 489.633882 181.142223 
 L 489.633882 95.840329 
-" clip-path="url(#pf4a1ff8b53)" style="fill: none; stroke: #3e5a70; stroke-width: 1.2; stroke-linecap: square"/>
+" clip-path="url(#p1c91592808)" style="fill: none; stroke: #3e5a70; stroke-width: 1.2; stroke-linecap: square"/>
    </g>
    <g id="FillBetweenPolyCollection_1">
     <defs>
-     <path id="mf215ea04ff" d="M 96.158118 -81.007762 
+     <path id="m2a0d2b3c78" d="M 96.158118 -81.007762 
 L 96.158118 -86.022515 
 L 104.188235 -86.022515 
 L 104.188235 -89.397946 
@@ -655,13 +654,13 @@ L 96.158118 -81.007762
 z
 "/>
     </defs>
-    <g clip-path="url(#pf4a1ff8b53)">
-     <use xlink:href="#mf215ea04ff" x="0" y="460.8" style="fill: #ffffff; fill-opacity: 0.1"/>
+    <g clip-path="url(#p1c91592808)">
+     <use xlink:href="#m2a0d2b3c78" x="0" y="460.8" style="fill: #ffffff; fill-opacity: 0.1"/>
     </g>
    </g>
    <g id="FillBetweenPolyCollection_2">
     <defs>
-     <path id="m604af6511c" d="M 96.158118 -81.011103 
+     <path id="m70ee9a01fa" d="M 96.158118 -81.011103 
 L 96.158118 -85.890415 
 L 104.188235 -85.890415 
 L 104.188235 -88.722097 
@@ -864,8 +863,8 @@ L 96.158118 -81.011103
 z
 "/>
     </defs>
-    <g clip-path="url(#pf4a1ff8b53)">
-     <use xlink:href="#m604af6511c" x="0" y="460.8" style="fill: #b0afcc; fill-opacity: 0.1"/>
+    <g clip-path="url(#p1c91592808)">
+     <use xlink:href="#m70ee9a01fa" x="0" y="460.8" style="fill: #b0afcc; fill-opacity: 0.1"/>
     </g>
    </g>
    <g id="matplotlib.axis_1">
@@ -1882,7 +1881,7 @@ L 481.603765 241.65704
 L 481.603765 212.214907 
 L 489.633882 212.214907 
 L 489.633882 95.840329 
-" clip-path="url(#pf4a1ff8b53)" style="fill: none; stroke-dasharray: 6,4.5; stroke-dashoffset: 0; stroke: #8b8aae; stroke-width: 1.5"/>
+" clip-path="url(#p1c91592808)" style="fill: none; stroke-dasharray: 6,4.5; stroke-dashoffset: 0; stroke: #8b8aae; stroke-width: 1.5"/>
    </g>
    <g id="patch_3">
     <path d="M 88.128 405.504 
@@ -2007,7 +2006,7 @@ L 481.603765 181.142223
 L 481.603765 143.165894 
 L 489.633882 143.165894 
 L 489.633882 95.840329 
-" clip-path="url(#pf4a1ff8b53)" style="fill: none; stroke: #ffffff; stroke-width: 2; stroke-linecap: square"/>
+" clip-path="url(#p1c91592808)" style="fill: none; stroke: #ffffff; stroke-width: 2; stroke-linecap: square"/>
    </g>
    <g id="tip6"><title>Semantic Router classifier: regression at each cost, 90% refit-bootstrap band</title>
     <path d="M 96.158118 377.581333 
@@ -2109,7 +2108,7 @@ L 481.603765 205.303463
 L 481.603765 174.230779 
 L 489.633882 174.230779 
 L 489.633882 95.840329 
-" clip-path="url(#pf4a1ff8b53)" style="fill: none; stroke-dasharray: 12,4,3,4; stroke-dashoffset: 0; stroke: #b0afcc; stroke-width: 2"/>
+" clip-path="url(#p1c91592808)" style="fill: none; stroke-dasharray: 12,4,3,4; stroke-dashoffset: 0; stroke: #b0afcc; stroke-width: 2"/>
    </g>
    <g id="text_13">
     <!-- Always cheap -->
@@ -2310,11 +2309,11 @@ L 481.603765 175.461772
 L 481.603765 143.165894 
 L 489.633882 143.165894 
 L 489.633882 95.840329 
-" clip-path="url(#pf4a1ff8b53)" style="fill: none; stroke: #0aac23; stroke-opacity: 0.9; stroke-width: 2.5; stroke-linecap: square"/>
+" clip-path="url(#p1c91592808)" style="fill: none; stroke: #0aac23; stroke-opacity: 0.9; stroke-width: 2.5; stroke-linecap: square"/>
    </g>
    <g id="tip8"><title>Always cheap: cost 2%, regression 54.6%</title>
     <defs>
-     <path id="ma9050f3616" d="M -0 5.477226 
+     <path id="m213e772e40" d="M -0 5.477226 
 L 5.477226 0 
 L 0 -5.477226 
 L -5.477226 -0 
@@ -2322,17 +2321,17 @@ z
 " style="stroke: #001d2f; stroke-width: 1.5"/>
     </defs>
     <g>
-     <use xlink:href="#ma9050f3616" x="94.305971" y="378.374815" style="fill: #b0afcc; stroke: #001d2f; stroke-width: 1.5"/>
+     <use xlink:href="#m213e772e40" x="94.305971" y="378.374815" style="fill: #b0afcc; stroke: #001d2f; stroke-width: 1.5"/>
     </g>
    </g>
    <g id="tip9"><title>Oracle: cost 39%, regression 0.0%</title>
     <g>
-     <use xlink:href="#ma9050f3616" x="245.185859" y="95.840329" style="fill: #b0afcc; stroke: #001d2f; stroke-width: 1.5"/>
+     <use xlink:href="#m213e772e40" x="245.185859" y="95.840329" style="fill: #b0afcc; stroke: #001d2f; stroke-width: 1.5"/>
     </g>
    </g>
    <g id="tip10"><title>Always strong: cost 100%, regression 0.0%</title>
     <g>
-     <use xlink:href="#ma9050f3616" x="489.633882" y="95.840329" style="fill: #b0afcc; stroke: #001d2f; stroke-width: 1.5"/>
+     <use xlink:href="#m213e772e40" x="489.633882" y="95.840329" style="fill: #b0afcc; stroke: #001d2f; stroke-width: 1.5"/>
     </g>
    </g>
    <g id="legend_1">
@@ -3570,7 +3569,7 @@ z
   </g>
  </g>
  <defs>
-  <clipPath id="pf4a1ff8b53">
+  <clipPath id="p1c91592808">
    <rect x="88.128" y="82.944" width="409.536" height="322.56"/>
   </clipPath>
  </defs>
