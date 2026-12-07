@@ -51,18 +51,35 @@ of quality against cost. The routers differ only in their features:
 | vLLM Semantic Router | Its ModernBERT category probabilities and embedding | CPU |
 | Decision model | Its yes/no answers to TBD questions about the request | One GPU |
 
-We ask the decision model questions like these, each answered with one token
-and its probability:
+We ask the decision model nine questions about the request, each answered with
+one token and its probability. None of them mentions a model:
 
-```text
-TBD: the frozen question list
-```
+| Key | Question |
+|---|---|
+| `steps` | Does answering this need several reasoning steps, each depending on the last? |
+| `exact` | Does this need an exact result, such as a calculation or a proof, where a small slip makes the answer wrong? |
+| `code` | Does this ask for code to be written or changed? |
+| `multi_place` | Would a correct answer need changes in more than one file or place? |
+| `specialist` | Does this need specialist knowledge that a well-read generalist would likely lack? |
+| `constraints` | Does this set several explicit constraints on the answer, such as format, length or things to avoid? |
+| `long_context` | Does answering this need keeping track of many details from a long input? |
+| `underspecified` | Is this request ambiguous or missing information, so that the answer needs judgment about what is wanted? |
+| `expert_time` | Would a skilled expert need more than ten minutes to do this well? |
+
+To test whether the questions help, we also ask the decision itself: "Would a
+small, fast language model likely get this wrong where a frontier model would
+get it right?"
 
 ## Serving the router
 
-TBD: one paragraph on serving karpo-decision-4B as a standalone
-ModelDeployment behind the same gateway as GLM, with the questions sharing one
-cached prompt prefix.
+The router is
+[karpo-decision-4B](https://huggingface.co/MachinePulseAI/karpo-decision-4B),
+served as a standalone
+[ModelDeployment](https://docs.modelplane.ai/main/models/model-deployment/) on
+one NVIDIA RTX PRO 6000, behind the same gateway as GLM. Each question goes
+after the request, so all nine share one cached prefix. We send the first
+question alone to fill the cache and the other eight together, so the request
+is prefilled once.
 
 ```yaml
 apiVersion: modelplane.ai/v1alpha1
