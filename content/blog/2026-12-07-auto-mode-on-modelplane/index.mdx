@@ -62,24 +62,23 @@ keeps it for the rest of the subagent, keyed on its system prompt and first
 message. The main conversation never switches
 models, which keeps its prompt cache warm.
 
-Here is a Claude Code session doing that through a local copy of the auto
-router. Its main conversation names MiMo instead of Opus, which costs less for a
-demo. It launches two subagents with
-`model: auto`, one asked for 17 times 23 and one asked to prove that every
-finite integral domain is a field. The auto router's log, lightly edited:
+Here is a Claude Code session set up that way, through a local copy of the
+auto router in front of poc-2's gateway. Its main conversation names
+`ml-team/opus`, and it launches two subagents with `model: auto`: one asked
+for 17 times 23, one asked to prove that every finite integral domain is a
+field. The auto router's log:
 
 ```
-08:03:30 /v1/messages -> ml-team/mimo     (named)
-08:03:34 /v1/messages -> ml-team/mimo     (auto, P(frontier)=0.00, decided in 362ms)
-08:03:37 /v1/messages -> ml-team/mimo     (named)
-08:03:37 /v1/messages -> claude-opus-5-5  (auto, P(frontier)=1.00, decided in 303ms)
-08:03:42 /v1/messages -> ml-team/mimo     (named)
+08:10:42 /v1/messages -> ml-team/opus   (named)
+08:10:45 /v1/messages -> ml-team/mimo   (auto, P(frontier)=0.00, decided in 286ms)
+08:10:50 /v1/messages -> ml-team/opus   (named)
+08:10:53 /v1/messages -> ml-team/opus   (auto, P(frontier)=1.00, decided in 890ms)
+08:10:59 /v1/messages -> ml-team/opus   (named)
 ```
 
-The arithmetic subagent went to MiMo and the proof to Opus, after 300 to 360ms
-on the decision model. This run asked OTel 26B to choose between a
-small model and a frontier model, and sent anything above 0.5 to Opus. The
-routers below learn from data instead. The
+The arithmetic subagent went to MiMo and the proof to Opus. This run asked
+OTel 26B to choose between a small model and a frontier model, and sent
+anything above 0.5 to Opus. The routers below learn from data instead. The
 [local auto router](https://github.com/modelplaneai/website/tree/main/bench/auto-mode/proxy)
 is about 70 lines.
 
