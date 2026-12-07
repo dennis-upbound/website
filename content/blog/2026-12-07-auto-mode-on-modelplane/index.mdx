@@ -354,8 +354,9 @@ difficulty. The strong model is GPT-5-chat. We price both at MiMo's and Opus's
 list prices.
 
 Without MMLU-Pro, which Semantic Router's classifier trained on, and without
-duplicate prompts, 2,348 items remain. We rank routers by cross-validation over all of
-them, with 90% paired bootstrap intervals resampled within each dataset. A GPU router's cost comes from its measured throughput at 50% GPU load. The CPU
+duplicate prompts, 2,348 items remain. We rank routers by cross-validation over
+all of them, with 90% paired bootstrap intervals resampled within each dataset.
+A GPU router's cost comes from its measured throughput at 50% GPU load. The CPU
 encoders see a request's first 512 tokens.
 
 Each router traces a curve of cost against regression rate as its threshold
