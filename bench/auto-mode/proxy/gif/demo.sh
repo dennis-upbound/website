@@ -1,5 +1,6 @@
 #!/bin/zsh
 # Real run for the post's GIF: Claude Code on Opus, subagents on model: auto, via the local auto router.
+# It runs two short subagents (17 x 23, and a proof), not the two Part 4 tasks in examples/subagents.json.
 H=${0:A:h}
 LOG=${AUTO_ROUTER_LOG:?set to the auto router log}
 B=$'\e[1m'; D=$'\e[2m'; C=$'\e[36m'; Y=$'\e[33m'; G=$'\e[32m'; M=$'\e[35m'; R=$'\e[0m'

@@ -2,11 +2,15 @@
 # requires-python = ">=3.11"
 # dependencies = ["matplotlib>=3.9", "numpy"]
 # ///
-"""Fill the auto mode post from results.json files: charts into the blog's public folder, tables and
+"""Fill the auto mode post from the bench's outputs: charts into the blog's public folder, tables and
 captions into the {/* AUTO:name */} ... {/* /AUTO:name */} slots of the MDX.
 
-uv run fill.py --public P.json [--champagne C.json] --post path/to/index.mdx --assets path/to/public/blog/slug
+uv run fill.py --bench ../results --post path/to/index.mdx --assets path/to/public/blog/slug
+uv run fill.py --public P.json [--champagne C.json] --post ... --assets ...   # a SCHEMA.md file directly
 uv run fill.py --demo --post COPY.mdx --assets DIR   # illustrative, never on the real post
+
+--bench reads cv.json (nested cross-validation, the ranking) and results.json (the test split, secondary)
+and writes public.json in SCHEMA.md's shape next to them.
 """
 import argparse, json, pathlib, re, subprocess, sys
 import plots
@@ -18,6 +22,50 @@ def pct(e):
     return "never reaches 80%" if e is None else f"{e['est']:.0%} ({e['lo']:.0%}–{e['hi']:.0%})"
 
 
+def signed(e):
+    return "" if e is None else f"{e['est']:+.0%} ({e['lo']:+.0%} to {e['hi']:+.0%})"
+
+
+def est(v, flip=False):
+    """{est, ci90: [lo, hi]} from the bench -> {est, lo, hi}; flip turns a saving into a cost share."""
+    if v is None or v.get("est") is None:
+        return None
+    lo, hi = v["ci90"]
+    return {"est": 1 - v["est"], "lo": 1 - hi, "hi": 1 - lo} if flip else {"est": v["est"], "lo": lo, "hi": hi}
+
+
+def adapt(cv, test, run="frozen pair"):
+    """SCHEMA.md's public.json from cv.json and results.json. Intervals are 90%; for the preregistered rows
+    the CPT(80%) interval and the paired differences come from the refit bootstrap."""
+    r = cv[run]
+    test_rows = {t["router"]: t for t in test["routers"]}
+    routers = []
+    for k, v in sorted(r["rows"].items()):
+        f = v.get("refit", {})
+        cpt80 = est(v["cpt80_saving"], flip=True)
+        if f:
+            lo, hi = f["cpt80_saving_ci90"]
+            cpt80 = {"est": cpt80["est"], "lo": 1 - hi, "hi": 1 - lo}
+        diff = lambda ref: (None if f"minus_{ref}_ci90" not in f else
+                            {"est": v.get(f"cpt80_minus_{ref}", v.get("minus_random", {})).get("est"),
+                             "lo": f[f"minus_{ref}_ci90"][0], "hi": f[f"minus_{ref}_ci90"][1],
+                             "holm_p": f.get(f"minus_{ref}_holm_p")})
+        t = test_rows.get(k)
+        routers.append({"id": k, "label": v["label"], "family": v["family"], "headline": bool(f) and k != "dataset",
+                        "cpt80": cpt80, "vs_sr": diff("sr"), "vs_random": diff("random"),
+                        "at_threshold": {"saving": est(v["saving_at_threshold"]), "gap": est(v["gap_at_threshold"])},
+                        "roc_auc": v["gain_roc_auc"], "cost_curve_area": v["cost_curve_area"],
+                        "test_cpt80": est(t["pooled"]["cpt80_saving_vs_strong"], flip=True) if t else None,
+                        "latency_ms": None, "curve": v["curve"]})
+    for k, v in r["reference"].items():
+        routers.append({"id": k, "label": v["label"], "family": "reference", "headline": True,
+                        "cpt80": est(v["cpt80_saving"], flip=True), "cost_curve_area": v["cost_curve_area"], "curve": v["curve"]})
+    return {"slice": "public", "routers": routers,
+            "meta": {"cheap": r["pair"]["cheap"], "strong": r["pair"]["strong"], "n": r["n"], "n_test": test["n"]["test"],
+                     "interval": 0.9, "exploratory": True, "random_cpt80": est(r["random_cpt80_saving"], flip=True),
+                     "method": "nested 5-fold cross-validation over all items; test split secondary", "illustrative": False}}
+
+
 def ms(lat):
     return "" if lat is None else f"{lat['p50']:.0f} / {lat['p95']:.0f}ms"
 
@@ -25,13 +73,16 @@ def ms(lat):
 def table(res):
     rows = [r for r in res["routers"] if r["family"] != "reference"]
     rows.sort(key=lambda r: (r.get("cpt80") is None, (r.get("cpt80") or {}).get("est", 9)))
-    out = ["| Router | Cost at 80% of the gap (95% interval) | Cost at 50% of the gap | Area under the curve | Decision time p50 / p95 |",
-           "|---|---|---|---|---|"]
+    f2 = lambda v, fmt=".2f": "" if v is None else format(v, fmt)
+    out = ["| Router | CPT(80%): cost share of always-strong (90% interval) | vs Semantic Router (paired) | vs random (paired) "
+           "| Saving at the validation threshold | Gap recovered there | ROC AUC | Cost-curve area | Test split CPT(80%) | Decision time p50 / p95 |",
+           "|---|---|---|---|---|---|---|---|---|---|"]
     for r in rows:
-        c50, lat = r.get("cpt50"), r.get("latency_ms")
-        out.append(f"| {r['label']} | {pct(r.get('cpt80'))} | {'' if c50 is None else format(c50['est'], '.0%')} | "
-                   f"{'' if r.get('auc') is None else format(r['auc'], '.2f')} | "
-                   f"{ms(lat)} |")
+        at = r.get("at_threshold") or {}
+        out.append(f"| {r['label']} | {pct(r.get('cpt80'))} | {signed(r.get('vs_sr'))} | {signed(r.get('vs_random'))} | "
+                   f"{'' if at.get('saving') is None else pct(at['saving'])} | {'' if at.get('gap') is None else pct(at['gap'])} | "
+                   f"{f2(r.get('roc_auc'))} | {f2(r.get('cost_curve_area'))} | "
+                   f"{'' if r.get('test_cpt80') is None else format(r['test_cpt80']['est'], '.0%')} | {ms(r.get('latency_ms'))} |")
     return "\n".join(out)
 
 
@@ -48,9 +99,14 @@ def fill(text, name, body):
 
 def main():
     ap = argparse.ArgumentParser()
-    ap.add_argument("--public"); ap.add_argument("--champagne"); ap.add_argument("--demo", action="store_true")
+    ap.add_argument("--bench"); ap.add_argument("--public"); ap.add_argument("--champagne"); ap.add_argument("--demo", action="store_true")
     ap.add_argument("--post", required=True); ap.add_argument("--assets", required=True)
     a = ap.parse_args()
+    if a.bench:
+        b = pathlib.Path(a.bench)
+        a.public = str(b / "public.json")
+        pathlib.Path(a.public).write_text(json.dumps(adapt(json.loads((b / "cv.json").read_text()),
+                                                           json.loads((b / "results.json").read_text())), indent=1, sort_keys=True) + "\n")
     pub = plots.demo() if a.demo else json.load(open(a.public))
     if pub["meta"].get("illustrative") and "auto-mode-on-modelplane/index.mdx" in a.post:
         sys.exit("refusing to put illustrative data in the real post")
@@ -58,17 +114,17 @@ def main():
     subprocess.run([sys.executable, str(pathlib.Path(__file__).with_name("plots.py")), *args, "--out", a.assets], check=True)
     m = pub["meta"]
     t = pathlib.Path(a.post).read_text()
-    t = fill(t, "benchmark", f"{m['n_test']:,} test items. Cheap model: {m['cheap']}. Strong model: {m['strong']}."
+    t = fill(t, "benchmark", f"{m.get('n', m['n_test']):,} items, nested cross-validation; {m['n_test']:,} in the test split. Cheap model: {m['cheap']}. Strong model: {m['strong']}."
                              + (f" Pipeline `{m['pipeline_hash']}`." if m.get("pipeline_hash") else ""))
     t = fill(t, "chart-curves", image("cost-vs-quality", "Quality gap recovered against cost for each router, with random routing and the oracle for reference"))
-    t = fill(t, "chart-cost80", image("cost-at-80", "Each router's cost to recover 80% of the quality gap, with 95% intervals"))
+    t = fill(t, "chart-cost80", image("cost-at-80", "Each router's cost to recover 80% of the quality gap, with 90% intervals"))
     t = fill(t, "table-public", table(pub))
     asking = pathlib.Path(a.assets, "ways-of-asking.svg").exists()
     t = fill(t, "chart-asking", image("ways-of-asking", "Cost to recover 80% of the gap for each way of asking the decision model") if asking else "")
     t = fill(t, "chart-sizes", image("router-size", "Cost to recover 80% of the gap against router model size"))
     if a.champagne:
         ch = json.load(open(a.champagne))
-        t = fill(t, "chart-agent", image("agent-traffic", "Cost to recover 80% of the gap on our agent traffic, with 95% intervals"))
+        t = fill(t, "chart-agent", image("agent-traffic", "Cost to recover 80% of the gap on our agent traffic, with 90% intervals"))
         t = fill(t, "table-agent", table(ch))
     pathlib.Path(a.post).write_text(t)
     print("filled", a.post)

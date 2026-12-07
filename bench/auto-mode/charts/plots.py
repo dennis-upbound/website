@@ -94,7 +94,7 @@ def curves(res, out, name):
 
 
 def dots(routers, meta, out, name, title, key="cpt80"):
-    """Cost at 80% gap recovered with 95% intervals, sorted, on a fixed 0-100% axis."""
+    """Cost at 80% gap recovered with 90% intervals, sorted, on a fixed 0-100% axis."""
     rows = [r for r in routers if r.get(key) is not None and r["family"] != "reference"]
     rows.sort(key=lambda r: r[key]["est"])
     missed = [r for r in routers if r.get(key) is None and r["family"] != "reference"]
@@ -137,7 +137,7 @@ def sizes(res, out, name):
         c, lab = FAMILY[fam]
         xs = [r["params_b"] for r in pts]
         ys = [r["cpt80"]["est"] for r in pts]
-        for r in pts:  # 95% interval, a solid bar behind the point
+        for r in pts:  # 90% interval, a solid bar behind the point
             ax.plot([r["params_b"]] * 2, [r["cpt80"]["lo"], r["cpt80"]["hi"]], color=c,
                     linewidth=1.5, alpha=0.6, solid_capstyle="round", zorder=2)
         if fam == "decision":

@@ -1,6 +1,6 @@
 # /// script
 # requires-python = ">=3.11"
-# dependencies = ["pyyaml"]
+# dependencies = ["pyyaml", "tiktoken"]
 # ///
 """Ask decision models the post's questions about each example request; print a markdown table.
 
@@ -10,18 +10,18 @@ import json, pathlib, sys, urllib.request
 import yaml
 
 HERE = pathlib.Path(__file__).parent
+sys.path.insert(0, str(HERE.parent / "proxy"))
+from decide import DIRECT, router_input, systemone_body  # the same input rule and request as the proxy
+
 QUESTIONS = yaml.safe_load((HERE.parent / "questions.yaml").read_text())["questions"]
-DIRECT = {"type": "choice", "instructions": "Which model should answer this request?",
-          "criteria": {"small": "a small, fast model that handles routine requests well",
-                       "frontier": "a frontier model for hard, multi-step or specialist requests"}}
 
 def ask(url: str, request: str) -> dict:
     qs = {k: {"type": "noul", "instructions": v} for k, v in QUESTIONS.items()} | {"direct": DIRECT}
-    body = {"model": "", "state": {"request": request}, "questions": qs, "chat_template_kwargs": {"enable_thinking": False}}
     try:  # vLLM lists its model; karpo's server takes any name
-        body["model"] = json.load(urllib.request.urlopen(url.replace("/v1/systemone", "/v1/models"), timeout=10))["data"][0]["id"]
+        model = json.load(urllib.request.urlopen(url.replace("/v1/systemone", "/v1/models"), timeout=10))["data"][0]["id"]
     except Exception:
-        body["model"] = "decision"
+        model = "decision"
+    body = systemone_body(model, router_input(request), qs)
     r = urllib.request.urlopen(urllib.request.Request(url, json.dumps(body).encode(), {"Content-Type": "application/json"}), timeout=120)
     a = json.load(r)["answers"]
     return {k: (a[k]["noul"] if k != "direct" else a[k]["probabilities"]["frontier"]) for k in qs}
