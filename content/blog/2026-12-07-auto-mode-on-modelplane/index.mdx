@@ -344,9 +344,13 @@ decision models the second form.
 
 [LLMRouterBench](https://arxiv.org/abs/2601.07206) records how 33 models did on
 over 400,000 items from 21
-[datasets](https://github.com/ynulihao/LLMRouterBench). We used its pair
-closest to MiMo and Opus, MiMo-7B-RL and GPT-5-chat, priced at MiMo and Opus
-list prices.
+[datasets](https://github.com/ynulihao/LLMRouterBench). It doesn't have MiMo
+or Opus, so we picked a stand-in pair by rules we wrote down first. The cheap
+model is the best open model in MiMo's price band whose answers the benchmark
+rarely cut off: Qwen2.5-Coder-7B-Instruct. MiMo-7B-RL, the obvious choice, hit
+the benchmark's 2,048-token output limit on 93% of our items. Its failures
+measured truncation, not difficulty. The strong model is GPT-5-chat. We price
+both at MiMo's and Opus's list prices.
 
 MMLU-Pro is out, because Semantic Router's classifier trained on it. After
 removing duplicate prompts, the items both models answered split 60/20/20 into
@@ -496,9 +500,12 @@ come from callers, and we don't know the best way to collect it yet.
   traffic is private.
 
   {/* AUTO:leakage */}{/* /AUTO:leakage */}
-- The benchmark pair is LLMRouterBench's closest match, not MiMo and Opus, and
-  its prompts are bare requests, not subagent tasks. The end-to-end runs use
-  the real pair.
+- The benchmark pair isn't MiMo and Opus, and its prompts are bare requests,
+  not subagent tasks. The stand-in cheap model passes 24% of our items to
+  GPT-5-chat's 67%, a wider gap than MiMo's, which likely flatters routing. The
+  closest model by price, Qwen3-235B, passes more often than GPT-5-chat and
+  leaves nothing to route. The end-to-end runs and our agent traffic use the
+  real pair.
 - Each router learns one model pair. Swap a model and you refit.
 
 ## Related work
