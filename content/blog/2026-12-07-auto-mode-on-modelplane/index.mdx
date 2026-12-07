@@ -66,15 +66,9 @@ Here is a Claude Code session set up that way, through a local copy of the
 auto router in front of poc-2's gateway. Its main conversation names
 `ml-team/opus`, and it launches two subagents with `model: auto`: one asked
 for 17 times 23, one asked to prove that every finite integral domain is a
-field. The auto router's log:
+field. A recording of the run, with the auto router's log as it happened:
 
-```
-08:10:42 /v1/messages -> ml-team/opus   (named)
-08:10:45 /v1/messages -> ml-team/mimo   (auto, P(frontier)=0.00, decided in 286ms)
-08:10:50 /v1/messages -> ml-team/opus   (named)
-08:10:53 /v1/messages -> ml-team/opus   (auto, P(frontier)=1.00, decided in 890ms)
-08:10:59 /v1/messages -> ml-team/opus   (named)
-```
+![A Claude Code session on ml-team/opus launches two subagents with model: auto. The auto router sends the arithmetic subagent to ml-team/mimo (P(frontier) 0.00, decided in 281ms) and the proof to ml-team/opus (P(frontier) 1.00, decided in 354ms).](/blog/auto-mode-on-modelplane/subagent-demo.gif)
 
 The arithmetic subagent went to MiMo and the proof to Opus. This run asked
 OTel 26B to choose between a small model and a frontier model, and sent
