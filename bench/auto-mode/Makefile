@@ -3,7 +3,7 @@
 CODE = fit.py cv.py nines.py threshold_transfer.py cpu_features.py splits.jsonl PAIR.md
 DATA = items.jsonl release-Qwen2.5-Coder-7B-Instruct-gpt-5-chat.jsonl release-deepseek-v3.1-terminus-gpt-5.jsonl prompts.jsonl
 FEATURES = features bge sr bert-ft karpo-4b otel-26b openai-luna
-RESULTS = results.json table.md cv.json cv.md pair-candidates.json pair-candidates.md threshold-transfer.json threshold-transfer.md nines.json nines.md old-pair-truncated/results.json old-pair-truncated/table.md
+RESULTS = results.json table.md cv.json cv.md pair-candidates.json pair-candidates.md threshold-transfer.json threshold-transfer.md nines.json nines.md old-pair-truncated/results.json old-pair-truncated/table.md second-pair-n9095/nines.json second-pair-n9095/nines.md second-pair-n9095/cv.json second-pair-n9095/cv.md second-pair-n9095/threshold-transfer.json second-pair-n9095/threshold-transfer.md
 
 .PHONY: sync verify
 sync:
@@ -12,7 +12,7 @@ sync:
 	# config without the private serving details (deployments, control plane, key paths)
 	sed -E -e '/^control_plane:/d' -e 's/, (deployment|key_file): [^,}]*//g' -e 's/ *# served on .*$$//' \
 	  "$(ROUTING_DIR)/config.yaml" > config.yaml
-	mkdir -p data features results/old-pair-truncated
+	mkdir -p data features results/old-pair-truncated results/second-pair-n9095
 	for f in $(DATA); do gzip -9nc "$(ROUTING_DIR)/data/$$f" > "data/$$f.gz"; done
 	for f in $(FEATURES); do gzip -9nc "$(ROUTING_DIR)/features/$$f.jsonl" > "features/$$f.jsonl.gz"; done
 	for f in $(RESULTS); do cp "$(ROUTING_DIR)/results/$$f" "results/$$f"; done

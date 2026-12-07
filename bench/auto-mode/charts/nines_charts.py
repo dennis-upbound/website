@@ -62,14 +62,15 @@ def pareto(run, out, name_):
     rows = run["rows"]
     clip = lambda a: np.clip(np.array(a, float), FLOOR, 1)
     fig = plt.figure(figsize=(W, 6.2))
-    ax = fig.add_axes([0.13, 0.12, 0.82, 0.68])
+    ax = fig.add_axes([0.17, 0.12, 0.79, 0.68])
     bare(ax)
     ax.set_yscale("log"); ax.set_ylim(1, FLOOR * 0.75)  # inverted: fewer regressions is up
-    ax.set_yticks([1, 0.1, 0.01, 0.001]); ax.set_yticklabels(["0 nines", "1 nine", "2 nines", "3 nines"])
+    ax.set_yticks([1, 0.1, 0.01, 0.001]); ax.set_yticklabels(["0%", "90%", "99%", "99.9%"])
+    ax.set_ylabel("Share of strong's passes kept (log scale)", fontsize=TEXT, color=INK2, labelpad=8)
     ax.yaxis.set_minor_locator(plt.matplotlib.ticker.NullLocator())
     ax.set_xlim(0, 1.0); ax.set_xticks([0, .25, .5, .75, 1]); ax.xaxis.set_major_formatter(PCT)
     ax.set_xlabel(f"Cost, share of always using {run['pair']['strong']}", fontsize=TEXT, color=INK2, labelpad=8)
-    for y, lab in ((0.1, "1 nine: keeps 90% of strong's passes"), (0.01, "2 nines: 99%")):
+    for y, lab in ((0.1, "90% kept"), (0.01, "99% kept")):
         ax.axhline(y, color=INK3, linewidth=1, zorder=0)  # labelled at the left, where no curve runs that high
         ax.text(0.01, y, lab, fontsize=SMALL, color=INK3, va="bottom", ha="left", transform=ax.get_yaxis_transform())
     lines = [("random", BAD, (0, (4, 3)), False), ("sr", SR_INK, "-", True), ("karpo-4b/nine", GOOD, "-", True)]
@@ -83,7 +84,7 @@ def pareto(run, out, name_):
         s = r["targets"]["0.1"]  # the operating point the saving chart and the table use
         x, y = 1 - s["saving"], max(s["regression"], FLOOR)
         dot = ax.scatter([x], [y], s=60, color=c, edgecolor=BG, linewidth=1.5, zorder=5)
-        tip(dot, f"{name(k)} at one nine: saving {pct(s['saving'])}, regression {s['regression']:.1%}")
+        tip(dot, f"{name(k)} at 90% kept: saving {pct(s['saving'])}, regression {s['regression']:.1%}")
         short = {"karpo-4b/nine": "karpo"}.get(k, name(k))
         lx, ln_ = LABEL_AT[k]
         ax.annotate(f"{short} {pct(s['saving'])}", (x, y), xytext=(lx, 10 ** -ln_), textcoords="data",
@@ -101,10 +102,10 @@ def pareto(run, out, name_):
     rnd = rows["random"]["targets"]["0.1"]["saving"]
     two = all(rows[k]["targets"]["0.01"]["status"] == "not reached" for k in SHOWN if k in rows)
     named = [rows[k]["targets"]["0.1"]["saving"] for k in ("karpo-4b/nine", "otel-26b/nine", "sr")]
-    title = ("Decision models and Semantic Router save over 2x random at one nine." if min(named) > 2 * rnd else
-             f"Decision models and Semantic Router save {pct(min(named))} to {pct(max(named))} at one nine, random {pct(rnd)}.")
+    title = ("Decision models and Semantic Router save over 2x random at 90% kept." if min(named) > 2 * rnd else
+             f"Decision models and Semantic Router save {pct(min(named))} to {pct(max(named))} at 90% kept, random {pct(rnd)}.")
     heading(fig, title.rstrip("."),
-            ("No router reaches two nines. " if two else "") + "Up and to the left is better.\n"
+            ("No router keeps 99%. " if two else "") + "Up and to the left is better.\n"
             f"Stand-in pair: {short_model(run['pair']['cheap'])} to {run['pair']['strong']}, {run['n']:,} items.", 0.97)
     save(fig, out, name_)
     with open(out / f"{name_}.csv", "w", newline="") as fh:  # the table view
@@ -125,7 +126,7 @@ def saving_by_nines(run, out, name_):
     ax = fig.add_axes([0.27, 0.2, 0.68, 0.6])
     bare(ax)
     ax.set_xlim(0, 0.7); ax.set_xticks([0, .2, .4, .6]); ax.xaxis.set_major_formatter(PCT)
-    ax.set_xlabel(f"Saving vs always using {run['pair']['strong']}, at one nine", fontsize=TEXT, color=INK2, labelpad=8)
+    ax.set_xlabel(f"Saving vs always using {run['pair']['strong']}, at 90% kept", fontsize=TEXT, color=INK2, labelpad=8)
     ax.set_ylim(n - 0.4, -1.0)
     s = rows["oracle"]["targets"]["0.1"]["saving"]
     ax.axvline(s, color=INK3, linewidth=1.2, linestyle=(0, (4, 3)), zorder=0)
@@ -139,20 +140,20 @@ def saving_by_nines(run, out, name_):
         ax.plot([lo, hi], [i, i], color=c if k == "random" else INK3, linewidth=1.5, solid_capstyle="round", zorder=1)
         dot = ax.scatter([t["saving"]], [i], s=70, zorder=3, linewidth=2, color=c if (ok or k == "random") else BG, edgecolor=c)
         tip(dot, f"{name(k)}: saving {pct(t['saving'])} ({pct(lo)} to {pct(hi)}), "
-                 f"regression {t['regression']:.1%}, {'meets one nine' if ok else t['status']}")
+                 f"regression {t['regression']:.1%}, {'meets 90%' if ok else t['status']}")
         ax.text(hi + 0.015, i, pct(t["saving"]), fontsize=SMALL, color=INK2, va="center")
     ax.set_yticks(range(n)); ax.set_yticklabels([name(k) for k in keys], color=INK, fontsize=TEXT)
     y0 = 0.07
     fig.text(0.27, y0, "●", color=GOOD, fontsize=TEXT, va="center")
-    fig.text(0.30, y0, "meets one nine", color=INK2, fontsize=SMALL, va="center")
+    fig.text(0.30, y0, "meets 90% kept", color=INK2, fontsize=SMALL, va="center")
     fig.text(0.52, y0, "○", color=INK2, fontsize=TEXT + 2, va="center")
-    fig.text(0.55, y0, "unresolved: interval crosses 10%", color=INK2, fontsize=SMALL, va="center")
+    fig.text(0.55, y0, "unresolved: interval crosses 90% kept", color=INK2, fontsize=SMALL, va="center")
     dm = max(rows[k]["targets"]["0.1"]["saving_ci90"][0] for k in ("karpo-4b/nine", "otel-26b/nine"))
     overlap = dm <= rows["sr"]["targets"]["0.1"]["saving_ci90"][1]
     best = keys[0] in ("karpo-4b/nine", "otel-26b/nine")
-    heading(fig, ("Decision models save most at one nine" if best else f"{name(keys[0])} saves most at one nine")
+    heading(fig, ("Decision models save most at 90% kept" if best else f"{name(keys[0])} saves most at 90% kept")
             + (", but overlap Semantic Router" if overlap else ""),
-            "Threshold: cheapest whose 95% Clopper-Pearson bound is under 10%. Bars: 90% intervals.", 0.97)
+            "Threshold: cheapest whose 95% Clopper-Pearson bound keeps 90%. Bars: 90% intervals.", 0.97)
     save(fig, out, name_)
     with open(out / f"{name_}.csv", "w", newline="") as fh:
         w = csv.writer(fh)

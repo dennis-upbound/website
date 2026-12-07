@@ -351,41 +351,49 @@ score, is their baseline.
 </details>
 
 {/* AUTO:benchmark */}
-The benchmark has 2,348 items. The nines use the 1,598 outside arenahard, whose labels are partial credit. The cheap model is Qwen2.5-Coder-7B-Instruct and the strong model is gpt-5-chat. On a second pair, deepseek-v3.1-terminus to gpt-5 (1,434 items without arenahard), random already saves 31% at one nine and the routers save 20% to 51%.
+The benchmark has 2,348 items. The quality targets use the 1,598 outside arenahard, whose labels are partial credit. The cheap model is Qwen2.5-Coder-7B-Instruct and the strong model is gpt-5-chat. On a second pair, deepseek-v3.1-terminus to gpt-5 (9,095 items without arenahard and MMLU-Pro), random already saves 16% at 90% kept and the routers save 34% to 42%.
 {/* /AUTO:benchmark */}
 
 {/* AUTO:chart-curves */}
-![Regression rate in nines against cost for karpo 4B and Semantic Router with 90% bootstrap bands, and Random, each with its operating point and saving at one nine, plus Always cheap, Always strong and Oracle](/blog/auto-mode-on-modelplane/pareto.svg)
+![Share of the strong model's passes kept, on a log scale, against cost for karpo 4B and Semantic Router with 90% bootstrap bands, and Random, each with its operating point and saving at 90% kept, plus Always cheap, Always strong and Oracle](/blog/auto-mode-on-modelplane/pareto.svg)
 {/* /AUTO:chart-curves */}
 
 {/* AUTO:chart-saving */}
-![Saving at one nine for each router and Random with 90% intervals, filled where the router meets one nine, against the Oracle](/blog/auto-mode-on-modelplane/saving-by-nines.svg)
+![Saving at 90% kept for each router and Random with 90% intervals, filled where the router meets the target, against the Oracle](/blog/auto-mode-on-modelplane/saving-by-nines.svg)
 
 | Target | Best point estimate | Semantic Router | Random | Oracle | Cascade, perfect verifier |
 |---|---|---|---|---|---|
-| 1 nine (90%) | karpo 4B, 31% | 26%, unresolved | 12%, unresolved | 61% | 18% |
-| 2 nines (99%) | not reached | not reached | not reached | 61% | 18% |
-| 3 nines (99.9%) | can't resolve | can't resolve | can't resolve | 61% | 18% |
+| 90% kept | karpo 4B, 31% | 26%, unresolved | 12%, unresolved | 61% | 18% |
+| 99% kept | not reached | not reached | not reached | 61% | 18% |
+| 99.9% kept | can't resolve | can't resolve | can't resolve | 61% | 18% |
 
 The cascade column is not a router we ran. It tries the cheap model on every request, a perfect verifier (the benchmark's stored outcome) checks the answer, and a failed check sends the request to the strong model, paying for both calls. It never regresses, so its saving is the same at every target. No real verifier is perfect, so it bounds what verification could buy.
+
+On the second pair, deepseek-v3.1-terminus to gpt-5, every item both models answered gives 9,095 items, 4,351 of which gpt-5 passes. That is enough to resolve 99.9% kept:
+
+| Target | Best point estimate | Semantic Router | Random | Oracle | Cascade, perfect verifier |
+|---|---|---|---|---|---|
+| 90% kept | OTel-Decision 26B, 42%, unresolved | 42% | 16%, unresolved | 70% | 17% |
+| 99% kept | karpo 4B, 4%, unresolved | 2% | 1% | 70% | 17% |
+| 99.9% kept | not reached | not reached | not reached | 70% | 17% |
 {/* /AUTO:chart-saving */}
 
 {/* AUTO:table-public */}
-| Router | Saving at one nine (90% interval) | Regression rate (upper end of 90% interval) | Status |
+| Router | Saving at 90% kept (90% interval) | Regression rate (upper end of 90% interval) | Status |
 |---|---|---|---|
-| karpo 4B | 31% (19% to 39%) | 6.8% (9.6%) | meets |
-| OTel-Decision 26B | 30% (19% to 38%) | 6.6% (9.5%) | meets |
+| karpo 4B | 31% (19% to 39%) | 6.8% (9.6%) | meets target |
+| OTel-Decision 26B | 30% (19% to 38%) | 6.6% (9.5%) | meets target |
 | Semantic Router | 26% (13% to 33%) | 6.9% (10.1%) | unresolved |
 | BGE embedding | 25% (14% to 32%) | 6.8% (10.1%) | unresolved |
 | Prompt features | 24% (12% to 30%) | 7.5% (10.1%) | unresolved |
-| Dataset only | 20% (7% to 26%) | 5.4% (8.1%) | meets |
+| Dataset only | 20% (7% to 26%) | 5.4% (8.1%) | meets target |
 | Random | 12% (6% to 18%) | 7.2% (10.5%) | unresolved |
 | Oracle | 61% | 0.0% | reference |
 
 <details>
 <summary>More numbers</summary>
 
-| Router | Net quality vs strong (90% interval) | ROC AUC | Saving at one nine with the dataset added |
+| Router | Net quality vs strong (90% interval) | ROC AUC | Saving at 90% kept with the dataset added |
 |---|---|---|---|
 | karpo 4B | 95% (92% to 97%) | 0.66 | 29% (20% to 41%) |
 | OTel-Decision 26B | 94% (91% to 97%) | 0.66 | 35% (20% to 40%) |
@@ -405,8 +413,8 @@ held-out regression rate stays under it, and is unresolved when the interval cro
 9.6%, Semantic Router's at 10.1%. A target is not reached when, in every fold,
 only sending everything to the strong model meets it on validation, and can't
 resolve when the sample has fewer than 3/target items the strong model
-passes. The oracle is a reference. On the second pair, random meets one nine
-and every router but dataset only is unresolved.
+passes. The oracle is a reference. On the full-size second pair, Semantic
+Router and dataset only meet one nine, and the rest, random included, are unresolved.
 
 On the test split, the intervals for each way of asking overlap, so the nine
 questions don't clearly save more than the direct one.
