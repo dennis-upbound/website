@@ -1,0 +1,22 @@
+# Example requests for the post's "what the router sees" table. Fixed before any were run; every
+# one is shown, whatever the model says. Illustrative only: the bench, not these, measures routing.
+- id: arithmetic
+  request: What is 17 times 23?
+- id: rename
+  request: "Rename the variable `foo` to `bar` in this script:\n\nfoo = load()\nprint(foo)"
+- id: summary
+  request: Summarize this paragraph in one sentence. Kubernetes schedules pods onto nodes based on resource requests, taints, tolerations and affinity rules, and reschedules them when nodes fail.
+- id: regex
+  request: Write a Python regex that matches US ZIP codes, both 5-digit and ZIP+4.
+- id: failing-test
+  request: The test TestReconcileDeletesOrphans in internal/controller/replica_test.go fails intermittently with a nil pointer in reconcile(). Find the cause and fix it, then run the package's tests.
+- id: refactor
+  request: Move the retry logic duplicated across the gateway, scheduler and cache clients into one shared package, keep every caller's current backoff settings, and update the tests.
+- id: proof
+  request: Prove that every finite integral domain is a field, and say which step fails for infinite ones.
+- id: vague
+  request: Make the dashboard better.
+- id: design
+  request: Design a rollout plan for moving 40 inference deployments from one GPU type to another with no downtime, including how to detect regressions and roll back.
+- id: sql
+  request: "Given tables orders(id, customer_id, total, created_at) and customers(id, region), write SQL for each region's top 3 customers by total spend in 2026."
