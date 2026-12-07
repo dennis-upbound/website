@@ -28,7 +28,7 @@ offer a version.
 Modelplane doesn't have an auto mode. We built a prototype of one from parts
 Modelplane already has, to show how you could build your own. Every model, the
 router model included, is an ordinary ModelDeployment, and a small router
-service hooks into the gateway. The prototype routes between GLM-5.3 and Claude
+service hooks into the gateway. The prototype routes between MiMo-V2.6-Flash and Claude
 Opus 5.5. We compared routers: the classifier in
 [vLLM Semantic Router](https://github.com/vllm-project/semantic-router), an
 embedding, the decision models from
@@ -39,17 +39,17 @@ TBD: the result in two or three sentences, including where it lost.
 
 ## The prototype
 
-![Auto mode on Modelplane: a router in the gateway sends each request to GLM or Claude Opus](/blog/auto-mode-on-modelplane/auto-mode.svg)
+![Auto mode on Modelplane: a router in the gateway sends each request to MiMo or Claude Opus](/blog/auto-mode-on-modelplane/auto-mode.svg)
 
 The router is a small service we wrote, plugged into Modelplane's fleet gateway
 as an
 [Envoy external processor](https://www.envoyproxy.io/docs/envoy/latest/configuration/http/http_filters/ext_proc_filter),
 the same hook vLLM Semantic Router uses. For a
-request with `model: auto`, it asks a router model whether GLM will be good
-enough and rewrites the model name to GLM or Opus. The gateway then routes the
+request with `model: auto`, it asks a router model whether MiMo will be good
+enough and rewrites the model name to MiMo or Opus. The gateway then routes the
 request as if the caller had named that model.
 
-The router model is an ordinary ModelDeployment next to GLM. Requests that name
+The router model is an ordinary ModelDeployment next to MiMo. Requests that name
 a model skip the router. If the router fails or times out, the request goes to
 Opus. An outage costs money, and quality holds.
 
@@ -63,9 +63,9 @@ keeps its prompt cache warm.
 ## Types of routers we tried
 
 Each router turns a request into signals: a category, an embedding, answer
-probabilities. Signals say how hard a request looks, not whether GLM will
+probabilities. Signals say how hard a request looks, not whether MiMo will
 pass it. So for every router we fit the same small model on the same labeled
-requests, predicting from its signals when GLM fails and Opus succeeds. Only
+requests, predicting from its signals when MiMo fails and Opus succeeds. Only
 the signals differ.
 
 | Type | Router | Signals | Runs on |
@@ -103,7 +103,7 @@ are the questions:
 We compared them with asking directly:
 
 - A choice between a small, fast model and a frontier model.
-- The same choice with the options named GLM and Opus.
+- The same choice with the options named MiMo and Opus.
 - A difficulty score from trivial to expert.
 - A task category, like Semantic Router's.
 
@@ -143,7 +143,7 @@ like. The benchmark measures whether they route well.
 ## The benchmark
 
 [LLMRouterBench](https://arxiv.org/abs/2601.07206) records how 33 models did on
-over 400,000 items from 21 datasets. We used its pair closest to GLM and Opus
+over 400,000 items from 21 datasets. We used its pair closest to MiMo and Opus
 (TBD: names) and dropped MMLU-Pro, which Semantic Router's classifier trained
 on. The rest splits 60/20/20 into train, validation and test, with at least
 2,000 test items, and we opened test once. Intervals come from a paired
@@ -153,7 +153,7 @@ bootstrap.
 
 {/* /AUTO:benchmark */}
 
-The score is the cost to recover 80% of the quality gap between always-GLM and
+The score is the cost to recover 80% of the quality gap between always-MiMo and
 always-Opus, the measure from [RouteLLM](https://arxiv.org/abs/2406.18665),
 including the router's own serving cost.
 
@@ -196,8 +196,8 @@ task prompt.
 
 We collected subagent tasks from our own agents whose outcome a script can
 check, such as a test suite passing. We reran each task in a fresh worktree,
-three times on GLM and once on Opus, and graded every run with the task's
-checks. A task GLM passed in two of its three runs counts as two thirds of a
+three times on MiMo and once on Opus, and graded every run with the task's
+checks. A task MiMo passed in two of its three runs counts as two thirds of a
 pass. The routers learn on some tasks and we test on the rest, with tasks from
 the same session kept on one side. The prompts and outputs stay on our cluster.
 
@@ -225,9 +225,9 @@ TBD: the numbers.
 
 - The decision models may have seen these datasets, or LLMRouterBench itself,
   in training. The CPU routers saw only our train split.
-- The benchmark pair is the nearest match to GLM and Opus, not the pair itself.
+- The benchmark pair is the nearest match to MiMo and Opus, not the pair itself.
 - The agent traffic is small and from one team.
-- Every router learns one model pair. Swap GLM or Opus and you refit it.
+- Every router learns one model pair. Swap MiMo or Opus and you refit it.
 
 ## Related work
 
