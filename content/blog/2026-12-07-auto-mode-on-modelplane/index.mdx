@@ -95,7 +95,8 @@ auto router rewrites `auto` to `ml-team/opus`, otherwise to `ml-team/mimo`.
 Requests that name a model skip it, and if it fails, requests go to Opus. For
 this prototype it runs as a [small proxy](https://github.com/modelplaneai/website/tree/main/bench/auto-mode/proxy) in front of the
 gateway. The decision model can also be hosted: OpenAI's Decisions API takes
-the same question as a `choice` for gpt-6-luna, and the benchmark scores both.
+the same question as a `choice` for gpt-6-luna, and the benchmark scores it on
+a sample.
 
 We're trialing it on [subagents](https://code.claude.com/docs/en/sub-agents)
 only. Our Claude Code sessions call the gateway through its
@@ -210,7 +211,7 @@ prediction instead.
 | Classifier | Semantic Router | Its ModernBERT category and embedding | CPU |
 | Trained classifier | Fine-tuned ModernBERT | The request text | CPU |
 | Decision model | karpo, OTel, d3, Nemotron | Answer probabilities for our questions | One GPU |
-| Hosted decision model | OpenAI gpt-6-luna | The same questions through the Decisions API | OpenAI, billed per token |
+| Hosted decision model | OpenAI gpt-6-luna | The direct question through the Decisions API | OpenAI, billed per token |
 
 Random routing, which
 [many routers fail to beat](https://arxiv.org/abs/2610.02762), and an oracle
@@ -220,8 +221,7 @@ that knows every outcome bracket them.
 
 The prototype asks one question through vLLM's
 [System One API](https://github.com/vllm-project/vllm/blob/main/docs/models/structured_decisions_models.md),
-and gpt-6-luna gets the same questions through OpenAI's, where yes/no questions
-are called predicates.
+and gpt-6-luna gets the same question through OpenAI's.
 Our last post found that narrow questions beat asking for the decision, so the
 benchmark's decision-model routers ask nine, in the same request: whether a request needs dependent reasoning steps, an exact result, code
 changes, changes in several places, specialist knowledge, several explicit
@@ -270,7 +270,10 @@ The score is the cost to recover 80% of the quality gap between always cheap
 and always strong, including the router's own cost. It adapts
 [RouteLLM](https://arxiv.org/abs/2406.18665)'s CPT(80%) from strong-model calls
 to dollars. A GPU router's cost comes from its measured throughput with the
-GPU half busy, and gpt-6-luna's from its token bill. Every router sees the same
+GPU half busy, and gpt-6-luna's from its token bill. Our OpenAI account allows
+50 gpt-6-luna requests a day, so it answers only the direct question, unfitted,
+on a seeded sample of test items that grows by 48 a day. The other routers are
+scored on the same sample beside it. Every router sees the same
 text, cut the same way when it's long. We wrote the rules down before testing:
 the reported cost uses the threshold chosen on validation, and a decision
 model passes if it's at most 3% of the cost gap worse than tuned Semantic
