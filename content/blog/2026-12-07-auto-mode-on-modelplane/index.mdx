@@ -63,7 +63,11 @@ The auto router belongs in the
 [fleet gateway](https://docs.modelplane.ai/platform/inference-gateway/) as an
 [Envoy external processor](https://www.envoyproxy.io/docs/envoy/latest/configuration/http/http_filters/ext_proc_filter),
 the hook vLLM Semantic Router uses. For a request with `model: auto`, it sends
-the request's text to a decision model with one question:
+the request's text to a decision model with one question: should a small, fast
+model answer it, or a frontier model?
+
+<details>
+<summary>The request the auto router sends</summary>
 
 ```json
 {
@@ -82,7 +86,9 @@ the request's text to a decision model with one question:
 }
 ```
 
-The answer is a probability per option, here `frontier` at 1.00. Above 0.5 the
+</details>
+
+The answer is a probability per option: `frontier` gets 1.00 for the proof request in the example. Above 0.5 the
 auto router rewrites `auto` to `ml-team/opus`, otherwise to `ml-team/mimo`.
 Requests that name a model skip it, and if it fails, requests go to Opus. For
 this prototype it runs as a [small proxy](https://github.com/modelplaneai/website/tree/main/bench/auto-mode/proxy) in front of the
