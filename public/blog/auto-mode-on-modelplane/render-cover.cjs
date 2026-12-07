@@ -1,7 +1,7 @@
 /* eslint-disable @typescript-eslint/no-require-imports */
 // Usage: node public/blog/auto-mode-on-modelplane/render-cover.cjs BENCH RANDOM BENCH_N
-// BENCH and RANDOM are the best decision model's and random routing's saving vs always strong
-// at a regression rate under 10%, from bench/auto-mode/results. e.g. render-cover.cjs 31% 12% 1,598
+// BENCH and RANDOM are the learned routers' and random routing's saving vs always strong,
+// ranges across both benchmark pairs at 90% kept. e.g. render-cover.cjs 26–42% 12–16% 10,693
 const fs = require('fs'), path = require('path'), sharp = require('sharp');
 const d = __dirname, [b = 'NN%', t = 'MM%', bn = 'N'] = process.argv.slice(2), v = b;
 const svg = fs.readFileSync(path.join(d, 'cover.svg.tmpl'), 'utf8').replaceAll('{{BENCH}}', b).replaceAll('{{RANDOM}}', t).replaceAll('{{BENCH_N}}', bn);
