@@ -74,7 +74,8 @@ model answer it, or a frontier model?
 ```json
 {
   "model": "ml-team/otel-decision-26b-a4b",
-  "state": {"request": "Prove that every finite integral domain is a field, ..."},
+  "state": "Prove that every finite integral domain is a field, ...",
+  "instructions": "You are a decision function. You will be given a state and one question. Reply with the answer label only: no words, no punctuation, no explanation.",
   "questions": {
     "route": {
       "type": "choice",
@@ -92,9 +93,11 @@ model answer it, or a frontier model?
 
 The answer is a probability per option: `frontier` gets 1.00 for the proof request in the example. Above 0.5 the
 auto router rewrites `auto` to `ml-team/opus`, otherwise to `ml-team/mimo`.
-Requests that name a model skip it, and if it fails, requests go to Opus. For
-this prototype it runs as a [small proxy](https://github.com/modelplaneai/website/tree/main/bench/auto-mode/proxy) in front of the
-gateway. The decision model can also be hosted: OpenAI's Decisions API takes
+It decides once per conversation, so a subagent keeps one model and its prompt
+cache. Requests that name a model skip it. If the router fails, or the
+conversation won't fit MiMo's context, the conversation goes to Opus. For this
+prototype it runs as a [small proxy](https://github.com/modelplaneai/website/tree/main/bench/auto-mode/proxy) in front of the
+gateway, sending the router the same text and request the benchmark does. The decision model can also be hosted: OpenAI's Decisions API takes
 the same question as a `choice` for gpt-6-luna, and the benchmark scores it on
 a sample.
 
