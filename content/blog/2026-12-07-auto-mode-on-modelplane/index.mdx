@@ -475,22 +475,22 @@ Cost per request, the break-even request rate and the added latency: running.
 
 ## What's next
 
-The router moves into the fleet gateway as an external processor, and the
-gateway learns to route decision models
+The router moves into the fleet gateway as an external processor once the
+gateway can route decision models
 ([modelplane#720](https://github.com/modelplaneai/modelplane/issues/720)).
-Then auto mode runs inside Modelplane, with no proxy in front.
+Auto mode then runs inside Modelplane, with no proxy in front. At fleet scale:
 
-A fleet has many gateways, and any of them can serve a conversation's next
-turn. We don't plan to share decisions between them. The choice depends only
-on how the conversation starts, so each gateway can ask again and get the same
-answer, as long as the decision model gives the same probabilities every time.
-We'll serve it so a request's answer doesn't depend on what it's batched with,
-and count the conversations that switch models anyway. Its load follows new conversations, not requests. When it's down,
-everything goes to Opus, and Opus's token budget caps what that costs. Each
-fit belongs to one decision model, one model pair and one kind of traffic, and
-goes stale when any of them changes. The hard part is the labels: the gateway
-sees what each choice cost, but not whether MiMo got it right. That has to
-come from callers, and we don't know the best way to collect it yet.
+- **No shared state.** A decision depends only on how a conversation starts,
+  so any gateway can make it again. That needs the decision model to return
+  the same probabilities for a request whatever it's batched with. We'll serve
+  it that way and count the conversations that switch models anyway.
+- **Load and outages.** The decision model sees one request per new
+  conversation. When it's down, everything goes to Opus, and Opus's token
+  budget caps the cost.
+- **Labels.** A fit belongs to one decision model, model pair and kind of
+  traffic. Refitting needs to know whether MiMo got a task right, which the
+  gateway can't see. That has to come from callers, and we haven't worked out
+  how yet.
 
 ## Caveats
 
