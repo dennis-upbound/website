@@ -60,7 +60,13 @@ def adapt(cv, test, run="frozen pair"):
     for k, v in r["reference"].items():
         routers.append({"id": k, "label": v["label"], "family": "reference", "headline": True,
                         "cpt80": est(v["cpt80_saving"], flip=True), "cost_curve_area": v["cost_curve_area"], "curve": v["curve"]})
-    return {"slice": "public", "routers": routers,
+    forms = {"nine": "nine questions", "narrow_score": "nine questions as scores", "direct_choice": "direct question, choice",
+             "direct_noul": "direct question, yes/no", "direct_score": "direct question, score"}
+    asking = [{"id": t["router"], "family": "decision", "model": t["router"].split("/")[0],
+               "label": f"{t['router'].split('/')[0]}, {forms[t['router'].split('/')[1]]}",
+               "cpt80": est(t["pooled"]["cpt80_saving_vs_strong"], flip=True)}
+              for t in test["routers"] if "/" in t["router"] and "(" not in t["router"] and t["router"].split("/")[1] in forms]
+    return {"slice": "public", "routers": routers, "asking": asking,
             "meta": {"cheap": r["pair"]["cheap"], "strong": r["pair"]["strong"], "n": r["n"], "n_test": test["n"]["test"],
                      "interval": 0.9, "exploratory": True, "random_cpt80": est(r["random_cpt80_saving"], flip=True),
                      "method": "nested 5-fold cross-validation over all items; test split secondary", "illustrative": False}}
@@ -119,9 +125,8 @@ def main():
     t = fill(t, "chart-curves", image("cost-vs-quality", "Quality gap recovered against cost for each router, with random routing and the oracle for reference"))
     t = fill(t, "chart-cost80", image("cost-at-80", "Each router's cost to recover 80% of the quality gap, with 90% intervals"))
     t = fill(t, "table-public", table(pub))
-    asking = pathlib.Path(a.assets, "ways-of-asking.svg").exists()
-    t = fill(t, "chart-asking", image("ways-of-asking", "Cost to recover 80% of the gap for each way of asking the decision model") if asking else "")
-    t = fill(t, "chart-sizes", image("router-size", "Cost to recover 80% of the gap against router model size"))
+    if pub.get("asking"):
+        t = fill(t, "chart-asking", image("ways-of-asking", "Cost to recover 80% of the gap for each way of asking karpo and OTel, test split, with 90% intervals"))
     if a.champagne:
         ch = json.load(open(a.champagne))
         t = fill(t, "chart-agent", image("agent-traffic", "Cost to recover 80% of the gap on our agent traffic, with 90% intervals"))

@@ -22,8 +22,6 @@ FAMILY = {
     "decision": ("#AD7BFC", "Decision models"),
     "sr": ("#1FA897", "Semantic Router classifier"),
     "cpu": ("#B88A12", "CPU routers"),
-    "sr-d3": ("#3FA0F5", "Semantic Router d3"),
-    "nemotron": ("#E0645E", "Nemotron"),
     "large": (INK3, "Large model"),
     "reference": (INK2, "Reference"),
 }
@@ -119,53 +117,6 @@ def dots(routers, meta, out, name, title, key="cpt80"):
     save(fig, out, name)
 
 
-def sizes(res, out, name):
-    """Cost at 80% against model size; log x with ticks at the sizes we ran."""
-    rows = [r for r in res["routers"] if r["family"] in ("decision", "nemotron")
-            and r.get("regime") == "questions" and r.get("params_b") and r.get("cpt80")]
-    if not rows:
-        return
-    fig, ax = plt.subplots(figsize=(9, 5.5))
-    frame(ax, "Router model size, billions of parameters (log scale)",
-          f"Cost to recover 80% of the gap")
-    ax.set_xscale("log")
-    ax.grid(False, axis="x")  # ticks sit on the models; vertical gridlines would hide the intervals
-    for fam in ("decision", "nemotron"):
-        pts = sorted((r for r in rows if r["family"] == fam), key=lambda r: r["params_b"])
-        if not pts:
-            continue
-        c, lab = FAMILY[fam]
-        xs = [r["params_b"] for r in pts]
-        ys = [r["cpt80"]["est"] for r in pts]
-        for r in pts:  # 90% interval, a solid bar behind the point
-            ax.plot([r["params_b"]] * 2, [r["cpt80"]["lo"], r["cpt80"]["hi"]], color=c,
-                    linewidth=1.5, alpha=0.6, solid_capstyle="round", zorder=2)
-        if fam == "decision":
-            ax.plot(xs, ys, color=c, linewidth=2, zorder=2)
-        ax.scatter(xs, ys, s=70, color=c, edgecolor=BG, linewidth=2, zorder=3, label=lab)
-        for r in pts:  # names below the interval, clear of the line
-            ax.annotate(r.get("model", r["label"]), (r["params_b"], r["cpt80"]["lo"]),
-                        xytext=(0, -8), textcoords="offset points", ha="center", va="top",
-                        fontsize=10, color=INK2)
-    ref = [r for r in res["routers"] if r["family"] == "sr" and r.get("cpt80")]
-    if ref:
-        best = min(ref, key=lambda r: r["cpt80"]["est"])
-        ax.axhline(best["cpt80"]["est"], color=FAMILY["sr"][0], linewidth=1.5, linestyle=(0, (4, 3)), zorder=1)
-        ax.annotate(best["label"], (1, best["cpt80"]["est"]), xycoords=("axes fraction", "data"),
-                    xytext=(-4, 6), textcoords="offset points", ha="right", va="bottom",
-                    fontsize=10, color=INK2)
-    allx = [r["params_b"] for r in rows]
-    ax.set_xlim(min(allx) / 1.6, max(allx) * 1.6)
-    ticks = sorted(set(allx))
-    ax.set_xticks(ticks); ax.set_xticklabels([f"{t:g}" for t in ticks])
-    ax.xaxis.set_minor_locator(matplotlib.ticker.NullLocator())
-    ax.set_ylim(0, 1.0); ax.yaxis.set_major_formatter(PCT)
-    ax.legend(loc="upper right", frameon=False, labelcolor=INK2, fontsize=11)
-    ax.set_title(fontfamily=TITLE_FONT, label="Does a bigger router model route better?")
-    watermark(fig, res["meta"])
-    save(fig, out, name)
-
-
 def demo():
     """Illustrative results with the real shape, for checking the charts. Not data."""
     random.seed(7)
@@ -178,16 +129,12 @@ def demo():
         dict(id="oracle", label="Oracle", family="reference", headline=True, curve=[[0, 0], [0.3, 1.0], [1, 1.0]], cpt80=None),
         dict(id="dm", label="Decision model, karpo 4B", family="decision", model="karpo 4B", params_b=4.5, regime="questions", headline=True, curve=curve(4.0), cpt80=est(0.40)),
         dict(id="sr", label="Semantic Router classifier", family="sr", headline=True, curve=curve(2.6), cpt80=est(0.52)),
-        dict(id="d3", label="Semantic Router d3", family="sr-d3", headline=True, curve=curve(3.5), cpt80=est(0.44)),
         dict(id="emb", label="Sentence embedding", family="cpu", headline=True, curve=curve(2.8), cpt80=est(0.50)),
         dict(id="feat", label="Prompt features", family="cpu", curve=curve(1.6), cpt80=est(0.66)),
         dict(id="large", label="Large model", family="large", curve=curve(4.3), cpt80=est(0.38)),
         dict(id="dm-direct", label="Decision model, direct question", family="decision", model="karpo 4B", regime="direct", curve=curve(2.2), cpt80=est(0.58)),
         dict(id="sr-def", label="Semantic Router, default", family="sr", curve=curve(0.6), cpt80=None),
     ]
-    for m, p, v in (("karpo 0.8B", 0.85, 0.55), ("karpo 2B", 2.2, 0.47), ("karpo 9B", 8.4, 0.39), ("OTel 26B", 26, 0.37)):
-        R.append(dict(id=m, label=f"Decision model, {m}", family="decision", model=m, params_b=p, regime="questions", cpt80=est(v)))
-    R.append(dict(id="nem", label="Nemotron", family="nemotron", model="Nemotron", params_b=12, regime="questions", cpt80=est(0.36)))
     return {"slice": "public", "meta": {"cheap": "MiMo-V2.6-Flash", "strong": "Claude Opus", "n_test": 2140, "illustrative": True}, "routers": R}
 
 
@@ -200,10 +147,8 @@ def main():
     pub = demo() if a.demo else json.load(open(a.public))
     curves(pub, out, "cost-vs-quality")
     dots(pub["routers"], pub["meta"], out, "cost-at-80", "Cost to reach 80% of the gap, by router")
-    dm = [r for r in pub["routers"] if r["family"] == "decision" and r.get("model") == "karpo 4B"]
-    if len(dm) > 1:
-        dots(dm, pub["meta"], out, "ways-of-asking", "Ways of asking the decision model")
-    sizes(pub, out, "router-size")
+    if pub.get("asking"):  # the narrow questions against the direct question's forms, test split
+        dots(pub["asking"], pub["meta"], out, "ways-of-asking", "Ways of asking the decision model")
     if a.champagne:
         ch = json.load(open(a.champagne))
         dots(ch["routers"], ch["meta"], out, "agent-traffic", "On our agent traffic")
