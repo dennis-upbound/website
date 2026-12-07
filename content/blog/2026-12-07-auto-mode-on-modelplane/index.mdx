@@ -25,8 +25,8 @@ when it's good enough, a strong one when it isn't.
 [LiteLLM](https://docs.litellm.ai/blog/auto-router-cost-quality-benchmark) each
 offer a version.
 
-Modelplane doesn't have one yet. This is how we built a prototype from parts
-Modelplane already has, and how we chose the router that decides.
+Modelplane doesn't have one yet. This is how we built one from parts it
+already has, and how we chose the router that decides.
 
 {/* AUTO:headline */}
 
@@ -39,9 +39,16 @@ Opus on the public benchmark and on our agent tasks, each with its sample size.
 
 ![Auto mode on Modelplane: an auto router in the gateway sends each request to MiMo or Claude Opus](/blog/auto-mode-on-modelplane/auto-mode.svg)
 
-That's where we ended up. We got there in steps.
+That's where we ended up. We built it in parts:
 
-### A cheap model and a strong one
+1. [Route `auto`](#part-1-route-auto) to a cheap or a strong model.
+2. [Ask a decision model](#part-2-ask-a-decision-model) which one.
+3. [Serve the decision model](#part-3-serve-the-decision-model) like any other model.
+4. [Try it](#part-4-try-it) on requests, then on subagents.
+5. [Learn the threshold](#part-5-learn-the-threshold) from outcomes.
+6. [Measure it](#part-6-measure-it) on a benchmark, end to end and on our own work.
+
+## Part 1: Route `auto`
 
 Every model on Modelplane is a
 [ModelService](https://docs.modelplane.ai/models/model-service/) that the
@@ -57,8 +64,6 @@ Our Claude Code sessions already call the gateway through its
 [Anthropic Messages API](https://docs.modelplane.ai/guides/anthropic-messages-api/),
 so either model can answer them.
 
-### Rewriting `auto`
-
 Auto mode is one rewrite: replace `auto` with `ml-team/mimo` or `ml-team/opus`
 before the gateway routes the request. In Modelplane that belongs in the
 [fleet gateway](https://docs.modelplane.ai/platform/inference-gateway/) as an
@@ -69,10 +74,11 @@ in front of the gateway. Requests that name a model skip it.
 
 An agent sends many requests per conversation. The router picks a model on a
 conversation's first request and pins the conversation to it, so no
-conversation switches models mid-task and its prompt cache stays warm. A conversation too long for
-MiMo's context goes to Opus, and so does one the router fails to decide.
+conversation switches models mid-task and its prompt cache stays warm. A
+conversation too long for MiMo's context goes to Opus, and so does one the
+router fails to decide.
 
-### Asking a decision model
+## Part 2: Ask a decision model
 
 To pick, the router sends the request's text to a
 [decision model](/blog/decision-models-on-modelplane) with one question: does
@@ -103,22 +109,24 @@ the request need a frontier model, or will a small, fast one do?
 
 The answer is a probability per option. For the proof request above,
 `frontier` gets 1.00. Above 0.5 the router picks Opus, otherwise MiMo.
-OpenAI's Decisions API asks gpt-6-luna the same question as a `choice`.
 
-### Serving decision models like any other model
+## Part 3: Serve the decision model
 
 A decision model is a model like any other, so it belongs behind a
 ModelService too. The gateway then handles its keys, metrics and fallbacks, and
 swapping one decision model for another changes the ModelService, not the
-router. The gateway can't route either kind yet
+router. The gateway can't route a hosted or a self-hosted decision model yet
 ([modelplane#720](https://github.com/modelplaneai/modelplane/issues/720)):
 
-- **Hosted:** gpt-6-luna is a ModelEndpoint at OpenAI, set up like Opus.
-  Routing OpenAI's `/v1/decisions` needs Envoy AI Gateway 1.3, where Modelplane
-  installs 1.1, so we run 1.3 ahead of Modelplane.
-- **Self-hosted:** vLLM serves System One beside the OpenAI API. Envoy AI
-  Gateway calls that API `TypeSafe`, and Modelplane needs it as a ModelEndpoint
-  schema before a self-hosted decision model's ModelService can route it.
+- **Hosted:** OpenAI's [Decisions API](https://developers.openai.com/api/docs/guides/decisions)
+  asks gpt-6-luna the same question as a `choice`. It's a ModelEndpoint at
+  OpenAI, set up like Opus. Routing `/v1/decisions` needs Envoy AI Gateway
+  1.3, where Modelplane installs 1.1, so we run 1.3 ahead of Modelplane.
+- **Self-hosted:** vLLM serves decision models through its
+  [System One API](https://github.com/vllm-project/vllm/blob/main/docs/models/structured_decisions_models.md),
+  beside the OpenAI API. Envoy AI Gateway calls that API `TypeSafe`, and
+  Modelplane needs it as a ModelEndpoint schema before a self-hosted decision
+  model's ModelService can route it.
 
 <details>
 <summary>gpt-6-luna as a ModelService</summary>
@@ -163,7 +171,9 @@ spec:
 
 </details>
 
-### Trying it on requests
+## Part 4: Try it
+
+### On requests
 
 As a first check, we sent ten requests through the auto router, some easy,
 such as arithmetic and a rename, and some hard, such as a proof and a rollout
@@ -228,7 +238,7 @@ hedges. Decision times include a port-forward from a laptop to the cluster.
 The [requests and answers](https://github.com/modelplaneai/website/tree/main/bench/auto-mode/examples)
 are in the repo.
 
-### Trying it on subagents
+### On subagents
 
 We want auto mode for [subagents](https://code.claude.com/docs/en/sub-agents)
 first. The main conversation stays on Opus, and the sessions set
@@ -254,13 +264,13 @@ The same runs with the fitted router: running.
 
 {/* /AUTO:takes */}
 
-## Picking a router
+## Part 5: Learn the threshold
 
 Learning where to cut takes requests where we know how both models did. We
 used them to compare routers that learn, from a CPU classifier to a hosted
 decision model. Every router turns a request into signals, such as a category,
 an embedding or answer probabilities. Signals say how hard a request looks,
-not whether the cheap model will get it right. Each router's signals feed the
+not whether the cheap model will get it right. Each router's signals go to the
 same logistic regression, which predicts when the cheap model fails and the
 strong one succeeds. The fine-tuned ModernBERT is trained on that
 prediction end to end instead.
@@ -289,9 +299,8 @@ that knows every outcome bracket them.
 
 ### How we ask a decision model
 
-The prototype asks one question through vLLM's
-[System One API](https://github.com/vllm-project/vllm/blob/main/docs/models/structured_decisions_models.md),
-and gpt-6-luna gets the same question through OpenAI's. Our last post found
+The prototype asks one question through System One, and gpt-6-luna gets the
+same question through OpenAI's API. Our last post found
 that narrow questions beat asking for the decision, so the benchmark's
 decision-model routers ask nine narrow questions, such as whether a request
 needs an exact result or specialist knowledge.
@@ -326,7 +335,7 @@ no probability on our labels. Sent as a JSON object beside the decision-function
 instruction from its model card, it answers our question. We send all the
 decision models the second form.
 
-## Results
+## Part 6: Measure it
 
 ### On a public benchmark
 
@@ -490,7 +499,7 @@ Then auto mode runs inside Modelplane, with no proxy in front.
 - [RouterArena](https://arxiv.org/abs/2510.00202) and LLMRouterBench compare
   routers on shared data.
 
-## Try it
+## Run it yourself
 
 [`bench/auto-mode`](https://github.com/modelplaneai/website/tree/main/bench/auto-mode) holds the auto router and the recipes for each
 decision model and for Opus. It also has the questions, the smoke test and the
