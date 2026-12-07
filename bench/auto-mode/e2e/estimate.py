@@ -1,11 +1,13 @@
 """Opus cost estimate for a run size, from measured per-run token usage (cost.py's per-role split).
 
-    python estimate.py runs/2026-12-07/*.eval --proxy-logs 'runs/2026-12-07/proxy-*.jsonl' [--tasks 50 --epochs 3]
+    python estimate.py results/plumbing-2026-12-07/rows.jsonl [--tasks 50 --epochs 3]
+    python estimate.py logs/.../*.eval --proxy-logs 'logs/.../proxy-*.jsonl'   # or from raw logs
 
 Takes the mean main, subagent and small-fast tokens per run over every Claude Code run given, and prices
-one arm's run with main = ml-team/opus: `opus` puts subagents on Opus, `mimo` on MiMo, and `auto` lies
-between them (all subagents on MiMo, all on Opus). Small-fast calls stay on MiMo. The usage comes from
-runs with MiMo as main, through a gateway that reports no prompt caching, so input is priced uncached.
+each arm's run with main = ml-team/opus: subagent tokens go to Opus at the arm's share (sub-opus 100%,
+sub-mimo 0%, sub-auto-low 30%, sub-auto-high 50%, the targets) and to MiMo otherwise. Small-fast calls
+stay on MiMo. The usage comes from runs with MiMo as main, through a gateway that reports no prompt
+caching, so Opus input is priced two ways: all uncached (upper) and all as cache reads (lower).
 """
 import argparse, glob, json
 from collections import defaultdict
@@ -33,6 +35,9 @@ def main():
     recs = [r for f in glob.glob(a.proxy_logs) for r in map(json.loads, open(f)) if "kind" in r]
     rows = []
     for path in a.evals:
+        if path.endswith(".jsonl"):  # cost.py's rows, as committed under results/
+            rows += [json.loads(line) for line in open(path)]
+            continue
         log = read_eval_log(path)
         arm = log.eval.task_args.get("arm", "sub-mimo")
         if arm in ARMS:
@@ -42,15 +47,21 @@ def main():
         for role, toks in r["by_role"].items():
             for k, v in toks.items(): per[role][k] += v / len(rows)
     n = a.tasks * a.epochs
-    base = usd(per["main"], OPUS) + usd(per["fast"], MIMO)
-    arms = {"opus": base + usd(per["sub"], OPUS), "mimo": base + usd(per["sub"], MIMO)}
-    print(f"runs measured={len(rows)} timed_out={sum(r['cc_exit'] == 124 for r in rows)}")
+    cached = lambda t: {**t, "cache_read": t.get("cache_read", 0) + t.get("input", 0), "input": 0}
+    print(f"runs measured={len(rows)} timed_out={sum(r['cc_exit'] == 124 for r in rows)} "
+          f"with_subagents={sum(r['subagent_convs'] > 0 for r in rows)}")
     print("mean tokens per run: " + "; ".join(f"{role} in={t['input']:.0f} out={t['output']:.0f}" for role, t in per.items() if t))
-    print(f"size {a.tasks} tasks x {a.epochs} epochs = {n} runs per arm, main = {OPUS}")
-    for arm, c in arms.items():
-        print(f"  {arm}: ${c:.3f}/run, ${c * n:.0f} per arm")
-    print(f"  auto: ${arms['mimo'] * n:.0f} to ${arms['opus'] * n:.0f} per arm (subagents all MiMo .. all Opus)")
-
+    print(f"size {a.tasks} tasks x {a.epochs} epochs = {n} runs per arm, main = {OPUS}; "
+          f"$ uncached (upper) .. every input token a cache read (lower)")
+    total = [0.0, 0.0]
+    for arm, share in (("sub-opus", 1.0), ("sub-mimo", 0.0), ("sub-auto-low", 0.3), ("sub-auto-high", 0.5)):
+        lo_hi = []
+        for f in (cached, lambda t: t):
+            sub = share * usd(f(per["sub"]), OPUS) + (1 - share) * usd(per["sub"], MIMO)
+            lo_hi.append((usd(f(per["main"]), OPUS) + usd(per["fast"], MIMO) + sub) * n)
+        total = [total[0] + lo_hi[0], total[1] + lo_hi[1]]
+        print(f"  {arm} (subagents {share:.0%} Opus): ${lo_hi[0]:.0f} .. ${lo_hi[1]:.0f}")
+    print(f"  all four arms: ${total[0]:.0f} .. ${total[1]:.0f}")
 
 if __name__ == "__main__":
     main()

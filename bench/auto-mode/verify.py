@@ -9,6 +9,7 @@
    Render the nines charts twice and require complete, identical tables.
 2. Check every benchmark number the post states in prose against results/, and that every AUTO slot
    in the post is one fill.py or a hand edit fills and holds a result, not a placeholder.
+   Rerun projection/project.py from projection/data/ and require a byte-identical results/projection.json.
 3. Privacy: with CHAMPAGNE_DIR set (our private agent-traffic data), require that no prompt or output
    from it appears anywhere in this website repo.
 Exit status 1 on any failure; unverifiable claims are listed but don't fail.
@@ -46,6 +47,20 @@ def rerun():
         for f in files:
             out = tmp / "results" / f
             check(out.exists() and out.read_bytes() == (RES / f).read_bytes(), f"{script} reruns to the committed results/{f}")
+    shutil.rmtree(tmp)
+
+
+def projection():
+    """Rerun projection/project.py from its data/ in a scratch copy; the output must match results/projection.json."""
+    import shutil, tempfile
+    tmp = pathlib.Path(tempfile.mkdtemp())
+    shutil.copytree(HERE / "projection", tmp / "projection", ignore=shutil.ignore_patterns("__pycache__"))
+    (tmp / "results").mkdir()
+    r = subprocess.run(["uv", "run", "-q", "projection/project.py"], cwd=tmp, stdout=subprocess.DEVNULL, stderr=subprocess.PIPE, text=True)
+    check(r.returncode == 0, "projection/project.py runs" + ("" if r.returncode == 0 else ": " + r.stderr[-300:]))
+    out = tmp / "results" / "projection.json"
+    check(out.exists() and out.read_bytes() == (RES / "projection.json").read_bytes(),
+          "projection/project.py reruns to the committed results/projection.json")
     shutil.rmtree(tmp)
 
 
@@ -168,6 +183,7 @@ def charts():
 
 def main():
     rerun()
+    projection()
     charts()
     claims()
     slots()
