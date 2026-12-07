@@ -31,8 +31,8 @@ MiMo-V2.6-Flash, and the decision model the router asks are ordinary
 ModelDeployments. Claude Opus 5.5 is a ModelService backed by Anthropic's API.
 The gateway routes all three by name, and a small auto router picks the name.
 
-Routing quality decides whether auto mode saves money, so we compared routers.
-On a CPU we tried prompt features, an embedding, the classifier in
+How well the router predicts decides whether auto mode saves money without
+losing quality, so we compared routers. On a CPU we tried prompt features, an embedding, the classifier in
 [vLLM Semantic Router](https://github.com/vllm-project/semantic-router), and a
 ModernBERT classifier fine-tuned on our data. On one GPU we tried decision
 models: karpo-decision from 0.8B to 26B, OTel-2.0-Decision-26B from
