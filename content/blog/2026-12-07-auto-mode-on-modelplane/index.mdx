@@ -44,8 +44,10 @@ to 26B,
 [OTel-2.0-Decision-26B](https://huggingface.co/farbodtavakkoli/OTel-2.0-Decision-26B-A4B-4bit)
 from [our last post](/blog/decision-models-on-modelplane), Semantic Router's
 [d3](https://huggingface.co/vllm-sr/d3), and NVIDIA's
-[Nemotron decision models](TBD) on release day. We scored them on a public
-benchmark and on our own agents' subagent tasks.
+[Nemotron decision models](TBD) on release day. Hosted, OpenAI's
+[Decisions API](https://developers.openai.com/api/docs/guides/decisions) with
+gpt-6-luna. We scored them on a public benchmark and on our own agents'
+subagent tasks.
 
 TBD: the result in two or three sentences, including where it lost.
 
@@ -145,6 +147,7 @@ prediction instead.
 | Classifier | Semantic Router | Its ModernBERT category and embedding | CPU |
 | Trained classifier | Fine-tuned ModernBERT | The request text | CPU |
 | Decision model | karpo, OTel, d3, Nemotron | Answer probabilities for our questions | One GPU |
+| Hosted decision model | OpenAI gpt-6-luna | The same questions through the Decisions API | OpenAI, billed per token |
 | Large model | A chat model (TBD which) | The same questions in a chat prompt | Several GPUs |
 
 Random routing, which
@@ -178,8 +181,9 @@ of expert time.
 
 </details>
 
-We compare that with asking for the decision directly, as the prototype does,
-and in a few other forms. karpo reads a request's questions together, so its
+We compare that with asking for the decision directly, as the prototype does.
+We ask each decision model the direct question as a yes/no, as a choice
+between small and frontier, and as a score from trivial to frontier. karpo reads a request's questions together, so its
 direct answer shifts when asked alongside the narrow questions (0.93 against
 0.78 alone for the nil-pointer fix). The direct question gets its own request.
 
@@ -239,7 +243,8 @@ TBD: deployed on day 0, the same questions, results.
 We reran subagent tasks from our own agents whose outcome a script can check,
 three times on MiMo and once on Opus, each in a fresh worktree. MiMo's quality
 on a task is the share of its runs that passed. Routers learn on some tasks
-and are tested on the rest, split by session. The prompts stay on our cluster.
+and are tested on the rest, split by session. The prompts stay on our cluster,
+so the hosted router isn't scored here.
 
 TBD (task count). The set is small and from one team: read it for direction.
 
