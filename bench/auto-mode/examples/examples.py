@@ -18,8 +18,10 @@ DIRECT = {"type": "choice", "instructions": "Which model should answer this requ
 def ask(url: str, request: str) -> dict:
     qs = {k: {"type": "noul", "instructions": v} for k, v in QUESTIONS.items()} | {"direct": DIRECT}
     body = {"model": "", "state": {"request": request}, "questions": qs, "chat_template_kwargs": {"enable_thinking": False}}
-    models = json.load(urllib.request.urlopen(url.replace("/v1/systemone", "/v1/models"), timeout=10))
-    body["model"] = models["data"][0]["id"]
+    try:  # vLLM lists its model; karpo's server takes any name
+        body["model"] = json.load(urllib.request.urlopen(url.replace("/v1/systemone", "/v1/models"), timeout=10))["data"][0]["id"]
+    except Exception:
+        body["model"] = "decision"
     r = urllib.request.urlopen(urllib.request.Request(url, json.dumps(body).encode(), {"Content-Type": "application/json"}), timeout=120)
     a = json.load(r)["answers"]
     return {k: (a[k]["noul"] if k != "direct" else a[k]["probabilities"]["frontier"]) for k in qs}

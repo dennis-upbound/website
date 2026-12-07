@@ -18,3 +18,6 @@ It lives here while the post is in draft.
   ```
 
   The fonts are Inter and Outfit, both under the SIL Open Font License.
+- `examples/` holds the smoke test: ten requests fixed before any run
+  (`examples.yaml`), the script that asks a decision model every question about
+  each (`uv run examples/examples.py NAME=URL ...`), and its answers.

@@ -113,6 +113,33 @@ so sampling settings leave the probabilities alone. karpo-decision scores
 options with a readout layer instead of generating text, so it runs on its own
 server, one request at a time per GPU.
 
+### A smoke test
+
+Before the benchmark we wrote ten requests, then asked OTel and
+karpo-decision 4B every question about each one. This table shows P(frontier)
+from the direct question:
+
+| Request | OTel 26B | karpo 4B |
+|---|---|---|
+| What is 17 times 23? | 0.00 | 0.02 |
+| Rename a variable in a two-line script | 0.00 | 0.01 |
+| Summarize a paragraph in one sentence | 0.00 | 0.02 |
+| Write a regex for US ZIP codes | 0.00 | 0.12 |
+| SQL for each region's top 3 customers | 0.95 | 0.15 |
+| "Make the dashboard better." | 1.00 | 0.61 |
+| Find and fix an intermittent nil pointer, then run the tests | 1.00 | 0.93 |
+| Prove every finite integral domain is a field | 1.00 | 0.90 |
+| Move duplicated retry logic into one package and update the tests | 1.00 | 0.96 |
+| Plan a zero-downtime GPU migration for 40 deployments | 1.00 | 0.97 |
+
+The models agree on the clear cases and split on the SQL query and the vague
+request. OTel answers almost everything with 0 or 1, including some narrow
+questions it gets wrong: it says renaming a variable in a two-line script needs
+changes in more than one place. karpo hedges more. The
+[full answers](https://github.com/modelplaneai/website/tree/main/bench/auto-mode/examples)
+cover all nine questions. A handful of requests shows what the signals look
+like. The benchmark measures whether they route well.
+
 ## The benchmark
 
 [LLMRouterBench](https://arxiv.org/abs/2601.07206) records how 33 models did on
