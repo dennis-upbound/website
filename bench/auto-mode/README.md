@@ -21,3 +21,7 @@ It lives here while the post is in draft.
 - `examples/` holds the smoke test: ten requests fixed before any run
   (`examples.yaml`), the script that asks a decision model every question about
   each (`uv run examples/examples.py NAME=URL ...`), and its answers.
+- `proxy/` is the router as a local Anthropic Messages proxy: `model: auto`
+  goes to the cheap or strong model after one System One request, pinned per
+  conversation, with the strong model as the fallback. The post's Claude Code
+  run used it.
