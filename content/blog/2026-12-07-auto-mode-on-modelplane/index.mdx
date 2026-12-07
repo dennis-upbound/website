@@ -36,7 +36,9 @@ on one pair of models and 42% against 16% on the other. Keeping 99% saves 3%
 at most, and our samples can't show 99.9%. Off the shelf, the decision models
 don't beat Semantic Router's trained classifier. An oracle saves 61 to 70%, so
 fine-tuning a decision model on these outcomes is our next experiment.
-SWE-bench Verified is running.
+SWE-bench Verified is running. Past 90%, more has to come from checking the
+cheap model's answer and retrying. A perfect check keeps everything and still
+saves about 17 to 18%.
 
 {/* /AUTO:headline */}
 
@@ -77,19 +79,9 @@ mode. 200 SWE-bench Verified tasks got the same answers scored alone and 32 at
 a time, shuffled. A shared pin store, if enabled, covers a fallback on one
 replica.
 
-The pin is also why routing pays where it does. Switching models mid-conversation
-throws away the prompt cache, and once a conversation is underway most of its
-input is cache reads, which Opus bills at $0.20 per million tokens against $4
-for fresh input. What auto mode saves is output and the fresh input each turn
-adds. That favours short, output-heavy work such as subagents and one-shot tasks
-over long interactive sessions.
-
 A conversation too long for MiMo goes to Opus, even partway through. So does
 one the router doesn't answer within 5 seconds, up to an hourly Opus spend cap
-per proxy replica. Keeping a conversation on the engine replica with its cache
-needs
-[session affinity](https://github.com/modelplaneai/modelplane/issues/693),
-which Modelplane is designing.
+per proxy replica.
 
 ### Ask a decision model
 
@@ -197,10 +189,6 @@ The
 [requests and answers](https://github.com/modelplaneai/website/tree/main/bench/auto-mode/examples)
 are in the repo.
 
-We want auto mode for [subagents](https://code.claude.com/docs/en/sub-agents)
-first, and a main session can opt in the same way for short tasks. By default
-the main conversation stays on Opus, and sessions set
-[`CLAUDE_CODE_SUBAGENT_MODEL=auto`](https://code.claude.com/docs/en/model-config).
 We also wired in OpenAI's gpt-6-luna through its hosted
 [Decisions API](https://developers.openai.com/api/docs/guides/decisions), whose
 50 requests a day are too few to benchmark.
@@ -386,6 +374,40 @@ subagent. Semantic Router's classifier on a CPU is the comparison.
 Cost per request, the break-even request rate and the added latency: running.
 
 {/* /AUTO:cost */}
+
+## Practical considerations
+
+We use auto mode for
+[subagents](https://code.claude.com/docs/en/sub-agents) first. The main agent
+reviews what a subagent returns, so it can catch a bad answer and rerun the
+task. Sessions set
+[`CLAUDE_CODE_SUBAGENT_MODEL=auto`](https://code.claude.com/docs/en/model-config)
+and the main conversation stays on Opus. A main session can opt in the same way
+for short tasks.
+
+Pinning each conversation to one model limits where routing pays. Switching models
+mid-conversation throws away the prompt cache, and once a conversation is
+underway most of its input is cache reads, which Opus bills at $0.20 per
+million tokens against $4 for fresh input. What auto mode saves is output and
+the fresh input each turn adds. That favours short, output-heavy work such as
+subagents over long interactive sessions. Keeping a conversation on the engine
+replica with its cache needs
+[session affinity](https://github.com/modelplaneai/modelplane/issues/693),
+which Modelplane is designing.
+
+Past 90%, routing alone saves little, and the rest has to come from checking
+the cheap model's answer and retrying. A regression then needs both a routing
+miss and a check miss, and their rates multiply. The perfect-verifier cascade in
+the results bounds this. It never regresses and saves 18% and 17% on the two
+pairs. Decision models can help on both sides of the cheap call. Before it,
+calibrated questions cover whether a failure can be caught cheaply and whether
+a retry is safe. After it, a question covers whether the task succeeded. The retry
+threshold uses the same 95% upper bound as routing. That's what we measure
+next, and we have no results for it yet.
+
+Latency comes from the decision call, once per subagent (see
+[Router cost](#router-cost)), with a median of 308ms for OTel-Decision in the
+smoke test. A retry adds a second run of the task.
 
 ## Caveats
 
