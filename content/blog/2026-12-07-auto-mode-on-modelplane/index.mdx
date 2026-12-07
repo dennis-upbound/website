@@ -356,9 +356,9 @@ We wrote the rules down before testing:
   Semantic Router, and better than random.
 - Anything else is exploratory.
 
-Our OpenAI account allows 50 gpt-6-luna requests a day. So gpt-6-luna answers
-only the direct question, unfitted, on a seeded sample of test items that grows
-by 48 a day, and the other routers are scored on the same sample beside it.
+gpt-6-luna is rate limited to 50 requests a day, so it only answers the direct
+question, on a smaller sample of the test set. We score the other routers on
+the same sample to compare.
 
 {/* AUTO:benchmark */}
 
