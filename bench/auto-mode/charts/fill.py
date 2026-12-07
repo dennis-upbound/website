@@ -133,7 +133,7 @@ def asking(pub):
         direct = [v for f, v in forms.items() if f.startswith("direct")]
         for f, v in forms.items():
             assert any(v["lo"] <= d["hi"] and d["lo"] <= v["hi"] for d in direct), f"{model} {f} separates from the direct question"
-    return ("No way of asking clearly beats the direct question. On the test split, every form's 90% interval "
+    return ("No way of asking is clearly better than the direct question. On the test split, every form's 90% interval "
             "overlaps a direct question's, for karpo 4B and for OTel-Decision 26B.")
 
 
@@ -156,7 +156,7 @@ def ladder(pub):
         assert all(len({round(v["saving"], 6) for v in r["rows"]["cascade"]["targets"].values()}) == 1 for r in runs)
         out += ["", f"A cascade that tries the cheap model on every request, checks the answer with a perfect verifier and "
                 f"escalates on a failed check saves {' and '.join(f'{v:.0%}' for v in sv)} at every target, because it never "
-                f"regresses. It is a bound on what verification could buy, not a router we ran."]
+                f"regresses. We did not run it. It bounds what verification could buy."]
     return "\n".join(out)
 
 
@@ -207,7 +207,7 @@ def main():
         t = fill(t, "benchmark", benchmark(pub))
         t = fill(t, "chart-curves", image("results", "Saving at 90% kept for each router on both benchmark pairs, 1,598 and 9,095 items, with 90% intervals, filled where the router meets the target, Random in red and the Oracle as a line per pair")
                  + "\n\n<details>\n<summary>Cost against quality curves</summary>\n\n"
-                 + image("pareto", "Share of the strong model's passes kept, on a log scale, against cost for karpo 4B and Semantic Router with 90% bootstrap bands, and Random, each with its operating point and saving at 90% kept, plus Always cheap, Always strong and Oracle")
+                 + image("pareto", "Share of the strong model's passes kept, on a log scale, against cost for karpo 4B and Semantic Router with 90% bootstrap bands, and Random. Dots mark each line's point at 90% kept. Diamonds mark the reference points.")
                  + "\n\n</details>")
         t = fill(t, "chart-saving", ladder(pub))
         t = fill(t, "table-public", nines_table(pub))

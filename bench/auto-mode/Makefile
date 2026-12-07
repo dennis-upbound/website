@@ -20,6 +20,8 @@ sync:
 
 verify:
 	CHAMPAGNE_DIR="$(CHAMPAGNE_DIR)" uv run -q verify.py
+	@# Vale's config skips .mdx, so lint a .md copy of the post
+	t=$$(mktemp -d) && cp ../../content/blog/2026-12-07-auto-mode-on-modelplane/index.mdx $$t/post.md && vale --config $(HOME)/.config/vale-ai-tells/.vale.ini $$t/post.md
 
 projection:
 	uv run -q projection/project.py

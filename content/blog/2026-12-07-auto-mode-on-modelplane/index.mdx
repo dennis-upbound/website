@@ -402,8 +402,11 @@ the results bounds this. It never regresses and saves 18% and 17% on the two
 pairs. Decision models can help on both sides of the cheap call. Before it,
 calibrated questions cover whether a failure can be caught cheaply and whether
 a retry is safe. After it, a question covers whether the task succeeded. The retry
-threshold uses the same 95% upper bound as routing. That's what we measure
-next, and we have no results for it yet.
+threshold uses the same 95% upper bound as routing. Live, a Claude Code
+[`SubagentStop` hook](https://code.claude.com/docs/en/hooks) can run the check
+when a subagent returns. On a fail it moves the conversation's pin to Opus and
+blocks the stop with the reason, so the subagent carries on with Opus and the
+failure in view. That's what we measure next, and we have no results for it yet.
 
 Latency comes from the decision call, once per subagent (see
 [Router cost](#router-cost)), with a median of 308ms for OTel-Decision in the
