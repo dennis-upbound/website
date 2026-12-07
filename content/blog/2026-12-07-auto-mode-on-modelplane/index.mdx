@@ -63,9 +63,8 @@ are the same for all of them. Only the signals differ.
 | Features | Prompt features | Length, code blocks, tool mentions, turns | CPU |
 | Embedding | BGE | A frozen BGE embedding of the request | CPU |
 | Classifier | Semantic Router | Its ModernBERT category and embedding | CPU |
-| Decision model | Semantic Router d3 | Our questions, asked of Semantic Router's own decision model | One GPU |
-| Decision model | karpo, OTel, Nemotron | Answers to yes or no questions about the request | One GPU |
-| Large model | Large model | The same questions, asked of a large open model | Several GPUs |
+| Decision model | karpo, OTel, Nemotron, Semantic Router d3 | Probabilities for its answers to our questions about the request | One GPU |
+| Large model | A general chat model (TBD which), not trained for decisions | The same questions in an ordinary chat prompt | Several GPUs |
 
 We also show two references that aren't routers: random routing, which
 [many routers fail to beat](https://arxiv.org/abs/2610.02762), and an oracle
