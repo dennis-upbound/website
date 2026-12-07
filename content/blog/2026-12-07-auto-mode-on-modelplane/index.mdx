@@ -16,67 +16,70 @@ draft: true
 {/* DRAFT. Every number marked TBD comes from the committed bench. Pipeline hash: TBD. */}
 
 Most requests an agent sends don't need the strongest model. Auto mode lets a
-caller send `model: auto` and leave the choice to the platform: each request
-goes to a cheap model when that's good enough and to a strong one when it
-isn't. The hard part is knowing which requests are which before you send them.
+caller send `model: auto` and leaves the choice to the platform: a cheap model
+when it's good enough, a strong one when it isn't. The hard part is telling
+which is which before the request runs.
 [Cursor](https://cursor.com/guides/model-routing),
 [OpenRouter](https://openrouter.ai/blog/announcements/model-router-benchmarks/),
 [Cloudflare](https://blog.cloudflare.com/auto-router/) and
 [LiteLLM](https://docs.litellm.ai/blog/auto-router-cost-quality-benchmark) each
-offer a version of it.
+offer a version.
 
-We prototyped auto mode on Modelplane, routing between GLM-5.3 and Claude Opus
-5.5. For the router we compared the classifier in
+Modelplane doesn't have an auto mode. We built a draft of one from parts
+Modelplane already has, to show how you could build your own. Every model, the
+router model included, is an ordinary ModelDeployment, and a small router
+service hooks into the gateway. The draft routes between GLM-5.3 and Claude
+Opus 5.5. We compared routers: the classifier in
 [vLLM Semantic Router](https://github.com/vllm-project/semantic-router), an
-embedding, and the decision models from
-[our last post](/blog/decision-models-on-modelplane) at sizes from 0.8B to 26B,
-plus NVIDIA's new [Nemotron decision models](TBD) on the day they came out.
+embedding, the decision models from
+[our last post](/blog/decision-models-on-modelplane) from 0.8B to 26B, and
+NVIDIA's [Nemotron decision models](TBD) on release day.
 
 TBD: the result in two or three sentences, including where it lost.
 
-## How auto mode works
+## The draft
 
 ![Auto mode on Modelplane: a router in the gateway sends each request to GLM or Claude Opus](/blog/auto-mode-on-modelplane/auto-mode.svg)
 
-The router runs inside Modelplane's fleet gateway as an
+The router is a small service we wrote, plugged into Modelplane's fleet gateway
+as an
 [Envoy external processor](https://www.envoyproxy.io/docs/envoy/latest/configuration/http/http_filters/ext_proc_filter),
-where vLLM Semantic Router also runs. For each request with `model: auto`, the
-router asks its router model whether the cheap model will be good enough, then
-rewrites the model name to GLM or Opus. The gateway routes the request as if
-the caller had named that model.
+the same hook vLLM Semantic Router uses. For a
+request with `model: auto`, it asks a router model whether GLM will be good
+enough and rewrites the model name to GLM or Opus. The gateway then routes the
+request as if the caller had named that model.
 
-The router model is an ordinary ModelDeployment, served next to GLM. Requests
-that name a model skip the router. If the router fails or is slow, the request
-goes to Opus. A router outage costs money, not quality.
+The router model is an ordinary ModelDeployment next to GLM. Requests that name
+a model skip the router. If the router fails or times out, the request goes to
+Opus. An outage costs money, and quality holds.
 
 ## Types of routers we tried
 
-Every router looks at the request and produces a few signals: a category, a
-yes or no answer, a score. On their own, those signals say how hard a request
-is, not whether GLM will get it right. So for each router we
-learned, from requests where we know how GLM and Opus both did, how its signals
-predict that GLM fails and Opus succeeds. The learning step and the examples
-are the same for all of them. Only the signals differ.
+Each router turns a request into signals: a category, an embedding, answer
+probabilities. Signals say how hard a request looks, not whether GLM will
+pass it. So for every router we fit the same small model on the same labeled
+requests, predicting from its signals when GLM fails and Opus succeeds. Only
+the signals differ.
 
-| Type | Router | What it looks at | Runs on |
+| Type | Router | Signals | Runs on |
 |---|---|---|---|
 | Features | Prompt features | Length, code blocks, tool mentions, turns | CPU |
 | Embedding | BGE | A frozen BGE embedding of the request | CPU |
 | Classifier | Semantic Router | Its ModernBERT category and embedding | CPU |
-| Decision model | karpo, OTel, Nemotron, Semantic Router d3 | Probabilities for its answers to our questions about the request | One GPU |
-| Large model | A general chat model (TBD which), not trained for decisions | The same questions in an ordinary chat prompt | Several GPUs |
+| Decision model | karpo, OTel, Nemotron, Semantic Router d3 | Answer probabilities for our questions | One GPU |
+| Large model | A general chat model (TBD which), not trained for decisions | The same questions in a chat prompt | Several GPUs |
 
-We also show two references that aren't routers: random routing, which
+For reference we also show random routing, which
 [many routers fail to beat](https://arxiv.org/abs/2610.02762), and an oracle
-that knows every outcome in advance, which shows the most routing could save.
+that knows every outcome, which shows the most routing could save.
 
 ### Asking a decision model
 
-Decision models answer typed questions about a piece of text with a probability
-for every option, through vLLM's System One API (`/v1/systemone`). One request
-carries the text and all the questions, and the model reads the text once. Our
-last post found that asking the narrow questions behind a decision beat asking
-for the decision. Here those questions are:
+A decision model answers typed questions about a text with a probability for
+each option, through vLLM's System One API (`/v1/systemone`). One request
+carries the text and every question, and the model reads the text once. Our
+last post found that narrow questions beat asking for the decision, so these
+are the questions:
 
 | Key | Question |
 |---|---|
@@ -90,41 +93,35 @@ for the decision. Here those questions are:
 | `underspecified` | Is this request ambiguous or missing information, so that the answer needs judgment about what is wanted? |
 | `expert_time` | Would a skilled expert need more than ten minutes to do this well? |
 
-Against these we asked for the decision directly, as a choice between a small,
-fast model and a frontier model. Other ways of asking we tried:
+We compared them with asking directly:
 
+- A choice between a small, fast model and a frontier model.
 - The same choice with the options named GLM and Opus.
 - A difficulty score from trivial to expert.
-- A task category, the decision-model counterpart of Semantic Router's
-  categories.
+- A task category, like Semantic Router's.
 
-We tried karpo-decision from 0.8B to 26B, OTel-2.0-Decision-26B-A4B from our
-last post, Semantic Router's d3, and Nemotron. OTel and d3 run on vLLM 0.34,
-which serves System One natively, with
+OTel and d3 run on vLLM 0.34, which serves System One natively, with
 [raw logprobs](https://github.com/vllm-project/vllm/blob/main/docs/models/structured_decisions_models.md)
-so sampling settings don't reshape the probabilities, and prefix caching so the
-shared instructions are read once. karpo-decision scores every option through a
-readout layer in one forward pass instead of generating an answer, so it runs
-on its own server from the karpo-decision repo, one request at a time per GPU.
+so sampling settings leave the probabilities alone. karpo-decision scores
+options with a readout layer instead of generating text, so it runs on its own
+server, one request at a time per GPU.
 
 ## The benchmark
 
-[LLMRouterBench](https://arxiv.org/abs/2601.07206) records how 33 models did
-on over 400,000 items from 21 datasets. We took the pair in its pool closest to
-GLM and Opus (TBD: names) and dropped MMLU-Pro, because Semantic Router's
-classifier learned its categories from it. A 60/20/20 split of the rest gives
-train, validation and test sets, with at least 2,000 test items. Every router
-learns on train and is tuned on validation. Test is opened once. Intervals come from a
-paired bootstrap over the test items.
+[LLMRouterBench](https://arxiv.org/abs/2601.07206) records how 33 models did on
+over 400,000 items from 21 datasets. We used its pair closest to GLM and Opus
+(TBD: names) and dropped MMLU-Pro, which Semantic Router's classifier trained
+on. The rest splits 60/20/20 into train, validation and test, with at least
+2,000 test items, and we opened test once. Intervals come from a paired
+bootstrap.
 
 {/* AUTO:benchmark */}
 
 {/* /AUTO:benchmark */}
 
-We score each router by what it costs to recover 80% of the quality gap
-between always using the cheap model and always using the strong one, the
-measure [RouteLLM](https://arxiv.org/abs/2406.18665) uses. The router's own
-serving cost counts.
+The score is the cost to recover 80% of the quality gap between always-GLM and
+always-Opus, the measure from [RouteLLM](https://arxiv.org/abs/2406.18665),
+including the router's own serving cost.
 
 ## Results
 
@@ -159,9 +156,9 @@ TBD: deployed on day 0, the same questions, results.
 
 ## On our own agent traffic
 
-Each benchmark item is one question with one right answer. A subagent instead
-gets a task and works through it over many steps, and auto mode picks the
-model for the whole subagent from its task prompt.
+A benchmark item is one question with one right answer. A subagent works
+through a task over many steps, and auto mode picks its model once, from the
+task prompt.
 
 We collected subagent tasks from our own agents whose outcome a script can
 check, such as a test suite passing. We reran each task in a fresh worktree,
@@ -183,20 +180,18 @@ direction.
 
 ## What it costs to run
 
-A router has to save more than it costs. For each GPU router we
-measured GPU-seconds per request with the GPU 10% and 50% busy, priced at TBD
-per GPU-hour. From that follows the request rate above which its savings exceed
-its cost. For comparison, we ran
-Semantic Router's classifier on a CPU pod.
+A router has to save more than it costs. For each GPU router we measured
+GPU-seconds per request with the GPU 10% and 50% busy, priced at TBD per
+GPU-hour, and the request rate where its savings overtake its cost. Semantic
+Router's classifier ran on a CPU pod for comparison.
 
 TBD: the numbers.
 
 ## Caveats
 
-- The decision models may have seen these benchmark datasets in training, and
-  possibly LLMRouterBench itself. The CPU routers learned only from our train
-  split.
-- The benchmark pair is the closest LLMRouterBench has, not GLM and Opus.
+- The decision models may have seen these datasets, or LLMRouterBench itself,
+  in training. The CPU routers saw only our train split.
+- The benchmark pair is the nearest match to GLM and Opus, not the pair itself.
 - The agent traffic is small and from one team.
 - Every router learns one model pair. Swap GLM or Opus and you refit it.
 - karpo-decision's server is a prototype.
@@ -217,7 +212,6 @@ routers on shared data.
 
 ## Try it
 
-The ModelDeployment recipes for each decision model, the question list and the
-chart code are in
+The decision model recipes, the questions and the chart code are in
 [`bench/auto-mode`](https://github.com/modelplaneai/website/tree/main/bench/auto-mode).
 TBD: the bench script.
