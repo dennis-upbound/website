@@ -85,7 +85,8 @@ Without shared state, every proxy replica sends the same question about the
 same text and gets the same pin. That needs the decision
 model to score a request the same way whatever it's batched with, which is what
 vLLM's [batch invariance](https://docs.vllm.ai/en/stable/features/batch_invariance/)
-mode is for, and a script counts the decisions that flip without it. A fallback
+mode is for. Scored one at a time and then 32 at a time in shuffled order, 200
+SWE-bench Verified tasks got the same answer from OTel-Decision both times. A fallback
 on one replica breaks the match, so an optional shared pin store keeps the
 first replica's choice.
 

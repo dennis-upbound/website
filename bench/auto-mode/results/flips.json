@@ -1,0 +1,7 @@
+{
+ "what": "Decisions that change when OTel-Decision 26B scores the same first requests one at a time and then 32 at a time in shuffled order",
+ "inputs": "first 200 problem statements of princeton-nlp/SWE-bench_Verified test, revision c104f840cc67f8b6eec6f759ebc8b2693d585d4a, as {kind: decision, input} lines",
+ "command": "SYSTEMONE_URL=<decision model>/v1/systemone SYSTEMONE_MODEL=ml-team/otel-decision-26b-a4b python3 proxy/flips.py inputs.jsonl --n 200 --concurrency 32",
+ "date": "2026-12-07",
+ "result": {"requests": 200, "flips": 0, "answers_differ": 0, "max_abs_dp": 0.0, "threshold": 0.5}
+}
