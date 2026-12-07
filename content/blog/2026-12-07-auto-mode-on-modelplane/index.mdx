@@ -102,6 +102,10 @@ last post, and Nemotron. TBD: one line on how each is served.
 TBD: [LLMRouterBench](https://arxiv.org/abs/2601.07206), every dataset except
 MMLU-Pro, the model pair closest to GLM and Opus, train/validation/test sizes.
 
+{/* AUTO:benchmark */}
+
+{/* /AUTO:benchmark */}
+
 We score each router by what it costs to recover 80% of the quality gap
 between always using the cheap model and always using the strong one, the
 measure [RouteLLM](https://arxiv.org/abs/2406.18665) uses. The router's own
@@ -109,14 +113,30 @@ serving cost counts.
 
 ## Results
 
-TBD: cost-vs-quality chart.
+{/* AUTO:chart-curves */}
 
-TBD: a table of each router's cost at 80% gap recovered, with 95% intervals.
+{/* /AUTO:chart-curves */}
+
+{/* AUTO:chart-cost80 */}
+
+{/* /AUTO:chart-cost80 */}
+
+{/* AUTO:table-public */}
+
+{/* /AUTO:table-public */}
 
 TBD: the narrow questions against the direct question, and the other ways of
 asking.
 
+{/* AUTO:chart-asking */}
+
+{/* /AUTO:chart-asking */}
+
 TBD: decision model sizes as a curve.
+
+{/* AUTO:chart-sizes */}
+
+{/* /AUTO:chart-sizes */}
 
 ## Nemotron
 
@@ -126,6 +146,14 @@ TBD: deployed on day 0, the same questions, results.
 
 TBD: about N subagent tasks from our own agents, each rerun on GLM and Opus and
 graded by its checks. Direction and intervals, not a verdict.
+
+{/* AUTO:chart-agent */}
+
+{/* /AUTO:chart-agent */}
+
+{/* AUTO:table-agent */}
+
+{/* /AUTO:table-agent */}
 
 ## What it costs to run
 
