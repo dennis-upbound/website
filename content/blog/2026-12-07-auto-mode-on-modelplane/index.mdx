@@ -1,6 +1,6 @@
 ---
-title: "Prototyping Auto Mode on Modelplane: Semantic Router, Decision Models and More"
-description: "A prototype of auto mode on Modelplane: model: auto sends each request to MiMo or Claude Opus, and we compare the routers that decide."
+title: "Prototyping Auto Mode on Modelplane with Decision Models as ModelServices"
+description: "A prototype of auto mode on Modelplane, with decision models behind ModelServices like any other model. model: auto sends each request to MiMo or Claude Opus, and we compare the routers that decide."
 date: "2026-12-07"
 authors:
   - name: "Dennis Ramdass"
@@ -25,8 +25,9 @@ when it's good enough, a strong one when it isn't.
 offer a version.
 
 Modelplane doesn't have an auto mode, so we built a prototype from parts it
-already has. Both answering models are
-[ModelServices](https://docs.modelplane.ai/models/model-service/) that the
+already has. We also put decision models behind ModelServices, hosted or
+self-hosted. Every model is a
+[ModelService](https://docs.modelplane.ai/models/model-service/) that the
 [gateway routes](https://docs.modelplane.ai/models/routing/) by name, and a
 small auto router picks the name:
 
@@ -34,22 +35,27 @@ small auto router picks the name:
 |---|---|---|
 | `ml-team/mimo` | [MiMo-V2.6-Flash](https://huggingface.co/XiaomiMiMo/MiMo-V2.6-Flash-MOPD), a [ModelDeployment](https://docs.modelplane.ai/models/model-deployment/) | 2 RTX PRO 6000 |
 | `ml-team/opus` | Claude Opus 5.5, a [ModelEndpoint](https://docs.modelplane.ai/models/model-endpoint/) at Anthropic's API | Anthropic |
-| None | The decision models (OTel, karpo, d3), each a ModelDeployment the auto router calls directly, since the gateway doesn't route the System One API | 1 GPU each |
+| `ml-team/luna` | gpt-6-luna, a ModelEndpoint at OpenAI's [Decisions API](https://developers.openai.com/api/docs/guides/decisions) | OpenAI |
+| Called directly | Self-hosted decision models, each a ModelDeployment the auto router calls on its Service until the gateway routes System One | 1 GPU each |
 
-The savings depend on how accurately the router picks, so we compared routers.
-On a CPU: prompt features, an embedding, the classifier in
-[vLLM Semantic Router](https://github.com/vllm-project/semantic-router), and a
-[ModernBERT](https://huggingface.co/answerdotai/ModernBERT-base) classifier
-fine-tuned on our data. On one GPU, decision models:
-[karpo-decision](https://github.com/machinepulse-ai/karpo-decision) from 0.8B
-to 26B,
-[OTel-2.0-Decision-26B](https://huggingface.co/farbodtavakkoli/OTel-2.0-Decision-26B-A4B-4bit)
-from [our last post](/blog/decision-models-on-modelplane), Semantic Router's
-[d3](https://huggingface.co/vllm-sr/d3), and NVIDIA's
-[Nemotron decision models](https://docs.nvidia.com/nemo/automodel/model-coverage/decision-models/overview) on release day. Hosted, OpenAI's
-[Decisions API](https://developers.openai.com/api/docs/guides/decisions) with
-gpt-6-luna. We scored them on a public benchmark and on our own agents'
-subagent tasks.
+The savings depend on how often the router picks right, so we compared routers:
+
+- **On a CPU:** prompt features, an embedding, the classifier in
+  [vLLM Semantic Router](https://github.com/vllm-project/semantic-router), and a
+  [ModernBERT](https://huggingface.co/answerdotai/ModernBERT-base) classifier
+  fine-tuned on our data.
+- **On one GPU:** decision models.
+  [karpo-decision](https://github.com/machinepulse-ai/karpo-decision) from 0.8B
+  to 27B,
+  [OTel-2.0-Decision-26B](https://huggingface.co/farbodtavakkoli/OTel-2.0-Decision-26B-A4B-4bit)
+  from [our last post](/blog/decision-models-on-modelplane), Semantic Router's
+  [d3](https://huggingface.co/vllm-sr/d3), and NVIDIA's
+  [Nemotron decision models](https://docs.nvidia.com/nemo/automodel/model-coverage/decision-models/overview)
+  on release day.
+- **Hosted:** gpt-6-luna through OpenAI's Decisions API.
+
+We scored them on a public benchmark, then checked the results on real agent
+work.
 
 {/* AUTO:summary */}
 
@@ -91,15 +97,77 @@ model answer it, or a frontier model?
 
 </details>
 
-The answer is a probability per option: `frontier` gets 1.00 for the proof request in the example. Above 0.5 the
-auto router rewrites `auto` to `ml-team/opus`, otherwise to `ml-team/mimo`.
-It decides once per conversation, so a subagent keeps one model and its prompt
-cache. Requests that name a model skip it. If the router fails, or the
-conversation won't fit MiMo's context, the conversation goes to Opus. For this
-prototype it runs as a [small proxy](https://github.com/modelplaneai/website/tree/main/bench/auto-mode/proxy) in front of the
-gateway, sending the router the same text and request the benchmark does. The decision model can also be hosted: OpenAI's Decisions API takes
-the same question as a `choice` for gpt-6-luna, and the benchmark scores it on
-a sample.
+The answer is a probability per option. For the proof request above,
+`frontier` gets 1.00. Above 0.5 the auto router rewrites `auto` to
+`ml-team/opus`, otherwise to `ml-team/mimo`. Requests that name a model skip
+it. If the router fails, or the conversation won't fit MiMo's context, the
+conversation goes to Opus. The same question works against a hosted decision
+model: OpenAI's Decisions API asks it of gpt-6-luna as a `choice`.
+
+### Decision models as ModelServices
+
+A decision model is a model like any other, so it belongs behind a
+ModelService. The gateway then handles its keys, metrics and fallbacks, and
+swapping one decision model for another changes the ModelService, not the
+router. That takes two things the gateway didn't have, both in
+[modelplane#720](https://github.com/modelplaneai/modelplane/issues/720):
+
+- **Hosted:** gpt-6-luna is a ModelEndpoint at OpenAI, set up like Opus.
+  Routing OpenAI's `/v1/decisions` needs Envoy AI Gateway 1.3, where Modelplane
+  installs 1.1, so we run 1.3 ahead of Modelplane.
+- **Self-hosted:** vLLM serves System One beside the OpenAI API. Envoy AI
+  Gateway calls that API `TypeSafe`, and Modelplane needs it as a ModelEndpoint
+  schema before a self-hosted decision model's ModelService can route it.
+
+<details>
+<summary>gpt-6-luna as a ModelService</summary>
+
+```yaml
+apiVersion: modelplane.ai/v1alpha1
+kind: ModelEndpoint
+metadata:
+  name: openai-luna
+  namespace: ml-team
+  labels:
+    modelplane.ai/model: luna
+    modelplane.ai/provider: openai
+spec:
+  api:
+    prefix: /v1
+    schema: OpenAI
+  credential:
+    method: APIKey
+    apiKey:
+      secretRef:
+        name: openai-luna
+        key: api-key
+  model: gpt-6-luna
+  origin: https://api.openai.com
+---
+apiVersion: modelplane.ai/v1alpha1
+kind: ModelService
+metadata:
+  name: luna
+  namespace: ml-team
+spec:
+  endpoints:
+  - name: openai
+    priority: 0
+    weight: 1
+    selector:
+      matchLabels:
+        modelplane.ai/model: luna
+        modelplane.ai/provider: openai
+```
+
+</details>
+
+### Where it runs
+
+For this prototype the auto router runs as a
+[small proxy](https://github.com/modelplaneai/website/tree/main/bench/auto-mode/proxy)
+in front of the gateway. It sends the decision model the same text and request
+the benchmark does.
 
 We're trialing it on [subagents](https://code.claude.com/docs/en/sub-agents)
 only. Our Claude Code sessions call the gateway through its
@@ -111,8 +179,10 @@ no conversation switches models mid-task and prompt caches stay warm.
 
 ### A smoke test
 
-We sent requests from arithmetic to a migration plan through the auto router,
-once with OTel deciding and once with karpo-decision 4B.
+As a first check, we sent ten requests through the auto router and watched
+where each one went. Some are easy, such as arithmetic and a rename, and some
+are hard, such as a proof and a rollout plan. OTel decided in one run and
+karpo-decision 4B in the other.
 
 <details>
 <summary>The requests</summary>
@@ -167,29 +237,29 @@ region), write SQL for each region's top 3 customers by total spend in 2026.
 | OTel 26B | 60% | 308ms | 783ms |
 | karpo 4B | 40% | 408ms | 989ms |
 
-Both send the simple requests to MiMo and the hard ones to Opus. They split on
-the SQL query and the vague request. OTel answers in 0s and 1s, and karpo
-hedges. Decision times include a port-forward from a laptop
-to the cluster. The [requests and answers](https://github.com/modelplaneai/website/tree/main/bench/auto-mode/examples)
+Both send the easy requests to MiMo and the hard ones to Opus. They disagree
+on the SQL query and the vague request. OTel answers in 0s and 1s, and karpo
+hedges. Decision times include a port-forward from a laptop to the cluster.
+The [requests and answers](https://github.com/modelplaneai/website/tree/main/bench/auto-mode/examples)
 are in the repo.
 
 ### In Claude Code
 
-In Claude Code the subagent's task arrives as written by the main agent, which
-is longer and more careful than a person's request. We ran Claude Code with
-subagents on `model: auto` and had it start two: one to list the request ids in
-a file, one to explain how the proxy pins a subagent to a model. With OTel
-deciding, both went to Opus in each of three runs. The other decision models
-score those same task texts differently:
+In Claude Code, the auto router sees a subagent's task as the main agent wrote
+it, which is longer and more careful than a person's request. We ran Claude
+Code with subagents on `model: auto` and had it start two: one to list the
+request ids in a file, one to explain how the proxy pins a subagent to a model.
+With OTel deciding, both went to Opus in each of three runs. The other decision
+models score the same task texts differently:
 
 | Subagent task | OTel 26B | karpo 4B | gpt-6-luna |
 |---|---|---|---|
 | List the request ids in a file | 1.00 | 0.08 | 0.35 |
 | Explain how the proxy pins a subagent | 1.00 | 0.24 | 0.46 |
 
-None splits the two at 0.5, though karpo and gpt-6-luna rank them the right
-way round. A threshold learned from outcomes can split them, which is what the
-benchmark's routers do.
+karpo and gpt-6-luna rank the two the right way round, but both scores are on
+the same side of 0.5. A threshold learned from outcomes can separate them, as
+the benchmark's routers do.
 
 {/* AUTO:takes */}
 
@@ -199,13 +269,14 @@ The same runs with the fitted router: running.
 
 ## Types of routers we tried
 
-The prototype routes on one answer and a fixed threshold. The benchmark compares
-routers that learn from data. Every router reduces a request to signals: a category, an embedding, answer
-probabilities. Signals say how hard a request looks, not whether the cheap
-model will get it right. So each router's signals go to the same logistic
-regression, trained on requests where we know how both models did, to predict
-when the cheap model fails and the strong one succeeds. The fine-tuned ModernBERT is trained end to end on that
-prediction instead.
+The prototype routes on one answer and a fixed threshold. The benchmark
+compares routers that learn from data. Every router turns a request into
+signals, such as a category, an embedding or answer probabilities. Signals say
+how hard a request looks, not whether the cheap model will get it right. So
+each router's signals go to the same logistic regression, trained on requests
+where we know how both models did, to predict when the cheap model fails and
+the strong one succeeds. The fine-tuned ModernBERT is trained on that
+prediction end to end instead.
 
 | Type | Router | Signals | Runs on |
 |---|---|---|---|
@@ -224,12 +295,10 @@ that knows every outcome bracket them.
 
 The prototype asks one question through vLLM's
 [System One API](https://github.com/vllm-project/vllm/blob/main/docs/models/structured_decisions_models.md),
-and gpt-6-luna gets the same question through OpenAI's.
-Our last post found that narrow questions beat asking for the decision, so the
-benchmark's decision-model routers ask nine, in the same request: whether a request needs dependent reasoning steps, an exact result, code
-changes, changes in several places, specialist knowledge, several explicit
-constraints, a long input, judgment about what's wanted, or over ten minutes
-of expert time.
+and gpt-6-luna gets the same question through OpenAI's. Our last post found
+that narrow questions beat asking for the decision, so the benchmark's
+decision-model routers ask nine narrow questions, such as whether a request
+needs an exact result or specialist knowledge.
 
 <details>
 <summary>The questions</summary>
@@ -248,11 +317,18 @@ of expert time.
 
 </details>
 
-We compare that with asking for the decision directly, as the prototype does.
-We ask each decision model the direct question as a yes/no, as a choice
-between small and frontier, and as a score from trivial to frontier. karpo reads a request's questions together, so its
-direct answer shifts when asked alongside the narrow questions (0.93 against
-0.78 alone for the nil-pointer fix). The direct question gets its own request.
+We compare them with the prototype's direct question, asked in each System One
+form: yes/no, a choice between small and frontier, and a score from trivial to
+frontier. Each set of questions goes in its own request, because
+karpo reads a request's questions together. Asked alongside the narrow
+questions, its direct answer for the nil-pointer fix is 0.93. Asked alone,
+it's 0.78.
+
+The request's framing matters too. Sent as a bare string, OTel follows the
+prompt's own answer format, a letter choice or a boxed number, and puts almost
+no probability on our labels. Sent as a JSON object beside the decision-function
+instruction from its model card, it answers our question. We send all the
+decision models the second form.
 
 ## Results
 
@@ -273,14 +349,19 @@ The score is the cost to recover 80% of the quality gap between always cheap
 and always strong, including the router's own cost. It adapts
 [RouteLLM](https://arxiv.org/abs/2406.18665)'s CPT(80%) from strong-model calls
 to dollars. A GPU router's cost comes from its measured throughput with the
-GPU half busy, and gpt-6-luna's from its token bill. Our OpenAI account allows
-50 gpt-6-luna requests a day, so it answers only the direct question, unfitted,
-on a seeded sample of test items that grows by 48 a day. The other routers are
-scored on the same sample beside it. Every router sees the same
-text, cut the same way when it's long. We wrote the rules down before testing:
-the reported cost uses the threshold chosen on validation, and a decision
-model passes if it's at most 3% of the cost gap worse than tuned Semantic
-Router and better than random. Anything else is exploratory.
+GPU half busy, and gpt-6-luna's from its token bill. Every router sees the same
+text, cut the same way when it's long.
+
+We wrote the rules down before testing:
+
+- The reported cost uses the threshold chosen on validation.
+- A decision model passes if it's at most 3% of the cost gap worse than tuned
+  Semantic Router, and better than random.
+- Anything else is exploratory.
+
+Our OpenAI account allows 50 gpt-6-luna requests a day. So gpt-6-luna answers
+only the direct question, unfitted, on a seeded sample of test items that grows
+by 48 a day, and the other routers are scored on the same sample beside it.
 
 {/* AUTO:benchmark */}
 
@@ -307,7 +388,7 @@ running.
 
 {/* AUTO:chart-sizes */}
 
-The size curve, from karpo-decision 0.8B to 31B: next.
+The size curve, from karpo-decision 0.8B to 27B: next.
 
 {/* /AUTO:chart-sizes */}
 
@@ -372,16 +453,18 @@ Cost per request, the break-even request rate and the added latency: running.
 
 ## Related work
 
-[RouteLLM](https://lmsys.org/blog/2024-07-01-routellm) trains routers on
-preference data. vLLM Semantic Router
-([blog](https://vllm.ai/blog/2025-09-11-semantic-router),
-[paper](https://arxiv.org/abs/2510.08731)) routes by ModernBERT category.
-[Arch-Router](https://arxiv.org/abs/2506.16655) maps requests to policies the
-operator writes. NVIDIA's
-[LLM Router blueprint](https://developer.nvidia.com/blog/deploying-the-nvidia-ai-blueprint-for-cost-efficient-llm-routing/)
-classified tasks and complexity before moving into NeMo Switchyard.
-[RouterArena](https://arxiv.org/abs/2510.00202) and LLMRouterBench compare
-routers on shared data.
+- [RouteLLM](https://lmsys.org/blog/2024-07-01-routellm) trains routers on
+  preference data.
+- vLLM Semantic Router
+  ([blog](https://vllm.ai/blog/2025-09-11-semantic-router),
+  [paper](https://arxiv.org/abs/2510.08731)) routes by ModernBERT category.
+- [Arch-Router](https://arxiv.org/abs/2506.16655) maps requests to policies the
+  operator writes.
+- NVIDIA's
+  [LLM Router blueprint](https://developer.nvidia.com/blog/deploying-the-nvidia-ai-blueprint-for-cost-efficient-llm-routing/)
+  classified tasks and complexity, and has since moved into NeMo Switchyard.
+- [RouterArena](https://arxiv.org/abs/2510.00202) and LLMRouterBench compare
+  routers on shared data.
 
 ## Try it
 
