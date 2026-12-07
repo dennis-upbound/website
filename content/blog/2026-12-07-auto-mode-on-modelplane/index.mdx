@@ -405,8 +405,8 @@ a retry is safe. After it, a question covers whether the task succeeded. The ret
 threshold uses the same 95% upper bound as routing. Live, a Claude Code
 [`SubagentStop` hook](https://code.claude.com/docs/en/hooks) can run the check
 when a subagent returns. On a fail it moves the conversation's pin to Opus and
-blocks the stop with the reason, so the subagent carries on with Opus and the
-failure in view. That's what we measure next, and we have no results for it yet.
+blocks the stop with the reason. The subagent then carries on with Opus and
+the failure in view. That's what we measure next, and we have no results for it yet.
 
 Latency comes from the decision call, once per subagent (see
 [Router cost](#router-cost)), with a median of 308ms for OTel-Decision in the
