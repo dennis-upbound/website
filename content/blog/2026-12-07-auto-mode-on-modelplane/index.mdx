@@ -89,6 +89,7 @@ fails and Opus succeeds. Only the signals differ.
 | Features | Prompt features | Length, code blocks, tool mentions, turns | CPU |
 | Embedding | BGE | A frozen BGE embedding of the request | CPU |
 | Classifier | Semantic Router | Its ModernBERT category and embedding | CPU |
+| Trained classifier | Fine-tuned ModernBERT | The request, with ModernBERT fine-tuned on our train split | CPU |
 | Decision model | karpo, OTel, Nemotron, Semantic Router d3 | Answer probabilities for our questions | One GPU |
 | Large model | A general chat model (TBD which), not trained for decisions | The same questions in a chat prompt | Several GPUs |
 
@@ -165,7 +166,8 @@ on. The rest splits 60/20/20 into train, validation and test, with at least
 2,000 test items. Thresholds and settings come from validation, and we scored
 the test split once. Intervals come from a paired
 bootstrap, and a leave-one-dataset-out run checks that routers aren't just
-learning which datasets are hard.
+learning which datasets are hard. Bootstrap draws resample within each
+dataset.
 
 The score is the cost to recover 80% of the quality gap between always-MiMo and
 always-Opus. It adapts [RouteLLM](https://arxiv.org/abs/2406.18665)'s CPT(80%),
@@ -241,9 +243,10 @@ TBD: the numbers.
 
 ## Caveats
 
-- The decision models and the pretrained encoders behind the CPU routers may
-  have seen these datasets, or LLMRouterBench itself, in training. The fitted
-  layer learned only from our train split.
+- None of the decision models publish their training data, so they may have
+  seen these datasets. We also score every router on MiMo paraphrases of 500
+  test items, where memorized benchmark text wouldn't help, and the agent
+  traffic is private by construction. TBD: the paraphrase result.
 - The benchmark pair is the nearest match to MiMo and Opus, not the pair itself.
 - Every router learns one model pair. Swap MiMo or Opus and you refit it.
 
