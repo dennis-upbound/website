@@ -22,7 +22,7 @@
   <rect x="290" y="80" width="330" height="410" rx="16" fill="#0A2A40" stroke="#3FA0F5" stroke-width="1.5" stroke-dasharray="5 5"/>
   <text x="312" y="110" class="group" fill="#3FA0F5">FLEET GATEWAY · ENVOY</text>
   <rect x="700" y="80" width="320" height="410" rx="16" fill="#0A2A40" stroke="#35D0BA" stroke-width="1.5" stroke-dasharray="5 5"/>
-  <text x="722" y="110" class="group" fill="#35D0BA">MODELPLANE · poc-2</text>
+  <text x="722" y="110" class="group" fill="#35D0BA">MODELPLANE</text>
 
   <!-- Caller -->
   <rect x="30" y="150" width="150" height="90" rx="12" fill="#183D54" stroke="#2C5067" stroke-width="1.5"/>

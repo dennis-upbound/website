@@ -9,7 +9,7 @@ printf '\e[?25l'
 echo "${D}# Claude Code: main conversation on ml-team/opus, subagents on model: auto (prompt abridged)${R}"
 printf "${C}\$ ${R}"; type_line "CLAUDE_CODE_SUBAGENT_MODEL=auto claude -p \"Two subagents: A) 17 × 23?  B) prove finite integral domains are fields\""
 echo
-echo "${B}auto router${R} ${D}(in front of poc-2's gateway)${R}"
+echo "${B}auto router${R} ${D}(in front of the gateway)${R}"
 : > $LOG
 cd $(mktemp -d)
 env -u ANTHROPIC_API_KEY ANTHROPIC_BASE_URL=http://127.0.0.1:8787 ANTHROPIC_AUTH_TOKEN=local \
