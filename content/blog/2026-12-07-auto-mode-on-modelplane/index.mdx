@@ -167,6 +167,8 @@ hedges. Decision times include a port-forward from a laptop
 to the cluster. The [requests and answers](https://github.com/modelplaneai/website/tree/main/bench/auto-mode/examples)
 are in the repo.
 
+### In Claude Code
+
 In Claude Code the subagent's task arrives as written by the main agent, which
 is longer and more careful than a person's request. We ran Claude Code with
 subagents on `model: auto` and had it start two: one to list the request ids in
@@ -247,7 +249,9 @@ between small and frontier, and as a score from trivial to frontier. karpo reads
 direct answer shifts when asked alongside the narrow questions (0.93 against
 0.78 alone for the nil-pointer fix). The direct question gets its own request.
 
-## The benchmark
+## Results
+
+### On a public benchmark
 
 [LLMRouterBench](https://arxiv.org/abs/2601.07206) records how 33 models did on
 over 400,000 items from 21
@@ -274,8 +278,6 @@ Router and better than random. Anything else is exploratory.
 
 {/* /AUTO:benchmark */}
 
-## Results
-
 {/* AUTO:chart-curves */}
 
 {/* /AUTO:chart-curves */}
@@ -301,7 +303,7 @@ The size curve, from karpo-decision 0.8B to 31B: next.
 
 {/* /AUTO:chart-sizes */}
 
-## End to end
+### End to end
 
 The benchmark scores routing decisions against stored outcomes. To check that
 auto mode holds up on real work, we run public
@@ -318,12 +320,7 @@ Running.
 
 {/* /AUTO:table-e2e */}
 
-## Nemotron
-
-Nemotron 3.5 Decision gets the same questions on the day its weights are
-published.
-
-## On our own agent traffic
+### On our agent traffic
 
 We reran subagent tasks from our own agents whose outcome a script can check,
 three times on MiMo and once on Opus, each in a fresh worktree. MiMo's quality
@@ -341,7 +338,7 @@ Running. The set is small and from one team: read it for direction.
 
 {/* /AUTO:table-agent */}
 
-## What it costs to run
+### Cost
 
 A GPU router has to save more than it costs, and it adds latency once per
 subagent. Semantic Router's classifier on a CPU is the comparison.
