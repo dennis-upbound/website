@@ -17,36 +17,35 @@ draft: true
 
 Many requests an agent sends don't need the strongest model. Auto mode lets a
 caller send `model: auto` and leaves the choice to the platform: a cheap model
-when it's good enough, a strong one when it isn't. The hard part is telling
-which is which before the request runs.
+when it's good enough, a strong one when it isn't.
 [Cursor](https://cursor.com/guides/model-routing),
 [OpenRouter](https://openrouter.ai/blog/announcements/model-router-benchmarks/),
 [Cloudflare](https://blog.cloudflare.com/auto-router/) and
 [LiteLLM](https://docs.litellm.ai/blog/auto-router-cost-quality-benchmark) each
 offer a version.
 
-Modelplane doesn't have an auto mode. We built a prototype of one from parts
-Modelplane already has, to show how you could build your own. The cheap model,
+Modelplane doesn't have an auto mode, so we built a prototype from parts it
+already has. The cheap model,
 [MiMo-V2.6-Flash](https://huggingface.co/XiaomiMiMo/MiMo-V2.6-Flash-MOPD), and
-the decision model the router asks are ordinary
+the decision model that routes are
 [ModelDeployments](https://docs.modelplane.ai/models/model-deployment/). Claude Opus 5.5 is a
 [ModelService](https://docs.modelplane.ai/models/model-service/) over a
 [ModelEndpoint](https://docs.modelplane.ai/models/model-endpoint/) at Anthropic's API. The
-[gateway routes](https://docs.modelplane.ai/models/routing/) all three by name, and a small auto router
-picks the name.
+[gateway routes](https://docs.modelplane.ai/models/routing/) all three by name, and a small auto
+router picks the name.
 
-Auto mode saves money without losing quality only if the router is accurate, so
-we compared routers. On a CPU we tried prompt features, an embedding, the classifier in
+The savings depend on how accurately the router picks, so we compared routers.
+On a CPU: prompt features, an embedding, the classifier in
 [vLLM Semantic Router](https://github.com/vllm-project/semantic-router), and a
 [ModernBERT](https://huggingface.co/answerdotai/ModernBERT-base) classifier
-fine-tuned on our data. On one GPU we tried decision models:
+fine-tuned on our data. On one GPU, decision models:
 [karpo-decision](https://github.com/machinepulse-ai/karpo-decision) from 0.8B
 to 26B,
 [OTel-2.0-Decision-26B](https://huggingface.co/farbodtavakkoli/OTel-2.0-Decision-26B-A4B-4bit)
-from [our last post](/blog/decision-models-on-modelplane), Semantic Router's own
-[d3](https://huggingface.co/vllm-sr/d3),
-and NVIDIA's [Nemotron decision models](TBD) on release day. We scored them on a
-public benchmark and on our own agents' subagent tasks.
+from [our last post](/blog/decision-models-on-modelplane), Semantic Router's
+[d3](https://huggingface.co/vllm-sr/d3), and NVIDIA's
+[Nemotron decision models](TBD) on release day. We scored them on a public
+benchmark and on our own agents' subagent tasks.
 
 TBD: the result in two or three sentences, including where it lost.
 
@@ -54,76 +53,64 @@ TBD: the result in two or three sentences, including where it lost.
 
 ![Auto mode on Modelplane: an auto router in the gateway sends each request to MiMo or Claude Opus](/blog/auto-mode-on-modelplane/auto-mode.svg)
 
-The auto router belongs in Modelplane's
+The auto router belongs in the
 [fleet gateway](https://docs.modelplane.ai/platform/inference-gateway/) as an
 [Envoy external processor](https://www.envoyproxy.io/docs/envoy/latest/configuration/http/http_filters/ext_proc_filter),
-the same hook vLLM Semantic Router uses. For a request with `model: auto`, it
-asks a decision model whether MiMo will be good enough and rewrites the model
-name to MiMo or Opus. The gateway then routes the request as if the caller had
-named that model. In this prototype the auto router runs as a small proxy in
-front of the gateway, with the same logic.
+the hook vLLM Semantic Router uses. It asks a decision model whether MiMo is
+good enough and rewrites `auto` to MiMo or Opus. For this prototype it runs as
+a small proxy in front of the gateway. Requests that name a model skip it, and
+if it fails, requests go to Opus.
 
-Requests that name a model skip the auto router. If it fails or times out, the
-request goes to Opus: while the router is down, every request costs Opus
-prices and none gets a weaker answer.
-
-We're trialing the prototype internally on
-[subagents](https://code.claude.com/docs/en/sub-agents) only. Our Claude Code
-sessions already talk to the gateway through its
-[Anthropic Messages API](https://docs.modelplane.ai/guides/anthropic-messages-api/). They keep Opus for
-the main conversation and send subagents to `model: auto` with
-[`CLAUDE_CODE_SUBAGENT_MODEL=auto`](https://code.claude.com/docs/en/model-config). A subagent starts with a
-fresh context and one task. The auto router picks a model from the subagent's first request and
-keeps it for the rest of the subagent, keyed on its system prompt and first
-message. Neither the subagent nor the main conversation switches models
-mid-task, which keeps their prompt caches warm.
-
-Here is a Claude Code session set up that way, through a local copy of the
-auto router in front of poc-2's gateway. Its main conversation names
-`ml-team/opus`, and it launches two subagents with `model: auto`: one asked
-for 17 times 23, one asked to prove that every finite integral domain is a
-field. A recording of the run, with the auto router's log as it happened:
+We're trialing it on [subagents](https://code.claude.com/docs/en/sub-agents)
+only. Our Claude Code sessions call the gateway through its
+[Anthropic Messages API](https://docs.modelplane.ai/guides/anthropic-messages-api/), keep Opus for the
+main conversation, and set
+[`CLAUDE_CODE_SUBAGENT_MODEL=auto`](https://code.claude.com/docs/en/model-config).
+The auto router picks a subagent's model on its first request and keeps it, so
+no conversation switches models mid-task and prompt caches stay warm. Here it
+sends one subagent to MiMo and the other to Opus:
 
 ![A Claude Code session on ml-team/opus launches two subagents with model: auto. The auto router sends the arithmetic subagent to ml-team/mimo (P(frontier) 0.00, decided in 281ms) and the proof to ml-team/opus (P(frontier) 1.00, decided in 354ms).](/blog/auto-mode-on-modelplane/subagent-demo.gif)
 
-The arithmetic subagent went to MiMo and the proof to Opus. This run asked
-OTel 26B to choose between a small model and a frontier model, and sent
-anything above 0.5 to Opus. The routers below learn from data instead. The
-[local auto router](https://github.com/modelplaneai/website/tree/main/bench/auto-mode/proxy)
-is about 70 lines.
+This run asked OTel "small or frontier model?" and sent anything above 0.5 to
+Opus. The routers below learn from data instead. The
+[auto router](https://github.com/modelplaneai/website/tree/main/bench/auto-mode/proxy) is about 70 lines.
 
 ## Types of routers we tried
 
 Every router reduces a request to signals: a category, an embedding, answer
-probabilities. Signals say how hard a request looks. Whether the cheap model
-will get it right is a different question. So for each router we train the same
-logistic regression on the same labeled requests to predict, from its signals,
-when the cheap model fails and the strong one succeeds. Only the signals
-differ. The one exception is the fine-tuned ModernBERT, our strong baseline,
-which is trained end to end on that prediction.
+probabilities. Signals say how hard a request looks, not whether the cheap
+model will get it right. Each router gets the same logistic regression, fit on
+the same labeled requests, to predict when the cheap model fails and the
+strong one succeeds. The fine-tuned ModernBERT is trained end to end on that
+prediction instead.
 
 | Type | Router | Signals | Runs on |
 |---|---|---|---|
 | Features | Prompt features | Length, code blocks, tool mentions, turns | CPU |
-| Embedding | [BGE](https://huggingface.co/BAAI/bge-small-en-v1.5) | A frozen BGE embedding of the request | CPU |
+| Embedding | [BGE](https://huggingface.co/BAAI/bge-small-en-v1.5) | A frozen embedding of the request | CPU |
 | Classifier | Semantic Router | Its ModernBERT category and embedding | CPU |
-| Trained classifier | Fine-tuned ModernBERT | The request text itself | CPU |
-| Decision model | karpo, OTel, Nemotron, Semantic Router d3 | Answer probabilities for our questions | One GPU |
-| Large model | A general chat model (TBD which), not trained for decisions | The same questions in a chat prompt | Several GPUs |
+| Trained classifier | Fine-tuned ModernBERT | The request text | CPU |
+| Decision model | karpo, OTel, d3, Nemotron | Answer probabilities for our questions | One GPU |
+| Large model | A chat model (TBD which) | The same questions in a chat prompt | Several GPUs |
 
-For reference we also show random routing, which
+Random routing, which
 [many routers fail to beat](https://arxiv.org/abs/2610.02762), and an oracle
-that knows every outcome, which shows the most routing could save.
+that knows every outcome bracket them.
 
 ### Asking a decision model
 
-A decision model answers typed questions about a text with a probability for
-each option, through vLLM's
-[System One API](https://github.com/vllm-project/vllm/blob/main/docs/models/structured_decisions_models.md)
-(`/v1/systemone`). One request
-carries the text and every question, and the model reads the text once. Our
-last post found that narrow questions beat asking for the decision, so these
-are the questions:
+A decision model returns a probability for each answer to a typed question,
+through vLLM's
+[System One API](https://github.com/vllm-project/vllm/blob/main/docs/models/structured_decisions_models.md).
+Our last post found that narrow questions beat asking for the decision, so we
+ask whether a request needs dependent reasoning steps, an exact result, code
+changes, changes in several places, specialist knowledge, several explicit
+constraints, a long input, judgment about what's wanted, or over ten minutes
+of expert time.
+
+<details>
+<summary>The questions, word for word</summary>
 
 | Key | Question |
 |---|---|
@@ -137,24 +124,13 @@ are the questions:
 | `underspecified` | Is this request ambiguous or missing information, so that the answer needs judgment about what is wanted? |
 | `expert_time` | Would a skilled expert need more than ten minutes to do this well? |
 
-We also asked for the decision directly, in several forms:
+</details>
 
-- A choice between a small, fast model and a frontier model.
-- The same choice with the options named MiMo and Opus.
-- A difficulty score from trivial to expert.
-- A task category, like Semantic Router's.
+We compare that with asking for the decision directly, as "small or frontier
+model?" and in a few other forms.
 
-OTel and d3 run on vLLM 0.34, which serves System One natively, with
-[raw logprobs](https://github.com/vllm-project/vllm/blob/main/docs/models/structured_decisions_models.md)
-so sampling settings leave the probabilities alone. karpo-decision scores
-options with a readout layer instead of generating text, so it runs on its own
-server, one request at a time per GPU.
-
-### A smoke test
-
-Before the benchmark we wrote ten requests, then asked OTel and
-karpo-decision 4B every question about each one. This table shows P(frontier)
-from the direct question, the signal the demo above routed on:
+A smoke test on ten requests we wrote shows P(frontier) from the direct
+question:
 
 | Request | OTel 26B | karpo 4B |
 |---|---|---|
@@ -169,35 +145,25 @@ from the direct question, the signal the demo above routed on:
 | Move duplicated retry logic into one package and update the tests | 1.00 | 0.96 |
 | Plan a zero-downtime GPU migration for 40 deployments | 1.00 | 0.97 |
 
-The models agree on the clear cases and split on the SQL query. karpo is unsure
-about the vague request. OTel answers almost everything with 0 or 1, including
-some narrow questions it gets wrong: it says renaming a variable in a two-line
-script needs changes in more than one place (its `multi_place` answer). karpo
-hedges more. The
-[full answers](https://github.com/modelplaneai/website/tree/main/bench/auto-mode/examples)
-cover all nine questions.
+They agree on the clear cases. OTel answers in 0s and 1s and gets some narrow
+questions wrong, such as saying a two-line rename touches several places;
+karpo hedges. The [full answers](https://github.com/modelplaneai/website/tree/main/bench/auto-mode/examples) cover every question.
 
 ## The benchmark
 
-[LLMRouterBench](https://arxiv.org/abs/2601.07206)
-([data](https://github.com/ynulihao/LLMRouterBench)) records how 33 models did on
-over 400,000 items from 21 datasets. We used its pair closest to MiMo and Opus
-(TBD: names) and dropped MMLU-Pro, which Semantic Router's classifier trained
-on. The rest splits 60/20/20 into train, validation and test, with at least
-2,000 test items. Thresholds and settings come from validation, and we scored
-the test split once. Intervals are 95% bootstrap intervals, resampled within
-each dataset. A second run holds out one dataset at a time, to check that
-routers aren't just learning which datasets are hard.
+[LLMRouterBench](https://arxiv.org/abs/2601.07206) records how 33 models did on
+over 400,000 items from 21
+[datasets](https://github.com/ynulihao/LLMRouterBench). We used its pair
+closest to MiMo and Opus (TBD: names). MMLU-Pro is out, because Semantic
+Router's classifier trained on it. The rest splits 60/20/20 into train,
+validation and test. Settings come from validation, test was scored once, and intervals
+are 95% bootstrap intervals resampled within each dataset.
 
-The score is the cost to recover 80% of the quality gap between always using
-the cheap model and always using the strong one. It adapts
-[RouteLLM](https://arxiv.org/abs/2406.18665)'s CPT(80%), which counts calls to
-the strong model: we count dollars instead, including the router's own serving
-cost.
-
-We set the bar before running the test split. A decision model passes if its
-score is at most 3% of the cost gap worse than tuned Semantic Router's. It also
-has to do better than random routing.
+The score is the cost to recover 80% of the quality gap between always cheap
+and always strong, including the router's own cost. It adapts
+[RouteLLM](https://arxiv.org/abs/2406.18665)'s CPT(80%) from strong-model calls
+to dollars. We set the bar before testing. A decision model passes if it's at
+most 3% of the cost gap worse than tuned Semantic Router and better than random.
 
 {/* AUTO:benchmark */}
 
@@ -234,23 +200,14 @@ TBD: the size curve, from karpo-decision 0.8B to 26B.
 
 TBD: deployed on day 0, the same questions, results.
 
-TBD: which router the auto router runs now, and why.
-
 ## On our own agent traffic
 
-A benchmark item is one question with one right answer. A subagent task takes
-many steps, and auto mode picks its model once.
+We reran subagent tasks from our own agents whose outcome a script can check,
+three times on MiMo and once on Opus, each in a fresh worktree. MiMo's quality
+on a task is the share of its runs that passed. Routers learn on some tasks
+and are tested on the rest, split by session. The prompts stay on our cluster.
 
-We collected subagent tasks from our own agents whose outcome a script can
-check, such as a test suite passing. We reran each task in a fresh worktree,
-three times on MiMo and once on Opus, and graded every run with the task's
-checks. MiMo's quality on a task is the share of its three runs that passed,
-and Opus's single run gives its outcome. The routers learn on some tasks and we
-test on the rest, with tasks from the same session kept on one side. The
-prompts and outputs stay on our cluster.
-
-TBD (task count). The set is small and comes from one team, so read it for
-direction.
+TBD (task count). The set is small and from one team: read it for direction.
 
 {/* AUTO:chart-agent */}
 
@@ -262,43 +219,36 @@ direction.
 
 ## What it costs to run
 
-A router has to save more than it costs, and it adds latency before the first
-token. For each GPU router we measured GPU-seconds per request, with the GPU
-busy 10% and 50% of the time. At TBD per GPU-hour, that gives a cost per
-request and the request rate where the savings overtake it. We also measured
-the time the router adds per routed request, p50 and p95. Semantic Router's classifier ran on a CPU pod for
-comparison. In auto mode for subagents, that time is paid once per subagent,
-not once per request.
+A GPU router has to save more than it costs, and it adds latency once per
+subagent. TBD: cost per request at TBD per GPU-hour with the GPU 10% and 50%
+busy. TBD: the break-even request rate. TBD: p50 and p95 added latency.
+Semantic Router's classifier on a CPU is the comparison.
 
-TBD: the numbers.
+TBD: which router the auto router runs now, and why.
 
 ## Caveats
 
 - The decision models' training data is unpublished, so they may have seen
-  these datasets. We also score every router on MiMo paraphrases of 500
-  test items, where memorized benchmark text wouldn't help, and the agent
-  traffic is private by construction. TBD: the paraphrase result.
-- The benchmark pair is the nearest match to MiMo and Opus, not the pair itself.
-- Every router learns one model pair. Swap MiMo or Opus and you refit it.
+  these datasets. Every router is also scored on MiMo paraphrases of 500 test
+  items, and the agent traffic is private. TBD: the paraphrase result.
+- The benchmark pair is LLMRouterBench's closest match, not MiMo and Opus.
+- Each router learns one model pair. Swap a model and you refit.
 
 ## Related work
 
-[RouteLLM](https://lmsys.org/blog/2024-07-01-routellm) trained routers on
-preference data and introduced CPT, the call-count measure ours adapts.
-vLLM Semantic Router ([blog](https://vllm.ai/blog/2025-09-11-semantic-router),
-[paper](https://arxiv.org/abs/2510.08731)) classifies each request with
-ModernBERT and routes by category.
-[Arch-Router](https://arxiv.org/abs/2506.16655) maps requests to routing
-policies the operator writes. NVIDIA's
+[RouteLLM](https://lmsys.org/blog/2024-07-01-routellm) trains routers on
+preference data. vLLM Semantic Router
+([blog](https://vllm.ai/blog/2025-09-11-semantic-router),
+[paper](https://arxiv.org/abs/2510.08731)) routes by ModernBERT category.
+[Arch-Router](https://arxiv.org/abs/2506.16655) maps requests to policies the
+operator writes. NVIDIA's
 [LLM Router blueprint](https://developer.nvidia.com/blog/deploying-the-nvidia-ai-blueprint-for-cost-efficient-llm-routing/)
-classified tasks and complexity before it moved into NeMo Switchyard.
-LLMRouterBench and [RouterArena](https://arxiv.org/abs/2510.00202) compare many
+classified tasks and complexity before moving into NeMo Switchyard.
+[RouterArena](https://arxiv.org/abs/2510.00202) and LLMRouterBench compare
 routers on shared data.
 
 ## Try it
 
-Everything is in
-[`bench/auto-mode`](https://github.com/modelplaneai/website/tree/main/bench/auto-mode):
-the auto router, the ModelDeployment recipes for each decision model, Opus as a
-ModelService, the questions, the smoke test and the chart code. TBD: the bench
-script.
+[`bench/auto-mode`](https://github.com/modelplaneai/website/tree/main/bench/auto-mode) holds the auto router and the recipes for each
+decision model and for Opus. It also has the questions, the smoke test and the
+chart code. TBD: the bench script.
