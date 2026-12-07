@@ -56,11 +56,31 @@ TBD: the result in two or three sentences, including where it lost.
 The auto router belongs in the
 [fleet gateway](https://docs.modelplane.ai/platform/inference-gateway/) as an
 [Envoy external processor](https://www.envoyproxy.io/docs/envoy/latest/configuration/http/http_filters/ext_proc_filter),
-the hook vLLM Semantic Router uses. It asks a decision model whether MiMo is
-good enough and rewrites `auto` to MiMo or Opus. For this prototype it runs as
-a [small proxy](https://github.com/modelplaneai/website/tree/main/bench/auto-mode/proxy)
-in front of the gateway. Requests that name a model skip it, and
-if it fails, requests go to Opus.
+the hook vLLM Semantic Router uses. For a request with `model: auto`, it sends
+the request's text to a decision model with one question:
+
+```json
+{
+  "model": "ml-team/otel-decision-26b-a4b",
+  "state": {"request": "Prove that every finite integral domain is a field, ..."},
+  "questions": {
+    "route": {
+      "type": "choice",
+      "instructions": "Which model should answer this request?",
+      "criteria": {
+        "small": "a small, fast model that handles routine requests well",
+        "frontier": "a frontier model for hard, multi-step or specialist requests"
+      }
+    }
+  }
+}
+```
+
+The answer is a probability per option, here `frontier` at 1.00. Above 0.5 the
+auto router rewrites `auto` to `ml-team/opus`, otherwise to `ml-team/mimo`.
+Requests that name a model skip it, and if it fails, requests go to Opus. For
+this prototype it runs as a [small proxy](https://github.com/modelplaneai/website/tree/main/bench/auto-mode/proxy) in front of the
+gateway.
 
 We're trialing it on [subagents](https://code.claude.com/docs/en/sub-agents)
 only. Our Claude Code sessions call the gateway through its
@@ -70,13 +90,52 @@ main conversation, and set
 The auto router picks a subagent's model on its first request and keeps it, so
 no conversation switches models mid-task and prompt caches stay warm.
 
+### A smoke test
+
+We sent requests from arithmetic to a migration plan through the auto router,
+once with OTel deciding and once with karpo-decision 4B.
+
+<details>
+<summary>The requests</summary>
+
+{/* vale off */}
+
+- What is 17 times 23?
+- Rename the variable `foo` to `bar` in this script: foo = load(); print(foo)
+- Summarize this paragraph in one sentence. Kubernetes schedules pods onto nodes based on resource requests, taints, tolerations and affinity rules, and reschedules them when nodes fail.
+- Write a Python regex that matches US ZIP codes, both 5-digit and ZIP+4.
+- The test TestReconcileDeletesOrphans in internal/controller/replica_test.go fails intermittently with a nil pointer in reconcile(). Find the cause and fix it, then run the package's tests.
+- Move the retry logic duplicated across the gateway, scheduler and cache clients into one shared package, keep every caller's current backoff settings, and update the tests.
+- Prove that every finite integral domain is a field, and say which step fails for infinite ones.
+- Make the dashboard better.
+- Design a rollout plan for moving 40 inference deployments from one GPU type to another with no downtime, including how to detect regressions and roll back.
+- Given tables orders(id, customer_id, total, created_at) and customers(id, region), write SQL for each region's top 3 customers by total spend in 2026.
+
+{/* vale on */}
+
+</details>
+
+![The smoke-test requests sent with model: auto. With OTel 26B deciding, the four simple ones go to MiMo and the other six to Opus, with P(frontier) of 0.00 or 1.00 except 0.95 for the SQL query. With karpo 4B deciding, the same four go to MiMo, the SQL query (0.20) and the vague dashboard request (0.45) also go to MiMo, and four go to Opus.](/blog/auto-mode-on-modelplane/smoke-test.gif)
+
+| Decision model | Sent to Opus | Median decision time | Slowest |
+|---|---|---|---|
+| OTel 26B | 60% | 308ms | 783ms |
+| karpo 4B | 40% | 408ms | 989ms |
+
+Both send the simple requests to MiMo and the hard ones to Opus. They split on
+the SQL query and the vague request. OTel answers in 0s and 1s, and karpo
+hedges. Decision times include a port-forward from a laptop
+to the cluster. The [requests and answers](https://github.com/modelplaneai/website/tree/main/bench/auto-mode/examples)
+are in the repo.
+
 ## Types of routers we tried
 
-Every router reduces a request to signals: a category, an embedding, answer
+The prototype routes on one answer and a fixed threshold. The benchmark compares
+routers that learn from data. Every router reduces a request to signals: a category, an embedding, answer
 probabilities. Signals say how hard a request looks, not whether the cheap
-model will get it right. Each router gets the same logistic regression, fit on
-the same labeled requests, to predict when the cheap model fails and the
-strong one succeeds. The fine-tuned ModernBERT is trained end to end on that
+model will get it right. So each router's signals go to the same logistic
+regression, trained on requests where we know how both models did, to predict
+when the cheap model fails and the strong one succeeds. The fine-tuned ModernBERT is trained end to end on that
 prediction instead.
 
 | Type | Router | Signals | Runs on |
@@ -94,11 +153,10 @@ that knows every outcome bracket them.
 
 ### Asking a decision model
 
-A decision model returns a probability for each answer to a typed question,
-through vLLM's
+The prototype asks one question through vLLM's
 [System One API](https://github.com/vllm-project/vllm/blob/main/docs/models/structured_decisions_models.md).
-Our last post found that narrow questions beat asking for the decision, so we
-ask whether a request needs dependent reasoning steps, an exact result, code
+Our last post found that narrow questions beat asking for the decision, so the
+benchmark's decision-model routers ask nine, in the same request: whether a request needs dependent reasoning steps, an exact result, code
 changes, changes in several places, specialist knowledge, several explicit
 constraints, a long input, judgment about what's wanted, or over ten minutes
 of expert time.
@@ -120,28 +178,10 @@ of expert time.
 
 </details>
 
-We compare that with asking for the decision directly, as "small or frontier
-model?" and in a few other forms.
-
-We wrote ten requests and sent each through the auto router twice, once with
-OTel deciding and once with karpo-decision 4B. Here the auto router sends only
-"small or frontier model?" and routes anything above 0.5 to Opus. The benchmark
-tests routers that learn from data instead.
-
-![The smoke-test requests sent with model: auto. With OTel 26B deciding, the four simple ones go to MiMo and the other six to Opus, with P(frontier) of 0.00 or 1.00 except 0.95 for the SQL query. With karpo 4B deciding, the same four go to MiMo, the SQL query (0.20) and the vague dashboard request (0.45) also go to MiMo, and four go to Opus.](/blog/auto-mode-on-modelplane/smoke-test.gif)
-
-| Decision model | Sent to Opus | Median decision time | Slowest |
-|---|---|---|---|
-| OTel 26B | 60% | 308ms | 783ms |
-| karpo 4B | 40% | 408ms | 989ms |
-
-Both send the simple requests to MiMo and the hard ones to Opus. They split on
-the SQL query and the vague request. OTel answers in 0s and 1s. karpo hedges.
-karpo reads all of a request's questions together, so its answer here, asked
-alone, differs from its answer next to the narrow questions (0.78 against 0.93
-for the nil-pointer fix). Decision times include a port-forward from a laptop
-to the cluster. The [requests and answers](https://github.com/modelplaneai/website/tree/main/bench/auto-mode/examples)
-are in the repo.
+We compare that with asking for the decision directly, as the prototype does,
+and in a few other forms. karpo reads a request's questions together, so its
+direct answer shifts when asked alongside the narrow questions (0.93 against
+0.78 alone for the nil-pointer fix). The direct question gets its own request.
 
 ## The benchmark
 
