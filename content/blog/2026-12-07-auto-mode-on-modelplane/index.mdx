@@ -76,7 +76,9 @@ An agent sends many requests per conversation. The router picks a model on a
 conversation's first request and pins the conversation to it, so no
 conversation switches models mid-task and its prompt cache stays warm. A
 conversation too long for MiMo's context goes to Opus, and so does one the
-router fails to decide.
+router fails to decide. Keeping a conversation on the replica that holds its
+cache, not just on its model, is
+[session affinity](https://github.com/modelplaneai/modelplane/issues/693).
 
 ## Part 2: Ask a decision model
 
@@ -120,11 +122,12 @@ router. The gateway can't route a hosted or a self-hosted decision model yet
 
 - **Hosted:** OpenAI's [Decisions API](https://developers.openai.com/api/docs/guides/decisions)
   asks gpt-6-luna the same question as a `choice`. It's a ModelEndpoint at
-  OpenAI, set up like Opus. Routing `/v1/decisions` needs Envoy AI Gateway
-  1.3, where Modelplane installs 1.1, so we run 1.3 ahead of Modelplane.
+  OpenAI, set up like Opus. Routing `/v1/decisions` needs
+  [Agent Router](https://theagentrouter.ai/) 1.3, the project formerly called
+  Envoy AI Gateway. Modelplane installs 1.1, so we run 1.3 ahead of it.
 - **Self-hosted:** vLLM serves decision models through its
   [System One API](https://github.com/vllm-project/vllm/blob/main/docs/models/structured_decisions_models.md),
-  beside the OpenAI API. Envoy AI Gateway calls that API `TypeSafe`, and
+  beside the OpenAI API. Agent Router calls that API `TypeSafe`, and
   Modelplane needs it as a ModelEndpoint schema before a self-hosted decision
   model's ModelService can route it.
 
@@ -451,7 +454,7 @@ Cost per request, the break-even request rate and the added latency: running.
 {/* /AUTO:summary */}
 
 - **A decision model can sit behind a ModelService like any other model.** A
-  hosted one needs Envoy AI Gateway 1.3, and a self-hosted one needs one more
+  hosted one needs Agent Router 1.3, and a self-hosted one needs one more
   API schema in Modelplane
   ([modelplane#720](https://github.com/modelplaneai/modelplane/issues/720)).
 - **OTel's answers depended on how we framed the request.** Sent as

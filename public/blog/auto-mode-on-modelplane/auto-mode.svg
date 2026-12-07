@@ -34,7 +34,7 @@
   <text x="455" y="188" class="title" text-anchor="middle">Auto router</text>
   <text x="455" y="212" class="sub" text-anchor="middle">ext_proc · sets the model</text>
   <rect x="320" y="440" width="270" height="90" rx="12" fill="#183D54" stroke="#2C5067" stroke-width="1.5"/>
-  <text x="455" y="478" class="title" text-anchor="middle">AI Gateway</text>
+  <text x="455" y="478" class="title" text-anchor="middle">Agent Router</text>
   <text x="455" y="502" class="sub" text-anchor="middle">routes on the model name</text>
 
   <!-- Modelplane -->
