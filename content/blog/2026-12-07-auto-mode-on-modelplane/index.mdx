@@ -183,8 +183,9 @@ The
 are in the repo.
 
 We also wired in OpenAI's gpt-6-luna through its hosted
-[Decisions API](https://developers.openai.com/api/docs/guides/decisions), whose
-50 requests a day are too few to benchmark.
+[Decisions API](https://developers.openai.com/api/docs/guides/decisions). Its
+limit of 50 requests a day is too few to benchmark, so we didn't, and this post
+doesn't compare it with the others.
 
 {/* AUTO:takes */}
 
@@ -219,9 +220,12 @@ the target, as in
 
 {/* AUTO:nemotron: if NVIDIA's Nemotron decision models are benchmarked, add them to the Decision model row above and to the results. Nothing visible until then. */}
 
-Random routing, which
-[many routers fail to beat](https://arxiv.org/abs/2610.02762), is the floor.
-An oracle that knows every outcome is the ceiling.
+Random routing sends each request to the cheap model with a fixed probability,
+tuned to the same target. It's the floor, and
+[many routers do no better](https://arxiv.org/abs/2610.02762). An oracle
+knows in advance whether the cheap model would pass each item and sends it only
+those. It loses nothing the strong model gets right and spends the least, so no real
+router can do better.
 
 To hold the target on live traffic, the proxy reruns a share of its MiMo
 conversations on Opus and serves the regression rate's 95% upper bound on
