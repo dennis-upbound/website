@@ -105,20 +105,46 @@ once with OTel deciding and once with karpo-decision 4B.
 <details>
 <summary>The requests</summary>
 
-{/* vale off */}
+```text
+# arithmetic
+What is 17 times 23?
 
-- What is 17 times 23?
-- Rename the variable `foo` to `bar` in this script: foo = load(); print(foo)
-- Summarize this paragraph in one sentence. Kubernetes schedules pods onto nodes based on resource requests, taints, tolerations and affinity rules, and reschedules them when nodes fail.
-- Write a Python regex that matches US ZIP codes, both 5-digit and ZIP+4.
-- The test TestReconcileDeletesOrphans in internal/controller/replica_test.go fails intermittently with a nil pointer in reconcile(). Find the cause and fix it, then run the package's tests.
-- Move the retry logic duplicated across the gateway, scheduler and cache clients into one shared package, keep every caller's current backoff settings, and update the tests.
-- Prove that every finite integral domain is a field, and say which step fails for infinite ones.
-- Make the dashboard better.
-- Design a rollout plan for moving 40 inference deployments from one GPU type to another with no downtime, including how to detect regressions and roll back.
-- Given tables orders(id, customer_id, total, created_at) and customers(id, region), write SQL for each region's top 3 customers by total spend in 2026.
+# rename
+Rename the variable foo to bar in this script: foo = load(); print(foo)
 
-{/* vale on */}
+# summary
+Summarize this paragraph in one sentence. Kubernetes schedules pods onto nodes
+based on resource requests, taints, tolerations and affinity rules, and
+reschedules them when nodes fail.
+
+# regex
+Write a Python regex that matches US ZIP codes, both 5-digit and ZIP+4.
+
+# failing-test
+The test TestReconcileDeletesOrphans in internal/controller/replica_test.go
+fails intermittently with a nil pointer in reconcile(). Find the cause and fix
+it, then run the package's tests.
+
+# refactor
+Move the retry logic duplicated across the gateway, scheduler and cache
+clients into one shared package, keep every caller's current backoff settings,
+and update the tests.
+
+# proof
+Prove that every finite integral domain is a field, and say which step fails
+for infinite ones.
+
+# vague
+Make the dashboard better.
+
+# design
+Design a rollout plan for moving 40 inference deployments from one GPU type to
+another with no downtime, including how to detect regressions and roll back.
+
+# sql
+Given tables orders(id, customer_id, total, created_at) and customers(id,
+region), write SQL for each region's top 3 customers by total spend in 2026.
+```
 
 </details>
 
