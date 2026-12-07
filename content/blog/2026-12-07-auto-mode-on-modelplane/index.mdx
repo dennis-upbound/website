@@ -159,15 +159,19 @@ TBD: deployed on day 0, the same questions, results.
 
 ## On our own agent traffic
 
-Benchmark items are single questions with one right answer. Agent work isn't.
-We took subagent tasks our own agents spawned whose results a script can check,
-such as tests passing. Each whole subagent reran in a fresh worktree, three
-times on GLM and once on Opus, and the task's checks scored every run. GLM gets
-partial credit when it passes one or two of its three runs. The prompts and
-outputs stay on our cluster.
+Each benchmark item is one question with one right answer. A subagent instead
+gets a task and works through it over many steps, and auto mode picks the
+model for the whole subagent from its task prompt.
 
-TBD (task count). The set is small and comes from one team, so it shows direction,
-not a verdict.
+We collected subagent tasks from our own agents whose outcome a script can
+check, such as a test suite passing. We reran each task in a fresh worktree,
+three times on GLM and once on Opus, and graded every run with the task's
+checks. A task GLM passed in two of its three runs counts as two thirds of a
+pass. The routers learn on some tasks and we test on the rest, with tasks from
+the same session kept on one side. The prompts and outputs stay on our cluster.
+
+TBD (task count). The set is small and comes from one team, so read it for
+direction.
 
 {/* AUTO:chart-agent */}
 
