@@ -9,6 +9,7 @@ authors:
     avatar: "/authors/dennis.jpg"
     github: "https://github.com/dennis-upbound"
     bio: "Dennis is a Principal AI Engineer at Upbound and a core maintainer of Modelplane. He's spent the last two decades on cloud infrastructure and, more recently, AI agents, and is now bringing that work to AI inference with Modelplane."
+cover: "/blog/auto-mode-on-modelplane/cover.png"
 tags: ["inference", "models", "benchmarks", "agents", "routing"]
 draft: true
 ---
@@ -57,11 +58,29 @@ The savings depend on how often the router picks right, so we compared routers:
 We scored them on a public benchmark, then checked the results on real agent
 work.
 
+## What we learned
+
 {/* AUTO:summary */}
 
-The runs are still going. This post fills in as each one finishes.
+- The benchmark and end-to-end runs are still going. Their results go here when
+  they finish.
 
 {/* /AUTO:summary */}
+
+- **A decision model can sit behind a ModelService like any other model.** A
+  hosted one needs Envoy AI Gateway 1.3, and a self-hosted one needs one more
+  API schema in Modelplane
+  ([modelplane#720](https://github.com/modelplaneai/modelplane/issues/720)).
+- **OTel's answers depended on how we framed the request.** Sent as
+  a bare string, OTel followed the math prompts' own answer format and put almost
+  no probability on our labels. Sent as a JSON object with its decision-function
+  instruction, it answered.
+- **A fixed threshold doesn't carry over to agent traffic.** OTel sent both of
+  our Claude Code subagent tasks to Opus, including listing ids in a file. The
+  threshold has to be learned from outcomes on the traffic it routes.
+- **Hosted decision APIs come with rate limits.** Our OpenAI account allows 50
+  gpt-6-luna requests a day, which limited how much of the benchmark it could
+  answer.
 
 ## The prototype
 
