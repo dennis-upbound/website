@@ -1,0 +1,15 @@
+# The narrow questions asked of each decision model through /v1/systemone.
+type: noul
+questions:
+  steps: Does answering this need several reasoning steps, each depending on the last?
+  exact: Does this need an exact result, such as a calculation or a proof, where a small slip makes the
+    answer wrong?
+  code: Does this ask for code to be written or changed?
+  multi_place: Would a correct answer need changes in more than one file or place?
+  specialist: Does this need specialist knowledge that a well-read generalist would likely lack?
+  constraints: Does this set several explicit constraints on the answer, such as format, length or things
+    to avoid?
+  long_context: Does answering this need keeping track of many details from a long input?
+  underspecified: Is this request ambiguous or missing information, so that the answer needs judgment
+    about what is wanted?
+  expert_time: Would a skilled expert need more than ten minutes to do this well?

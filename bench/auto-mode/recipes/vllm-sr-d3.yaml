@@ -1,0 +1,43 @@
+apiVersion: modelplane.ai/v1alpha1
+kind: ModelDeployment
+metadata:
+  name: vllm-sr-d3
+  labels:
+    decision-models: 'true'
+spec:
+  replicas: 1
+  template:
+    spec:
+      engines:
+      - name: vllm
+        members:
+        - role: Standalone
+          nodeSelector:
+            devices:
+            - name: gpu
+              count: 1
+              selectors:
+              - cel: device.driver == "gpu.nvidia.com" && device.attributes["gpu.nvidia.com"].productName.startsWith("NVIDIA
+                  RTX PRO 6000")
+          template:
+            spec:
+              containers:
+              - name: engine
+                image: vllm/vllm-openai:v0.34.0
+                command:
+                - vllm
+                - serve
+                - vllm-sr/d3
+                args:
+                - --served-model-name=$(MODELPLANE_SERVED_MODEL_NAME)
+                - --max-model-len=32768
+                - --gpu-memory-utilization=0.90
+                - --enable-prefix-caching
+                - --logprobs-mode=raw_logprobs
+                - --disable-access-log-for-endpoints=/metrics
+                - --port=8000
+                env:
+                - name: VLLM_NO_USAGE_STATS
+                  value: '1'
+                - name: VLLM_BATCH_INVARIANT
+                  value: '1'

@@ -1,0 +1,39 @@
+apiVersion: modelplane.ai/v1alpha1
+kind: ModelDeployment
+metadata:
+  name: karpo-decision-4b
+spec:
+  replicas: 1
+  template:
+    spec:
+      engines:
+      - copies: 1
+        members:
+        - nodeSelector:
+            devices:
+            - count: 1
+              name: gpu
+              selectors:
+              - cel: device.driver == "gpu.nvidia.com" && device.attributes["gpu.nvidia.com"].architecture
+                  == "Ada Lovelace"
+          role: Standalone
+          template:
+            spec:
+              containers:
+              - command:
+                - sh
+                - -c
+                - set -e; apt-get update -qq && apt-get install -y -qq --no-install-recommends gcc libc6-dev
+                  git >/dev/null; pip install -q -r https://raw.githubusercontent.com/machinepulse-ai/karpo-decision/73e38ebb12542b63552b9c0cab70fcebde1a6831/requirements-serve.txt;
+                  pip install -q --no-deps "karpo-decision @ git+https://github.com/machinepulse-ai/karpo-decision@73e38ebb12542b63552b9c0cab70fcebde1a6831";
+                  F=$(python -c "import karpo_decision.serve.server as s; print(s.__file__)"); sed -i
+                  "s|== \"/healthz\"|in (\"/healthz\", \"/health\")|" $F; CKPT=$(python -c "from huggingface_hub
+                  import snapshot_download; print(snapshot_download(\"MachinePulseAI/karpo-decision-4B\"))");
+                  exec torchrun --standalone --nproc_per_node 1 -m karpo_decision.serve.server --checkpoint
+                  "$CKPT" --host 0.0.0.0 --port 8000 --name "$MODELPLANE_SERVED_MODEL_NAME"
+                env:
+                - name: VLLM_NO_USAGE_STATS
+                  value: '1'
+                image: python:3.12-slim
+                name: engine
+        name: vllm

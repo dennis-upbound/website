@@ -1,0 +1,43 @@
+apiVersion: modelplane.ai/v1alpha1
+kind: ModelDeployment
+metadata:
+  name: otel-decision-26b-a4b
+spec:
+  replicas: 1
+  template:
+    spec:
+      engines:
+      - copies: 1
+        members:
+        - nodeSelector:
+            devices:
+            - count: 1
+              name: gpu
+              selectors:
+              - cel: device.driver == "gpu.nvidia.com" && device.attributes["gpu.nvidia.com"].architecture
+                  == "Ada Lovelace"
+          role: Standalone
+          template:
+            spec:
+              containers:
+              - args:
+                - --served-model-name=$(MODELPLANE_SERVED_MODEL_NAME)
+                - --max-model-len=32768
+                - --gpu-memory-utilization=0.90
+                - --enable-prefix-caching
+                - --max-logprobs=64
+                - --disable-access-log-for-endpoints=/metrics
+                - --port=8000
+                - --logprobs-mode=raw_logprobs
+                command:
+                - vllm
+                - serve
+                - farbodtavakkoli/OTel-2.0-Decision-26B-A4B-4bit
+                env:
+                - name: VLLM_NO_USAGE_STATS
+                  value: '1'
+                - name: VLLM_BATCH_INVARIANT
+                  value: '1'
+                image: vllm/vllm-openai:v0.34.0
+                name: engine
+        name: vllm

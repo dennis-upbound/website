@@ -1,0 +1,20 @@
+# Auto mode bench
+
+Code behind the post
+[Auto Mode on Modelplane](https://modelplane.ai/blog/auto-mode-on-modelplane).
+It lives here while the post is in draft.
+
+- `recipes/` holds the ModelDeployments for the decision models: OTel and
+  Semantic Router's d3 on vLLM 0.34 with raw logprobs, and karpo-decision on
+  its own server.
+- `questions.yaml` lists the narrow questions asked of each decision model.
+- `charts/` renders the post's charts from a `results.json` (see
+  `charts/SCHEMA.md`) and fills the post's chart and table slots:
+
+  ```bash
+  uv run charts/fill.py --public results.json \
+    --post content/blog/2026-12-07-auto-mode-on-modelplane/index.mdx \
+    --assets public/blog/auto-mode-on-modelplane
+  ```
+
+  The fonts are Inter and Outfit, both under the SIL Open Font License.
