@@ -124,8 +124,8 @@ We compare that with asking for the decision directly, as "small or frontier
 model?" and in a few other forms.
 
 We wrote ten requests and sent each through the auto router twice, once with
-OTel deciding and once with karpo-decision 4B. Here the auto router asks only
-"small or frontier model?" and sends anything above 0.5 to Opus. The benchmark
+OTel deciding and once with karpo-decision 4B. Here the auto router sends only
+"small or frontier model?" and routes anything above 0.5 to Opus. The benchmark
 tests routers that learn from data instead.
 
 ![The smoke-test requests sent with model: auto. With OTel 26B deciding, the four simple ones go to MiMo and the other six to Opus, with P(frontier) of 0.00 or 1.00 except 0.95 for the SQL query. With karpo 4B deciding, the same four go to MiMo, the SQL query (0.20) and the vague dashboard request (0.45) also go to MiMo, and four go to Opus.](/blog/auto-mode-on-modelplane/smoke-test.gif)
