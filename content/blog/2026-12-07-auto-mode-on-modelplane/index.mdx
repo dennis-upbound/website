@@ -59,11 +59,16 @@ cheap model we serve and a strong one we call:
 |---|---|---|
 | `ml-team/mimo` | [MiMo-V2.6-Flash](https://huggingface.co/XiaomiMiMo/MiMo-V2.6-Flash-MOPD), a [ModelDeployment](https://docs.modelplane.ai/models/model-deployment/) | 2 RTX PRO 6000 |
 | `ml-team/opus` | Claude Opus 5.5, a [ModelEndpoint](https://docs.modelplane.ai/models/model-endpoint/) at Anthropic's API | Anthropic |
+| `ml-team/opus-sub` | The same model through a ModelEndpoint with no stored key, so each caller's own Claude login passes through | Anthropic |
 
 Our Claude Code sessions already call both through the gateway's
 [Anthropic Messages API](https://docs.modelplane.ai/guides/anthropic-messages-api/).
+Auto mode can send its Opus traffic to either. With `ml-team/opus-sub`, each
+developer's Opus requests bill their own Claude subscription, which needs the
+gateway to accept its own key in a separate
+[header](https://github.com/modelplaneai/modelplane/issues/596).
 
-Auto mode is one rewrite: replace `auto` with `ml-team/mimo` or `ml-team/opus`
+Auto mode is one rewrite: replace `auto` with `ml-team/mimo` or an Opus service
 before the gateway routes the request. In Modelplane that belongs in the
 [fleet gateway](https://docs.modelplane.ai/platform/inference-gateway/) as an
 [Envoy external processor](https://www.envoyproxy.io/docs/envoy/latest/configuration/http/http_filters/ext_proc_filter),
