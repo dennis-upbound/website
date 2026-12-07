@@ -25,14 +25,16 @@ when it's good enough, a strong one when it isn't.
 offer a version.
 
 Modelplane doesn't have an auto mode, so we built a prototype from parts it
-already has. The cheap model,
-[MiMo-V2.6-Flash](https://huggingface.co/XiaomiMiMo/MiMo-V2.6-Flash-MOPD), and
-the decision model that routes are
-[ModelDeployments](https://docs.modelplane.ai/models/model-deployment/). Claude Opus 5.5 is a
-[ModelService](https://docs.modelplane.ai/models/model-service/) over a
-[ModelEndpoint](https://docs.modelplane.ai/models/model-endpoint/) at Anthropic's API. The
-[gateway routes](https://docs.modelplane.ai/models/routing/) all three by name, and a small auto
-router picks the name.
+already has. Both answering models are
+[ModelServices](https://docs.modelplane.ai/models/model-service/) that the
+[gateway routes](https://docs.modelplane.ai/models/routing/) by name, and a
+small auto router picks the name:
+
+| Name | Behind it | Runs on |
+|---|---|---|
+| `ml-team/mimo` | [MiMo-V2.6-Flash](https://huggingface.co/XiaomiMiMo/MiMo-V2.6-Flash-MOPD), a [ModelDeployment](https://docs.modelplane.ai/models/model-deployment/) | 2 RTX PRO 6000 |
+| `ml-team/opus` | Claude Opus 5.5, a [ModelEndpoint](https://docs.modelplane.ai/models/model-endpoint/) at Anthropic's API | Anthropic |
+| None | The decision models (OTel, karpo, d3), each a ModelDeployment the auto router calls directly, since the gateway doesn't route the System One API | 1 GPU each |
 
 The savings depend on how accurately the router picks, so we compared routers.
 On a CPU: prompt features, an embedding, the classifier in
