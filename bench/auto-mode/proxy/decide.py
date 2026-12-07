@@ -1,8 +1,8 @@
 """What a router sees and how a decision model is asked: one copy, shared by the bench and the proxy.
 
 router_input: the request with harness <system-reminder> blocks removed, cut to the first 2,000 and
-last 6,000 tokens (tiktoken cl100k as the counter). systemone_body: a System One request carrying
-the decision-function instruction.
+last 6,000 tokens (tiktoken cl100k as the counter). systemone_body: a System One request with the
+request as a JSON object state, carrying the decision-function instruction.
 """
 import re
 
@@ -27,5 +27,7 @@ def router_input(text: str) -> str:
 
 
 def systemone_body(model: str, text: str, questions: dict) -> dict:
-    return {"model": model, "state": text, "instructions": INST, "questions": questions,
+    # The request goes in as a JSON object, beside the instruction. As a bare string, OTel follows the
+    # request's own answer format (a letter choice, \boxed{}) and puts almost no mass on the labels.
+    return {"model": model, "state": {"request": text}, "instructions": INST, "questions": questions,
             "chat_template_kwargs": {"enable_thinking": False}}
