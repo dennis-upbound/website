@@ -34,6 +34,9 @@ def est(v, flip=False):
     return {"est": 1 - v["est"], "lo": 1 - hi, "hi": 1 - lo} if flip else {"est": v["est"], "lo": lo, "hi": hi}
 
 
+NOT_IN_POST = {"bert-ft"}  # kept in the results files, left out of the post
+
+
 def adapt(cv, test, run="frozen pair"):
     """SCHEMA.md's public.json from cv.json and results.json. Intervals are 90%; for the preregistered rows
     the CPT(80%) interval and the paired differences come from the refit bootstrap."""
@@ -41,6 +44,8 @@ def adapt(cv, test, run="frozen pair"):
     test_rows = {t["router"]: t for t in test["routers"]}
     routers = []
     for k, v in sorted(r["rows"].items()):
+        if k.split("/")[0].split(" ")[0] in NOT_IN_POST:
+            continue
         f = v.get("refit", {})
         cpt80 = est(v["cpt80_saving"], flip=True)
         if f:
@@ -65,7 +70,7 @@ def adapt(cv, test, run="frozen pair"):
     asking = [{"id": t["router"], "family": "decision", "model": t["router"].split("/")[0],
                "label": f"{t['router'].split('/')[0]}, {forms[t['router'].split('/')[1]]}",
                "cpt80": est(t["pooled"]["cpt80_saving_vs_strong"], flip=True)}
-              for t in test["routers"] if "/" in t["router"] and "(" not in t["router"] and t["router"].split("/")[1] in forms]
+              for t in test["routers"] if "/" in t["router"] and t["router"].split("/")[0] not in NOT_IN_POST and "(" not in t["router"] and t["router"].split("/")[1] in forms]
     return {"slice": "public", "routers": routers, "asking": asking,
             "meta": {"cheap": r["pair"]["cheap"], "strong": r["pair"]["strong"], "n": r["n"], "n_test": test["n"]["test"],
                      "interval": 0.9, "exploratory": True, "random_cpt80": est(r["random_cpt80_saving"], flip=True),
