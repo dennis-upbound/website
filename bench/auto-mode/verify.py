@@ -97,9 +97,6 @@ def claims():
         for t, v in r["targets"].items():
             if "status" in v:
                 check(v["status"] != "ok" or v["n_strong_pass"] >= 3 / float(t), f"nines: {k} at {t} shows only what its sample resolves")
-    sub = json.loads((HERE / "examples/subagents.json").read_text())
-    if sub.get("status") == "not recoverable":
-        notes.append("Part 4 subagent scores (OTel 1.00/1.00, karpo 0.08/0.24, gpt-6-luna 0.35/0.46): no router log, unverified")
 
 
 FILLED = {"benchmark", "chart-curves", "chart-saving", "table-public", "chart-asking", "chart-agent", "table-agent"}  # fill.py

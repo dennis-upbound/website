@@ -200,20 +200,12 @@ The
 are in the repo.
 
 We want auto mode for [subagents](https://code.claude.com/docs/en/sub-agents)
-first, and a main session can opt in the same way for short tasks. The main conversation stays on Opus, and sessions set
+first, and a main session can opt in the same way for short tasks. By default
+the main conversation stays on Opus, and sessions set
 [`CLAUDE_CODE_SUBAGENT_MODEL=auto`](https://code.claude.com/docs/en/model-config).
-We had Claude Code start a subagent to list the request ids in a file and
-another to explain how the proxy pins a subagent. OTel-Decision sent both to
-Opus in each of three runs. We also asked OpenAI's gpt-6-luna through its hosted
+We also wired in OpenAI's gpt-6-luna through its hosted
 [Decisions API](https://developers.openai.com/api/docs/guides/decisions), whose
 50 requests a day are too few to benchmark.
-
-| Subagent task | OTel-Decision 26B | karpo 4B | gpt-6-luna |
-|---|---|---|---|
-| List the request ids in a file | 1.00 | 0.08 | 0.35 |
-| Explain how the proxy pins a subagent | 1.00 | 0.24 | 0.46 |
-
-The scores disagree widely, so where to cut has to come from outcomes.
 
 {/* AUTO:takes */}
 
@@ -294,7 +286,7 @@ The benchmark has 2,348 items. The quality targets use the 1,598 outside arenaha
 <details>
 <summary>Cost against quality curves</summary>
 
-![Share of the strong model's passes kept, on a log scale, against cost for karpo 4B and Semantic Router with 90% bootstrap bands, and Random, each with its operating point and saving at 90% kept, plus Always cheap, Always strong and Oracle](/blog/auto-mode-on-modelplane/pareto.svg)
+![Share of the strong model's passes kept, on a log scale, against cost for karpo 4B and Semantic Router with 90% bootstrap bands, and Random. Dots mark each line's point at 90% kept. Diamonds mark the reference points.](/blog/auto-mode-on-modelplane/pareto.svg)
 
 </details>
 {/* /AUTO:chart-curves */}
@@ -306,7 +298,7 @@ The benchmark has 2,348 items. The quality targets use the 1,598 outside arenaha
 | 99% kept | not reached | karpo 4B, 4%, unresolved | not reached | 1% | 61% | 70% |
 | 99.9% kept | can't resolve | not reached | can't resolve | not reached | 61% | 70% |
 
-A cascade that tries the cheap model on every request, checks the answer with a perfect verifier and escalates on a failed check saves 18% and 17% at every target, because it never regresses. It is a bound on what verification could buy, not a router we ran.
+A cascade that tries the cheap model on every request, checks the answer with a perfect verifier and escalates on a failed check saves 18% and 17% at every target, because it never regresses. We did not run it. It bounds what verification could buy.
 {/* /AUTO:chart-saving */}
 
 {/* AUTO:table-public */}
@@ -352,7 +344,7 @@ score, is their baseline.
 </details>
 
 {/* AUTO:chart-asking */}
-No way of asking clearly beats the direct question. On the test split, every form's 90% interval overlaps a direct question's, for karpo 4B and for OTel-Decision 26B.
+No way of asking is clearly better than the direct question. On the test split, every form's 90% interval overlaps a direct question's, for karpo 4B and for OTel-Decision 26B.
 {/* /AUTO:chart-asking */}
 
 ### SWE-bench Verified
