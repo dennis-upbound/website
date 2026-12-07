@@ -60,9 +60,6 @@ Code sessions call both through its
 | `ml-team/opus` | Claude Opus 5.5, a [ModelEndpoint](https://docs.modelplane.ai/models/model-endpoint/) at Anthropic's API | Anthropic |
 | `ml-team/opus-sub` | The same model through a ModelEndpoint with no stored key, so each caller's own Claude login passes through | Anthropic |
 
-`ml-team/opus-sub` works once the gateway's key moves to its own
-[header](https://github.com/modelplaneai/modelplane/issues/596).
-
 Auto mode rewrites `auto` to `ml-team/mimo` or an Opus service before the
 gateway routes the request. That belongs in the
 [fleet gateway](https://docs.modelplane.ai/platform/inference-gateway/) as an
@@ -78,10 +75,6 @@ without shared state because the decision model runs in vLLM's
 mode. 200 SWE-bench Verified tasks got the same answers scored alone and 32 at
 a time, shuffled. A shared pin store, if enabled, covers a fallback on one
 replica.
-
-A conversation too long for MiMo goes to Opus, even partway through. So does
-one the router doesn't answer within 5 seconds, up to an hourly Opus spend cap
-per proxy replica.
 
 ### Ask a decision model
 
@@ -366,8 +359,8 @@ Running. The set is small and from one team: read it for direction.
 
 ### Router cost
 
-A GPU router has to save more than it costs, and it adds latency once per
-subagent. Semantic Router's classifier on a CPU is the comparison.
+A GPU router has to save more than it costs. Semantic Router's classifier on a
+CPU is the comparison.
 
 {/* AUTO:cost */}
 
@@ -394,6 +387,15 @@ subagents over long interactive sessions. Keeping a conversation on the engine
 replica with its cache needs
 [session affinity](https://github.com/modelplaneai/modelplane/issues/693),
 which Modelplane is designing.
+
+A conversation too long for MiMo goes to Opus, even partway through. So does
+one the router doesn't answer within 5 seconds, until that fallback's Opus
+spend reaches an hourly cap per proxy replica. After that it goes to MiMo.
+
+To bill each developer's Opus requests to their own Claude subscription, send
+auto mode's Opus traffic to `ml-team/opus-sub`. That works once the gateway's
+key moves to its own
+[header](https://github.com/modelplaneai/modelplane/issues/596).
 
 Past 90%, routing alone saves little, and the rest has to come from checking
 the cheap model's answer and retrying. A regression then needs both a routing
