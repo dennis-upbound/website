@@ -53,8 +53,8 @@ The router model is an ordinary ModelDeployment next to GLM. Requests that name
 a model skip the router. If the router fails or times out, the request goes to
 Opus. An outage costs money, and quality holds.
 
-We're trialing the prototype internally on subagents only. Our Claude Code sessions
-keep Opus for the main conversation and send subagents to `model: auto` through
+We're trialing the prototype internally on subagents only. Our Claude Code
+sessions keep Opus for the main conversation and send subagents to `model: auto` through
 Claude Code's subagent model setting. A subagent starts with a fresh context and
 one task. The router picks a model from the subagent's first request and keeps
 it for the rest of the subagent. The main conversation never switches models, which
@@ -201,7 +201,6 @@ TBD: the numbers.
 - The benchmark pair is the nearest match to GLM and Opus, not the pair itself.
 - The agent traffic is small and from one team.
 - Every router learns one model pair. Swap GLM or Opus and you refit it.
-- karpo-decision's server is a prototype.
 
 ## Related work
 
