@@ -76,9 +76,10 @@ An agent sends many requests per conversation. The router picks a model on a
 conversation's first request and pins the conversation to it, so no
 conversation switches models mid-task and its prompt cache stays warm. A
 conversation too long for MiMo's context goes to Opus, and so does one the
-router fails to decide. Keeping a conversation on the replica that holds its
-cache, not just on its model, is
-[session affinity](https://github.com/modelplaneai/modelplane/issues/693).
+router fails to decide. Keeping it on the replica that holds its cache, not
+just on its model, needs
+[session affinity](https://github.com/modelplaneai/modelplane/issues/693),
+which Modelplane is designing.
 
 ## Part 2: Ask a decision model
 
