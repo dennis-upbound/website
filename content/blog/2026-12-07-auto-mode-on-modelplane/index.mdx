@@ -278,57 +278,43 @@ needs 30 such tasks, 99% needs 300 and 99.9% needs 3,000. With fewer, the
 target can't resolve.
 
 {/* AUTO:benchmark */}
-The benchmark has 2,348 items. The quality targets use the 1,598 outside arenahard, whose labels are partial credit. The cheap model is Qwen2.5-Coder-7B-Instruct and the strong model is gpt-5-chat. On a second pair, deepseek-v3.1-terminus to gpt-5 (9,095 items without arenahard and MMLU-Pro), random already saves 16% at 90% kept and the routers save 34% to 42%.
+The benchmark has 2,348 items. The quality targets use the 1,598 outside arenahard, whose labels are partial credit. The cheap model is Qwen2.5-Coder-7B-Instruct and the strong model is gpt-5-chat. The second pair, deepseek-v3.1-terminus to gpt-5, has 9,095 items without arenahard and MMLU-Pro, 4,351 of which gpt-5 passes.
 {/* /AUTO:benchmark */}
 
 {/* AUTO:chart-curves */}
+![Saving at 90% kept for each router on both benchmark pairs, 1,598 and 9,095 items, with 90% intervals, filled where the router meets the target, Random in red and the Oracle as a line per pair](/blog/auto-mode-on-modelplane/results.svg)
+
+<details>
+<summary>Cost against quality curves</summary>
+
 ![Share of the strong model's passes kept, on a log scale, against cost for karpo 4B and Semantic Router with 90% bootstrap bands, and Random, each with its operating point and saving at 90% kept, plus Always cheap, Always strong and Oracle](/blog/auto-mode-on-modelplane/pareto.svg)
+
+</details>
 {/* /AUTO:chart-curves */}
 
 {/* AUTO:chart-saving */}
-![Saving at 90% kept for each router and Random with 90% intervals, filled where the router meets the target, against the Oracle](/blog/auto-mode-on-modelplane/saving-by-nines.svg)
+| Target | Best learned router, 1,598 items | Best learned router, 9,095 items | Random, 1,598 items | Random, 9,095 items | Oracle, 1,598 items | Oracle, 9,095 items |
+|---|---|---|---|---|---|---|
+| 90% kept | karpo 4B, 31% | OTel-Decision 26B, 42%, unresolved | 12%, unresolved | 16%, unresolved | 61% | 70% |
+| 99% kept | not reached | karpo 4B, 4%, unresolved | not reached | 1% | 61% | 70% |
+| 99.9% kept | can't resolve | not reached | can't resolve | not reached | 61% | 70% |
 
-| Target | Best point estimate | Semantic Router | Random | Oracle | Cascade, perfect verifier |
-|---|---|---|---|---|---|
-| 90% kept | karpo 4B, 31% | 26%, unresolved | 12%, unresolved | 61% | 18% |
-| 99% kept | not reached | not reached | not reached | 61% | 18% |
-| 99.9% kept | can't resolve | can't resolve | can't resolve | 61% | 18% |
-
-The cascade column is not a router we ran. It tries the cheap model on every request, a perfect verifier (the benchmark's stored outcome) checks the answer, and a failed check sends the request to the strong model, paying for both calls. It never regresses, so its saving is the same at every target. No real verifier is perfect, so it bounds what verification could buy.
-
-On the second pair, deepseek-v3.1-terminus to gpt-5, every item both models answered gives 9,095 items, 4,351 of which gpt-5 passes. That is enough to resolve 99.9% kept:
-
-| Target | Best point estimate | Semantic Router | Random | Oracle | Cascade, perfect verifier |
-|---|---|---|---|---|---|
-| 90% kept | OTel-Decision 26B, 42%, unresolved | 42% | 16%, unresolved | 70% | 17% |
-| 99% kept | karpo 4B, 4%, unresolved | 2% | 1% | 70% | 17% |
-| 99.9% kept | not reached | not reached | not reached | 70% | 17% |
+A cascade that tries the cheap model on every request, checks the answer with a perfect verifier and escalates on a failed check saves 18% and 17% at every target, because it never regresses. It is a bound on what verification could buy, not a router we ran.
 {/* /AUTO:chart-saving */}
 
 {/* AUTO:table-public */}
-| Router | Saving at 90% kept (90% interval) | Regression rate (upper end of 90% interval) | Status |
-|---|---|---|---|
-| karpo 4B | 31% (19% to 39%) | 6.8% (9.6%) | meets target |
-| OTel-Decision 26B | 30% (19% to 38%) | 6.6% (9.5%) | meets target |
-| Semantic Router | 26% (13% to 33%) | 6.9% (10.1%) | unresolved |
-| BGE embedding | 25% (14% to 32%) | 6.8% (10.1%) | unresolved |
-| Prompt features | 24% (12% to 30%) | 7.5% (10.1%) | unresolved |
-| Dataset only | 20% (7% to 26%) | 5.4% (8.1%) | meets target |
-| Random | 12% (6% to 18%) | 7.2% (10.5%) | unresolved |
-| Oracle | 61% | 0.0% | reference |
-
 <details>
-<summary>More numbers</summary>
+<summary>More numbers, 1,598 items</summary>
 
-| Router | Net quality vs strong (90% interval) | ROC AUC | Saving at 90% kept with the dataset added |
-|---|---|---|---|
-| karpo 4B | 95% (92% to 97%) | 0.66 | 29% (20% to 41%) |
-| OTel-Decision 26B | 94% (91% to 97%) | 0.66 | 35% (20% to 40%) |
-| Semantic Router | 94% (91% to 98%) | 0.65 | 24% (13% to 33%) |
-| BGE embedding | 94% (91% to 97%) | 0.64 | 26% (14% to 34%) |
-| Prompt features | 95% (93% to 99%) | 0.58 | 23% (16% to 36%) |
-| Dataset only | 96% (93% to 100%) | 0.66 |  |
-| Random | 93% (90% to 97%) |  |  |
+| Router | Regression rate (upper end of 90% interval) | Net quality vs strong (90% interval) | ROC AUC | Saving at 90% kept with the dataset added |
+|---|---|---|---|---|
+| karpo 4B | 6.8% (9.6%) | 95% (92% to 97%) | 0.66 | 29% (20% to 41%) |
+| OTel-Decision 26B | 6.6% (9.5%) | 94% (91% to 97%) | 0.66 | 35% (20% to 40%) |
+| Semantic Router | 6.9% (10.1%) | 94% (91% to 98%) | 0.65 | 24% (13% to 33%) |
+| BGE embedding | 6.8% (10.1%) | 94% (91% to 97%) | 0.64 | 26% (14% to 34%) |
+| Prompt features | 7.5% (10.1%) | 95% (93% to 99%) | 0.58 | 23% (16% to 36%) |
+| Dataset only | 5.4% (8.1%) | 96% (93% to 100%) | 0.66 |  |
+| Random | 7.2% (10.5%) | 93% (90% to 97%) |  |  |
 
 </details>
 {/* /AUTO:table-public */}

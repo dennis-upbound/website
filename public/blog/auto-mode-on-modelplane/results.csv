@@ -1,0 +1,17 @@
+router,pair,items,saving,saving_lo90,saving_hi90,regression,status
+karpo 4B,Qwen2.5-Coder-7B-Instruct to gpt-5-chat,1598,0.314798,0.190777,0.386314,0.068008,ok
+OTel-Decision 26B,Qwen2.5-Coder-7B-Instruct to gpt-5-chat,1598,0.298151,0.187193,0.37981,0.066092,ok
+Semantic Router,Qwen2.5-Coder-7B-Instruct to gpt-5-chat,1598,0.257837,0.128312,0.327004,0.068966,unresolved
+BGE embedding,Qwen2.5-Coder-7B-Instruct to gpt-5-chat,1598,0.248142,0.136908,0.323389,0.068008,unresolved
+Prompt features,Qwen2.5-Coder-7B-Instruct to gpt-5-chat,1598,0.23686,0.124413,0.303881,0.074713,unresolved
+Dataset only,Qwen2.5-Coder-7B-Instruct to gpt-5-chat,1598,0.196202,0.070887,0.262269,0.05364,ok
+Random,Qwen2.5-Coder-7B-Instruct to gpt-5-chat,1598,0.116724,0.055195,0.182691,0.071839,unresolved
+Oracle,Qwen2.5-Coder-7B-Instruct to gpt-5-chat,1598,0.608828,,,0.0,reference
+karpo 4B,deepseek-v3.1-terminus to gpt-5,9095,0.375668,0.302992,0.449188,0.08274,unresolved
+OTel-Decision 26B,deepseek-v3.1-terminus to gpt-5,9095,0.420183,0.357142,0.480625,0.079522,unresolved
+Semantic Router,deepseek-v3.1-terminus to gpt-5,9095,0.419587,0.353787,0.47274,0.081361,ok
+BGE embedding,deepseek-v3.1-terminus to gpt-5,9095,0.40426,0.323876,0.451173,0.087336,unresolved
+Prompt features,deepseek-v3.1-terminus to gpt-5,9095,0.343337,0.276185,0.423622,0.081361,unresolved
+Dataset only,deepseek-v3.1-terminus to gpt-5,9095,0.352908,0.246076,0.372155,0.069409,ok
+Random,deepseek-v3.1-terminus to gpt-5,9095,0.156217,0.118221,0.194014,0.075155,unresolved
+Oracle,deepseek-v3.1-terminus to gpt-5,9095,0.695432,,,0.0,reference

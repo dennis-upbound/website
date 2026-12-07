@@ -61,20 +61,19 @@ def claims():
     def says(text, ok, what):
         check(text in post and ok, f"post says {text!r} ({what})")
 
-    loss = (qs - (qc + 0.8 * (qs - qc))) / qs  # net shortfall at 80% of the gap; regressions are at least this
-    says("80% of the gap loses at least 12% of what strong gets right, outside one nine",
-         int(100 * loss) == 12 and loss > 0.1, f"(strong - (cheap + 0.8 gap)) / strong = {loss:.3f}")
     check(not re.search(r"bert-ft|fine-tuned modernbert", post, re.I), "the post leaves out bert-ft")
-    mimo = pc["MiMo-7B-RL-0530"]
-    says(f"hit the benchmark's {mimo['cap_tokens']:,}-token output limit on {p(mimo['cap_share_ours'])} of items", True,
-         f"MiMo-7B-RL at its cap on {mimo['cap_share_ours']:.3f} of items")
     says(f"The cheap model is {cheap}", pc[cheap]["cap_share_ours"] < 0.05 and pc[cheap]["open_weights"], "meets the cap and open-weights rules")
-    says(f"The strong model is gpt-5-chat", strong == "gpt-5-chat", "the strong stand-in")
-    says(f"{cv['n']:,} remain", True, "items after dedup")
+    says(f"the strong model is {strong}", strong == "gpt-5-chat", "the strong stand-in")
+    says(f"The benchmark has {cv['n']:,} items", True, "items after dedup")
+    big = RES / "second-pair-n9095" / "nines.json"
+    if big.exists():
+        st = {k: v["targets"]["0.1"].get("status") for k, v in json.loads(big.read_text())["second pair"]["rows"].items()}
+        says("On the full-size second pair, Semantic Router and dataset only meet the 90% target, and the decision "
+             "models and random are unresolved",
+             st["sr"] == st["dataset"] == "ok" and all(st[k] == "unresolved" for k in ("karpo-4b/nine", "otel-26b/nine", "random")),
+             "statuses at 90% kept, 9,095 items")
     says("with 90% bootstrap intervals", True, "every bootstrap interval in results/ is 90%")
     says(f"passes {p(qc)} of items to gpt-5-chat's {p(qs)}", True, f"pass rates {qc:.4f} and {qs:.4f}")
-    two = 3 / 0.01 <= nines["n_strong_pass"] < 3 / 0.001
-    says("The benchmark can show two", two, f"{nines['n_strong_pass']} strong-passing items in the nines sample")
     tt = json.loads((RES / "threshold-transfer.json").read_text())["summary"]
     for k, ms in tt.items():
         check(ms["quantile"]["directions"] == 20 and ("raw" in ms) == k.endswith("/nine"),
@@ -160,7 +159,7 @@ def charts():
                            capture_output=True, text=True)
         check(r.returncode == 0, "nines_charts.py renders" + ("" if r.returncode == 0 else ": " + r.stderr[-300:]))
         outs.append(d)
-    names = ["pareto", "saving-by-nines"]
+    names = ["pareto", "results"]
     for n in names:
         check(all((d / f"{n}.{x}").exists() for d in outs for x in ("svg", "png", "csv")), f"chart {n} has SVG, PNG and table")
         check((outs[0] / f"{n}.csv").exists() and (outs[0] / f"{n}.csv").read_bytes() == (outs[1] / f"{n}.csv").read_bytes(),

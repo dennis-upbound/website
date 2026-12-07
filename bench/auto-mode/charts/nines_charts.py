@@ -118,51 +118,67 @@ def pareto(run, out, name_):
                 w.writerow([name(k), c, r["grid"][0][i], band[0][i], band[1][i]])
 
 
-def saving_by_nines(run, out, name_):
-    rows = run["rows"]
-    keys = sorted((k for k in SHOWN if k in rows), key=lambda k: -rows[k]["targets"]["0.1"]["saving"]) + ["random"]
+ROWS = ["karpo-4b/nine", "karpo-4b/probe", "karpo-4b/ft", "otel-26b/nine", "sr", "bge", "features", "dataset", "random"]
+PAIRS = [("o", "1,598 items", -0.17), ("D", "9,095 items", 0.17)]  # marker, key label, row offset
+
+
+def results(runs, out, name_):
+    """The post's main figure: saving at 90% kept per router, one dot per pair, 90% intervals; filled meets the
+    target, hollow is unresolved, Random red, the Oracle a grey line per pair. Rows absent from a run are skipped,
+    so the probe and fine-tuned rows appear when nines.json has them."""
+    keys = [k for k in ROWS if any(k in r["rows"] for r in runs)]
     n = len(keys)
-    fig = plt.figure(figsize=(W, 5.0))
-    ax = fig.add_axes([0.27, 0.2, 0.68, 0.6])
+    H = 2.6 + 0.55 * n  # inches: 1.2 above the plot for the title, 1.4 below for the axis and key
+    fig = plt.figure(figsize=(W, H))
+    ax = fig.add_axes([0.27, 1.4 / H, 0.68, (H - 2.6) / H])
     bare(ax)
-    ax.set_xlim(0, 0.7); ax.set_xticks([0, .2, .4, .6]); ax.xaxis.set_major_formatter(PCT)
-    ax.set_xlabel(f"Saving vs always using {run['pair']['strong']}, at 90% kept", fontsize=TEXT, color=INK2, labelpad=8)
-    ax.set_ylim(n - 0.4, -1.0)
-    s = rows["oracle"]["targets"]["0.1"]["saving"]
-    ax.axvline(s, color=INK3, linewidth=1.2, linestyle=(0, (4, 3)), zorder=0)
-    ax.text(s, -0.8, f"Oracle {pct(s)}", fontsize=SMALL, color=INK3, ha="center", va="center",
-            bbox=dict(boxstyle="square,pad=0.2", facecolor=BG, edgecolor="none"))
+    ax.set_xlim(0, 0.8); ax.set_xticks([0, .2, .4, .6, .8]); ax.xaxis.set_major_formatter(PCT)
+    ax.set_xlabel("Saving vs always using the strong model, at 90% kept", fontsize=TEXT, color=INK2, labelpad=8)
+    ax.set_ylim(n - 0.5, -0.6)
+    for j, ((m, lab, _), run, dash) in enumerate(zip(PAIRS, runs, ((0, (4, 3)), (0, (1, 2))))):
+        o = run["rows"]["oracle"]["targets"]["0.1"]["saving"]
+        ax.axvline(o, color=INK3, linewidth=1.2, linestyle=dash, zorder=0)
+        ax.text(o + (0.008 if j else -0.008), -0.55, f"Oracle {pct(o)}", fontsize=SMALL - 1, color=INK3,
+                ha="left" if j else "right", va="bottom")
     for i, k in enumerate(keys):
-        t = rows[k]["targets"]["0.1"]
-        lo, hi = t["saving_ci90"]
-        ok = t["status"] == "ok"
-        c = BAD if k == "random" else GOOD if ok else INK2
-        ax.plot([lo, hi], [i, i], color=c if k == "random" else INK3, linewidth=1.5, solid_capstyle="round", zorder=1)
-        dot = ax.scatter([t["saving"]], [i], s=70, zorder=3, linewidth=2, color=c if (ok or k == "random") else BG, edgecolor=c)
-        tip(dot, f"{name(k)}: saving {pct(t['saving'])} ({pct(lo)} to {pct(hi)}), "
-                 f"regression {t['regression']:.1%}, {'meets 90%' if ok else t['status']}")
-        ax.text(hi + 0.015, i, pct(t["saving"]), fontsize=SMALL, color=INK2, va="center")
+        for (m, lab, dy), run in zip(PAIRS, runs):
+            if k not in run["rows"]:
+                continue
+            t = run["rows"][k]["targets"]["0.1"]
+            lo, hi = t["saving_ci90"]
+            ok = t["status"] == "ok"
+            c = BAD if k == "random" else GOOD if ok else INK2
+            ax.plot([lo, hi], [i + dy, i + dy], color=c if k == "random" else INK3, linewidth=1.4, zorder=1)
+            dot = ax.scatter([t["saving"]], [i + dy], marker=m, s=55, zorder=3, linewidth=1.8,
+                             color=c if (ok or k == "random") else BG, edgecolor=c)
+            tip(dot, f"{name(k)}, {lab}: saving {pct(t['saving'])} ({pct(lo)} to {pct(hi)}), "
+                     f"{'meets 90% kept' if ok else t['status']}")
+            ax.text(hi + 0.012, i + dy, pct(t["saving"]), fontsize=SMALL - 1, color=INK2, va="center")
     ax.set_yticks(range(n)); ax.set_yticklabels([name(k) for k in keys], color=INK, fontsize=TEXT)
-    y0 = 0.07
-    fig.text(0.27, y0, "●", color=GOOD, fontsize=TEXT, va="center")
-    fig.text(0.30, y0, "meets 90% kept", color=INK2, fontsize=SMALL, va="center")
-    fig.text(0.52, y0, "○", color=INK2, fontsize=TEXT + 2, va="center")
-    fig.text(0.55, y0, "unresolved: interval crosses 90% kept", color=INK2, fontsize=SMALL, va="center")
-    dm = max(rows[k]["targets"]["0.1"]["saving_ci90"][0] for k in ("karpo-4b/nine", "otel-26b/nine"))
-    overlap = dm <= rows["sr"]["targets"]["0.1"]["saving_ci90"][1]
-    best = keys[0] in ("karpo-4b/nine", "otel-26b/nine")
-    heading(fig, ("Decision models save most at 90% kept" if best else f"{name(keys[0])} saves most at 90% kept")
-            + (", but overlap Semantic Router" if overlap else ""),
-            "Threshold: cheapest whose 95% Clopper-Pearson bound keeps 90%. Bars: 90% intervals.", 0.97)
+    from matplotlib.lines import Line2D
+    keyh = [Line2D([], [], marker=m, color="none", markerfacecolor=INK2, markeredgecolor=INK2, markersize=7) for m, _, _ in PAIRS]
+    keyh += [Line2D([], [], marker="o", color="none", markerfacecolor=GOOD, markeredgecolor=GOOD, markersize=7),
+             Line2D([], [], marker="o", color="none", markerfacecolor=BG, markeredgecolor=INK2, markersize=7, markeredgewidth=1.5)]
+    fig.legend(keyh, [lab for _, lab, _ in PAIRS] + ["meets 90% kept", "unresolved"], loc="lower left",
+               bbox_to_anchor=(0.02, 0.01), ncol=4, frameon=False, labelcolor=INK2, fontsize=SMALL, handletextpad=0.3, columnspacing=1.0)
+    beats = []  # does an off-the-shelf decision model's interval clear Semantic Router's on either pair?
+    for run in runs:
+        sr = run["rows"]["sr"]["targets"]["0.1"]["saving_ci90"]
+        beats += [run["rows"][k]["targets"]["0.1"]["saving_ci90"][0] > sr[1] for k in ("karpo-4b/nine", "otel-26b/nine")]
+    title = ("Off the shelf, decision models don't beat Semantic Router" if not any(beats)
+             else "Off the shelf, a decision model beats Semantic Router")
+    heading(fig, title, "Saving at 90% kept, with 90% intervals, on both benchmark pairs.", 1 - 0.2 / H)
     save(fig, out, name_)
     with open(out / f"{name_}.csv", "w", newline="") as fh:
         w = csv.writer(fh)
-        w.writerow(["router", "target_regression", "saving", "saving_lo90", "saving_hi90", "regression", "status"])
-        for k in keys + ["oracle", "cascade"]:
-            if k in rows:
-                for t, v in rows[k]["targets"].items():
-                    ci = v.get("saving_ci90") or [None, None]
-                    w.writerow([name(k), t, v["saving"], ci[0], ci[1], v["regression"], v.get("status") or "reference"])
+        w.writerow(["router", "pair", "items", "saving", "saving_lo90", "saving_hi90", "regression", "status"])
+        for run in runs:
+            for k in keys + ["oracle"]:
+                if k in run["rows"]:
+                    t = run["rows"][k]["targets"]["0.1"]
+                    ci = t.get("saving_ci90") or [None, None]
+                    w.writerow([name(k), f"{run['pair']['cheap']} to {run['pair']['strong']}", run["n"], t["saving"],
+                                ci[0], ci[1], t["regression"], t.get("status") or "reference"])
 
 
 def main():
@@ -172,9 +188,10 @@ def main():
     b, out = pathlib.Path(a.bench), pathlib.Path(a.out)
     out.mkdir(parents=True, exist_ok=True)
     run = json.loads((b / "nines.json").read_text())["frozen pair"]
+    big = b / "second-pair-n9095" / "nines.json"
     pareto(run, out, "pareto")
-    saving_by_nines(run, out, "saving-by-nines")
-    print("wrote pareto, saving-by-nines")
+    results([run] + ([json.loads(big.read_text())["second pair"]] if big.exists() else []), out, "results")
+    print("wrote pareto, results")
 
 
 if __name__ == "__main__":

@@ -106,22 +106,17 @@ def ci(v, lohi, d=0):
 
 
 def nines_table(pub):
-    """The post's results table at one nine; ROC AUC, net quality and the dataset one-hot variants folded away."""
+    """What the main figure doesn't show, folded away: regression rate, net quality, ROC AUC and the dataset one-hot
+    variants, on the 1,598-item set."""
     run, cv = pub["nines"]["frozen pair"], {r["id"]: r for r in pub["routers"]}
     rows = run["rows"]
     keys = sorted((k for k in SHOWN if k in rows), key=lambda k: -rows[k]["targets"]["0.1"]["saving"])
-    out = ["| Router | Saving at 90% kept (90% interval) | Regression rate (upper end of 90% interval) | Status |",
-           "|---|---|---|---|"]
-    for k in keys + ["random", "oracle"]:
-        s = rows[k]["targets"]["0.1"]
-        reg = f"{s['regression']:.1%}" + (f" ({s['regression_ci90'][1]:.1%})" if s.get("regression_ci90") else "")
-        out.append(f"| {plots.name(k)} | {ci(s['saving'], s.get('saving_ci90'))} | {reg} | {STATUS.get(s.get('status'), 'reference')} |")
-    out += ["", "<details>", "<summary>More numbers</summary>", "",
-            "| Router | Net quality vs strong (90% interval) | ROC AUC | Saving at 90% kept with the dataset added |",
-            "|---|---|---|---|"]
+    out = ["<details>", f"<summary>More numbers, {run['n']:,} items</summary>", "",
+           "| Router | Regression rate (upper end of 90% interval) | Net quality vs strong (90% interval) | ROC AUC | Saving at 90% kept with the dataset added |",
+           "|---|---|---|---|---|"]
     for k in keys + ["random"]:
         s, c, plus = rows[k]["targets"]["0.1"], cv.get(k, {}), rows.get(k + " +dataset")
-        out.append(f"| {plots.name(k)} | {ci(s['net'], s.get('net_ci90'))} | "
+        out.append(f"| {plots.name(k)} | {s['regression']:.1%} ({s['regression_ci90'][1]:.1%}) | {ci(s['net'], s.get('net_ci90'))} | "
                    f"{'' if c.get('roc_auc') is None else format(c['roc_auc'], '.2f')} | "
                    f"{'' if not plus else ci(plus['targets']['0.1']['saving'], plus['targets']['0.1'].get('saving_ci90'))} |")
     out += ["", "</details>"]
@@ -143,46 +138,35 @@ def asking(pub):
 
 
 def ladder(pub):
-    """Nines ladder: best router, Semantic Router, random and the oracle at one, two and three nines; then the same
-    for the second pair at full size when results/second-pair-n9095/ exists."""
-    out = ladder_table(pub["nines"]["frozen pair"]["rows"], cascade_note=True)
-    big = (pub.get("nines_scaled") or {}).get("second pair")
-    if big:
-        out += (f"\n\nOn the second pair, {big['pair']['cheap']} to {big['pair']['strong']}, every item both models answered "
-                f"gives {big['n']:,} items, {big['n_strong_pass']:,} of which {big['pair']['strong']} passes. That is enough "
-                f"to resolve 99.9% kept:\n\n" + ladder_table(big["rows"]))
-    return out
-
-
-def ladder_table(rows, cascade_note=False):
-    cell = lambda s: (f"{s['saving']:.0%}" + ("" if s.get("status") in (None, "ok") else f", {STATUS[s['status']]}")
-                      if s.get("status") not in ("not reached", "not resolvable") else STATUS[s["status"]])
-    casc = "cascade" in rows
-    out = ["| Target | Best point estimate | Semantic Router | Random | Oracle |" + (" Cascade, perfect verifier |" if casc else ""),
-           "|---|---|---|---|---|" + ("---|" if casc else "")]
-    for t, name in (("0.1", "90% kept"), ("0.01", "99% kept"), ("0.001", "99.9% kept")):
-        best = max((k for k in SHOWN if k in rows), key=lambda k: rows[k]["targets"][t]["saving"])
-        b = rows[best]["targets"][t]
-        bc = cell(b) if b.get("status") in ("not reached", "not resolvable") else f"{plots.name(best)}, {cell(b)}"
-        out.append(f"| {name} | {bc} | {cell(rows['sr']['targets'][t])} | {cell(rows['random']['targets'][t])} | "
-                   f"{cell(rows['oracle']['targets'][t])} |" + (f" {cell(rows['cascade']['targets'][t])} |" if casc else ""))
-    if casc and cascade_note:  # what nines.py's cascade() computes
-        assert len({round(rows["cascade"]["targets"][t]["saving"], 6) for t in rows["cascade"]["targets"]}) == 1
-        out += ["", "The cascade column is not a router we ran. It tries the cheap model on every request, a perfect verifier "
-                "(the benchmark's stored outcome) checks the answer, and a failed check sends the request to the strong model, "
-                "paying for both calls. It never regresses, so its saving is the same at every target. No real verifier is "
-                "perfect, so it bounds what verification could buy."]
+    """One small table: per target, the best learned router, Random and the Oracle on each pair; then the cascade bound."""
+    runs = [pub["nines"]["frozen pair"]] + ([pub["nines_scaled"]["second pair"]] if pub.get("nines_scaled") else [])
+    cell = lambda s: (STATUS[s["status"]] if s.get("status") in ("not reached", "not resolvable") else
+                      f"{s['saving']:.0%}" + ("" if s.get("status") in (None, "ok") else f", {STATUS[s['status']]}"))
+    head = ["Target"] + [f"{c}, {r['n']:,} items" for c in ("Best learned router", "Random", "Oracle") for r in runs]
+    out = ["| " + " | ".join(head) + " |", "|" + "---|" * len(head)]
+    for t, label in (("0.1", "90% kept"), ("0.01", "99% kept"), ("0.001", "99.9% kept")):
+        best = []
+        for r in runs:
+            k = max((k for k in SHOWN if k in r["rows"]), key=lambda k: r["rows"][k]["targets"][t]["saving"])
+            b = r["rows"][k]["targets"][t]
+            best.append(cell(b) if b.get("status") in ("not reached", "not resolvable") else f"{plots.name(k)}, {cell(b)}")
+        out.append("| " + " | ".join([label] + best + [cell(r["rows"][k]["targets"][t]) for k in ("random", "oracle") for r in runs]) + " |")
+    if all("cascade" in r["rows"] for r in runs):
+        sv = [r["rows"]["cascade"]["targets"]["0.1"]["saving"] for r in runs]
+        assert all(len({round(v["saving"], 6) for v in r["rows"]["cascade"]["targets"].values()}) == 1 for r in runs)
+        out += ["", f"A cascade that tries the cheap model on every request, checks the answer with a perfect verifier and "
+                f"escalates on a failed check saves {' and '.join(f'{v:.0%}' for v in sv)} at every target, because it never "
+                f"regresses. It is a bound on what verification could buy, not a router we ran."]
     return "\n".join(out)
 
 
 def benchmark(pub):
     m, nn = pub["meta"], pub["nines"]
     f, s2 = nn["frozen pair"], (pub.get("nines_scaled") or nn)["second pair"]  # the full-size second pair when there is one
-    keep = [s2["rows"][k]["targets"]["0.1"]["saving"] for k in SHOWN if k in s2["rows"]]
     return (f"The benchmark has {m['n']:,} items. The quality targets use the {f['n']:,} outside {', '.join(f['excluded'])}, "
             f"whose labels are partial credit. The cheap model is {m['cheap']} and the strong model is {m['strong']}. "
-            f"On a second pair, {s2['pair']['cheap']} to {s2['pair']['strong']} ({s2['n']:,} items without {', '.join(s2['excluded'])} and MMLU-Pro), random already saves "
-            f"{s2['rows']['random']['targets']['0.1']['saving']:.0%} at 90% kept and the routers save {min(keep):.0%} to {max(keep):.0%}.")
+            f"The second pair, {s2['pair']['cheap']} to {s2['pair']['strong']}, has {s2['n']:,} items without "
+            f"{', '.join(s2['excluded'])} and MMLU-Pro, {s2['n_strong_pass']:,} of which {s2['pair']['strong']} passes.")
 
 
 def image(name, alt):
@@ -221,8 +205,11 @@ def main():
     t = pathlib.Path(a.post).read_text()
     if pub.get("nines"):
         t = fill(t, "benchmark", benchmark(pub))
-        t = fill(t, "chart-curves", image("pareto", "Share of the strong model's passes kept, on a log scale, against cost for karpo 4B and Semantic Router with 90% bootstrap bands, and Random, each with its operating point and saving at 90% kept, plus Always cheap, Always strong and Oracle"))
-        t = fill(t, "chart-saving", image("saving-by-nines", "Saving at 90% kept for each router and Random with 90% intervals, filled where the router meets the target, against the Oracle") + "\n\n" + ladder(pub))
+        t = fill(t, "chart-curves", image("results", "Saving at 90% kept for each router on both benchmark pairs, 1,598 and 9,095 items, with 90% intervals, filled where the router meets the target, Random in red and the Oracle as a line per pair")
+                 + "\n\n<details>\n<summary>Cost against quality curves</summary>\n\n"
+                 + image("pareto", "Share of the strong model's passes kept, on a log scale, against cost for karpo 4B and Semantic Router with 90% bootstrap bands, and Random, each with its operating point and saving at 90% kept, plus Always cheap, Always strong and Oracle")
+                 + "\n\n</details>")
+        t = fill(t, "chart-saving", ladder(pub))
         t = fill(t, "table-public", nines_table(pub))
     else:
         t = fill(t, "benchmark", f"{m.get('n', m['n_test']):,} items. Cheap model: {m['cheap']}. Strong model: {m['strong']}.")
