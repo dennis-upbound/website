@@ -276,8 +276,10 @@ decision model. Every router turns a request into signals, such as a category,
 an embedding or answer probabilities. Signals say how hard a request looks,
 not whether the cheap model will get it right. Each router's signals go to the
 same logistic regression, which predicts when the cheap model fails and the
-strong one succeeds. The fine-tuned ModernBERT is trained on that
-prediction end to end instead.
+strong one succeeds, and to a regression that predicts what the strong model
+would cost. A request goes to the strong model when the expected gain per extra
+dollar is above the threshold. The fine-tuned ModernBERT is trained on the
+first prediction end to end instead.
 
 | Type | Router | Signals | Runs on |
 |---|---|---|---|
@@ -360,12 +362,14 @@ the test split once, and intervals are 90% paired bootstrap intervals,
 resampled within each dataset.
 
 The score is a router's cost at its chosen threshold, including its own cost,
-and the quality it keeps there, against always using the strong model. We also report the
-cost to recover 80% of the quality gap between always cheap and always strong,
-[RouteLLM](https://arxiv.org/abs/2406.18665)'s CPT(80%) in dollars instead of
-strong-model calls. A GPU router's cost comes from its measured throughput with the
-GPU half busy, and gpt-6-luna's from its token bill. Every router sees the same
-text, cut the same way when it's long.
+and the quality it keeps there, against always using the strong model. We also
+report the cost to recover 80% of the quality gap between always cheap and
+always strong, [RouteLLM](https://arxiv.org/abs/2406.18665)'s CPT(80%) in
+dollars instead of strong-model calls, and each router's ROC AUC at predicting
+when the cheap model fails and the strong one succeeds. A GPU router's cost
+comes from its measured throughput with the GPU half busy, and gpt-6-luna's
+from its token bill. Every router sees the same text, cut the same way when
+it's long.
 
 We wrote the rules down before testing:
 
@@ -373,6 +377,16 @@ We wrote the rules down before testing:
 - A decision model passes if it's no worse than tuned Semantic Router by more
   than the width of the bootstrap interval, and better than random.
 - Anything else is exploratory.
+
+We broke one of them. Our preregistered routers ranked requests by how likely
+the cheap model was to fail, and ignored what the strong model would cost. The
+requests a cheap model fails are often the ones where the strong model writes
+long, expensive answers, so on the first test run every router, ours and the
+baselines, landed near random in dollars, though they predicted failures well.
+Adding the cost prediction fixed it for every router alike. We found it by
+looking at the test split. The results below are exploratory, and the
+[preregistration](https://github.com/modelplaneai/website/tree/main/bench/auto-mode)
+records the change and the first run.
 
 gpt-6-luna is rate limited to 50 requests a day, so it only answers the direct
 question, on a smaller sample of the test set. We score the other routers on
