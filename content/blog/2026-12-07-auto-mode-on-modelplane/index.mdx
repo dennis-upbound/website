@@ -192,10 +192,12 @@ direct answer shifts when asked alongside the narrow questions (0.93 against
 [LLMRouterBench](https://arxiv.org/abs/2601.07206) records how 33 models did on
 over 400,000 items from 21
 [datasets](https://github.com/ynulihao/LLMRouterBench). We used its pair
-closest to MiMo and Opus (TBD: names). MMLU-Pro is out, because Semantic
-Router's classifier trained on it. The rest splits 60/20/20 into train,
-validation and test. Settings come from validation, test was scored once, and intervals
-are 95% bootstrap intervals resampled within each dataset.
+closest to MiMo and Opus (TBD: names), priced at MiMo and Opus list prices.
+MMLU-Pro is out, because Semantic Router's classifier trained on it. After
+removing duplicate prompts, the items both models answered split 60/20/20 into
+train, validation and test. The test split is about TBD items, so read these
+results as directional. Thresholds come from validation, test was scored once,
+and intervals are 95% bootstrap intervals resampled within each dataset.
 
 The score is the cost to recover 80% of the quality gap between always cheap
 and always strong, including the router's own cost. It adapts
@@ -234,6 +236,20 @@ TBD: the size curve, from karpo-decision 0.8B to 26B.
 
 {/* /AUTO:chart-sizes */}
 
+## End to end
+
+The benchmark scores routing decisions against stored outcomes. To check that
+auto mode holds up on real work, we ran TBD public
+[SWE-bench Verified](https://www.swebench.com/) tasks as
+[Inspect](https://inspect.aisi.org.uk/) evals with an agent that hands subtasks
+to subagents. Each task ran with every subagent on MiMo, on Opus, and on
+`model: auto`, and its own tests decide pass or fail. The Inspect tasks are in
+[the repo](TBD) so anyone can rerun them.
+
+{/* AUTO:table-e2e */}
+
+{/* /AUTO:table-e2e */}
+
 ## Nemotron
 
 TBD: deployed on day 0, the same questions, results.
@@ -270,7 +286,9 @@ TBD: which router the auto router runs now, and why.
 - The decision models' training data is unpublished, so they may have seen
   these datasets. Every router is also scored on MiMo paraphrases of 500 test
   items, and the agent traffic is private. TBD: the paraphrase result.
-- The benchmark pair is LLMRouterBench's closest match, not MiMo and Opus.
+- The benchmark pair is LLMRouterBench's closest match, not MiMo and Opus, and
+  its prompts are bare requests, not subagent tasks. The end-to-end runs use
+  the real pair.
 - Each router learns one model pair. Swap a model and you refit.
 
 ## Related work
