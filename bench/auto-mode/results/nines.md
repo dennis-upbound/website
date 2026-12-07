@@ -30,6 +30,26 @@ Regression rate: of the items the strong model passes, the share the router fail
 | Dataset only | 5.0% | 0.0% [0.0, 8.5] | 0.0% [0.0, 3.2] | 100.0% [98.2, 100.0] | 100% | ok |
 | Dataset only | 1.0% | 0.0% [0.0, 0.0] | 0.0% [0.0, 0.0] | 100.0% [100.0, 100.0] | 100% | not reached |
 | Dataset only | 0.1% | 0.0% [0.0, 0.0] | 0.0% [0.0, 0.0] | 100.0% [100.0, 100.0] | 100% | not resolvable |
+| OTel-2.0-Decision-26B-A4B + dataset | 10.0% | 35.5% [19.6, 40.2] | 7.6% [2.8, 10.1] | 93.8% [91.6, 98.5] | 94% | unresolved |
+| OTel-2.0-Decision-26B-A4B + dataset | 5.0% | 12.8% [7.1, 23.6] | 2.0% [0.5, 4.8] | 98.2% [95.7, 99.7] | 96% | ok |
+| OTel-2.0-Decision-26B-A4B + dataset | 1.0% | 0.0% [0.0, 0.0] | 0.0% [0.0, 0.0] | 100.0% [100.0, 100.0] | 100% | not reached |
+| OTel-2.0-Decision-26B-A4B + dataset | 0.1% | 0.0% [0.0, 0.0] | 0.0% [0.0, 0.0] | 100.0% [100.0, 100.0] | 100% | not resolvable |
+| karpo-decision 4B + dataset | 10.0% | 29.3% [19.9, 41.2] | 5.6% [3.2, 10.0] | 95.9% [91.6, 97.9] | 95% | unresolved |
+| karpo-decision 4B + dataset | 5.0% | 11.6% [6.2, 23.9] | 1.9% [0.5, 4.6] | 98.4% [96.0, 99.7] | 98% | ok |
+| karpo-decision 4B + dataset | 1.0% | 0.0% [0.0, 0.0] | 0.0% [0.0, 0.0] | 100.0% [100.0, 100.0] | 100% | not reached |
+| karpo-decision 4B + dataset | 0.1% | 0.0% [0.0, 0.0] | 0.0% [0.0, 0.0] | 100.0% [100.0, 100.0] | 100% | not resolvable |
+| Semantic Router classifier + dataset | 10.0% | 24.4% [13.1, 33.4] | 6.2% [2.8, 10.5] | 94.6% [90.9, 98.0] | 94% | unresolved |
+| Semantic Router classifier + dataset | 5.0% | 9.7% [3.1, 16.9] | 2.1% [0.5, 4.7] | 98.4% [96.0, 100.0] | 96% | ok |
+| Semantic Router classifier + dataset | 1.0% | 0.0% [0.0, 0.0] | 0.0% [0.0, 0.0] | 100.0% [100.0, 100.0] | 100% | not reached |
+| Semantic Router classifier + dataset | 0.1% | 0.0% [0.0, 0.0] | 0.0% [0.0, 0.0] | 100.0% [100.0, 100.0] | 100% | not resolvable |
+| BGE embedding + dataset | 10.0% | 26.0% [14.1, 34.0] | 6.3% [3.2, 10.3] | 95.0% [91.4, 97.7] | 94% | unresolved |
+| BGE embedding + dataset | 5.0% | 13.0% [3.8, 19.5] | 2.4% [0.5, 5.3] | 98.3% [95.5, 99.7] | 94% | unresolved |
+| BGE embedding + dataset | 1.0% | 0.0% [0.0, 0.0] | 0.0% [0.0, 0.0] | 100.0% [100.0, 100.0] | 100% | not reached |
+| BGE embedding + dataset | 0.1% | 0.0% [0.0, 0.0] | 0.0% [0.0, 0.0] | 100.0% [100.0, 100.0] | 100% | not resolvable |
+| Prompt features + dataset | 10.0% | 23.2% [16.0, 36.1] | 6.1% [3.0, 9.8] | 95.7% [92.4, 98.1] | 96% | ok |
+| Prompt features + dataset | 5.0% | 10.8% [3.4, 17.3] | 2.8% [0.5, 4.8] | 97.5% [95.7, 99.5] | 96% | ok |
+| Prompt features + dataset | 1.0% | 0.0% [0.0, 0.0] | 0.0% [0.0, 0.0] | 100.0% [100.0, 100.0] | 100% | not reached |
+| Prompt features + dataset | 0.1% | 0.0% [0.0, 0.0] | 0.0% [0.0, 0.0] | 100.0% [100.0, 100.0] | 100% | not resolvable |
 | Random | 10.0% | 11.7% [5.5, 18.3] | 7.2% [3.2, 10.5] | 93.3% [90.2, 97.2] | 92% | unresolved |
 | Random | 5.0% | 4.2% [1.2, 8.6] | 2.9% [0.6, 5.3] | 97.3% [95.2, 99.5] | 94% | unresolved |
 | Random | 1.0% | 0.0% [0.0, 0.0] | 0.0% [0.0, 0.0] | 100.0% [100.0, 100.0] | 100% | not reached |
@@ -38,6 +58,10 @@ Regression rate: of the items the strong model passes, the share the router fail
 | Oracle | 5.0% | 60.9% | 0.0% | 104.8% | — | bound |
 | Oracle | 1.0% | 60.9% | 0.0% | 104.8% | — | bound |
 | Oracle | 0.1% | 60.9% | 0.0% | 104.8% | — | bound |
+| Cascade, upper bound: perfect verifier | 10.0% | 18.2% | 0.0% | 104.8% | — | bound |
+| Cascade, upper bound: perfect verifier | 5.0% | 18.2% | 0.0% | 104.8% | — | bound |
+| Cascade, upper bound: perfect verifier | 1.0% | 18.2% | 0.0% | 104.8% | — | bound |
+| Cascade, upper bound: perfect verifier | 0.1% | 18.2% | 0.0% | 104.8% | — | bound |
 
 ## second pair: deepseek-v3.1-terminus -> gpt-5, n=1434, strong passes 1229
 
@@ -67,6 +91,26 @@ Regression rate: of the items the strong model passes, the share the router fail
 | Dataset only | 5.0% | 8.3% [0.0, 17.9] | 1.9% [0.0, 4.4] | 98.8% [96.4, 100.0] | 98% | ok |
 | Dataset only | 1.0% | 0.0% [0.0, 0.0] | 0.0% [0.0, 0.0] | 100.0% [100.0, 100.0] | 100% | not reached |
 | Dataset only | 0.1% | 0.0% [0.0, 0.0] | 0.0% [0.0, 0.0] | 100.0% [100.0, 100.0] | 100% | not resolvable |
+| OTel-2.0-Decision-26B-A4B + dataset | 10.0% | 48.7% [25.5, 57.2] | 8.3% [3.5, 11.1] | 92.8% [90.3, 97.4] | 91% | unresolved |
+| OTel-2.0-Decision-26B-A4B + dataset | 5.0% | 22.1% [6.8, 33.0] | 3.3% [0.9, 5.2] | 97.0% [95.6, 99.5] | 94% | unresolved |
+| OTel-2.0-Decision-26B-A4B + dataset | 1.0% | 0.0% [0.0, 0.0] | 0.0% [0.0, 0.0] | 100.0% [100.0, 100.0] | 100% | not reached |
+| OTel-2.0-Decision-26B-A4B + dataset | 0.1% | 0.0% [0.0, 0.0] | 0.0% [0.0, 0.0] | 100.0% [100.0, 100.0] | 100% | not resolvable |
+| karpo-decision 4B + dataset | 10.0% | 44.3% [23.6, 53.5] | 7.6% [3.4, 10.7] | 93.7% [90.7, 97.7] | 92% | unresolved |
+| karpo-decision 4B + dataset | 5.0% | 19.3% [6.9, 30.1] | 2.9% [0.9, 5.8] | 97.4% [95.0, 99.5] | 90% | unresolved |
+| karpo-decision 4B + dataset | 1.0% | 0.0% [0.0, 0.0] | 0.0% [0.0, 0.0] | 100.0% [100.0, 100.0] | 100% | not reached |
+| karpo-decision 4B + dataset | 0.1% | 0.0% [0.0, 0.0] | 0.0% [0.0, 0.0] | 100.0% [100.0, 100.0] | 100% | not resolvable |
+| Semantic Router classifier + dataset | 10.0% | 42.9% [23.5, 52.1] | 8.0% [3.4, 10.9] | 93.4% [90.6, 97.6] | 90% | unresolved |
+| Semantic Router classifier + dataset | 5.0% | 17.6% [7.2, 27.2] | 2.9% [0.9, 5.2] | 97.5% [95.5, 99.6] | 94% | unresolved |
+| Semantic Router classifier + dataset | 1.0% | 0.0% [0.0, 0.0] | 0.0% [0.0, 0.0] | 100.0% [100.0, 100.0] | 100% | not reached |
+| Semantic Router classifier + dataset | 0.1% | 0.0% [0.0, 0.0] | 0.0% [0.0, 0.0] | 100.0% [100.0, 100.0] | 100% | not resolvable |
+| BGE embedding + dataset | 10.0% | 32.5% [17.0, 44.6] | 6.5% [2.8, 10.3] | 94.7% [91.1, 97.8] | 94% | unresolved |
+| BGE embedding + dataset | 5.0% | 13.0% [4.1, 22.0] | 2.4% [0.7, 4.9] | 98.1% [95.6, 99.6] | 96% | ok |
+| BGE embedding + dataset | 1.0% | 0.0% [0.0, 0.0] | 0.0% [0.0, 0.0] | 100.0% [100.0, 100.0] | 100% | not reached |
+| BGE embedding + dataset | 0.1% | 0.0% [0.0, 0.0] | 0.0% [0.0, 0.0] | 100.0% [100.0, 100.0] | 100% | not resolvable |
+| Prompt features + dataset | 10.0% | 43.0% [23.3, 50.9] | 7.8% [3.9, 10.3] | 93.8% [91.1, 97.4] | 93% | unresolved |
+| Prompt features + dataset | 5.0% | 15.1% [2.9, 26.8] | 3.3% [0.7, 5.1] | 97.4% [95.5, 99.6] | 93% | unresolved |
+| Prompt features + dataset | 1.0% | 0.0% [0.0, 0.0] | 0.0% [0.0, 0.0] | 100.0% [100.0, 100.0] | 100% | not reached |
+| Prompt features + dataset | 0.1% | 0.0% [0.0, 0.0] | 0.0% [0.0, 0.0] | 100.0% [100.0, 100.0] | 100% | not resolvable |
 | Random | 10.0% | 31.2% [15.9, 40.7] | 7.5% [3.6, 10.0] | 94.1% [91.1, 97.3] | 95% | ok |
 | Random | 5.0% | 8.7% [4.0, 20.6] | 2.4% [0.9, 5.3] | 98.1% [95.4, 99.3] | 92% | unresolved |
 | Random | 1.0% | 0.0% [0.0, 0.0] | 0.0% [0.0, 0.0] | 100.0% [100.0, 100.0] | 100% | not reached |
@@ -75,4 +119,8 @@ Regression rate: of the items the strong model passes, the share the router fail
 | Oracle | 5.0% | 64.4% | 0.0% | 103.7% | — | bound |
 | Oracle | 1.0% | 64.4% | 0.0% | 103.7% | — | bound |
 | Oracle | 0.1% | 64.4% | 0.0% | 103.7% | — | bound |
+| Cascade, upper bound: perfect verifier | 10.0% | 33.6% | 0.0% | 103.7% | — | bound |
+| Cascade, upper bound: perfect verifier | 5.0% | 33.6% | 0.0% | 103.7% | — | bound |
+| Cascade, upper bound: perfect verifier | 1.0% | 33.6% | 0.0% | 103.7% | — | bound |
+| Cascade, upper bound: perfect verifier | 0.1% | 33.6% | 0.0% | 103.7% | — | bound |
 

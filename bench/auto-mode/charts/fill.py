@@ -106,27 +106,40 @@ def ci(v, lohi, d=0):
 
 
 def nines_table(pub):
-    """The post's results table: one nine first, CPT(80%) and ROC AUC after; dataset one-hot variants folded away."""
+    """The post's results table at one nine; ROC AUC, net quality and the dataset one-hot variants folded away."""
     run, cv = pub["nines"]["frozen pair"], {r["id"]: r for r in pub["routers"]}
-    keys = sorted((k for k in SHOWN if k in run["rows"]), key=lambda k: -run["rows"][k]["targets"]["0.1"]["saving"])
-    out = ["| Router | Saving at one nine (90% interval) | Status | Regression rate there | Net quality vs strong | CPT(80%) saving | ROC AUC |",
-           "|---|---|---|---|---|---|---|"]
-    cpt = lambda e: "" if e is None else ci(1 - e["est"], (1 - e["hi"], 1 - e["lo"]))
+    rows = run["rows"]
+    keys = sorted((k for k in SHOWN if k in rows), key=lambda k: -rows[k]["targets"]["0.1"]["saving"])
+    out = ["| Router | Saving at one nine (90% interval) | Regression rate (upper end of 90% interval) | Status |",
+           "|---|---|---|---|"]
     for k in keys + ["random", "oracle"]:
-        r = run["rows"][k]; s = r["targets"]["0.1"]; c = cv.get(k, {})
-        if k == "random":
-            c = {"cpt80": pub["meta"]["random_cpt80"]}
-        out.append(f"| {r['label'] if k not in ('random', 'oracle') else k.capitalize()} | {ci(s['saving'], s.get('saving_ci90'))} | "
-                   f"{STATUS.get(s.get('status'), 'reference')} | {ci(s['regression'], s.get('regression_ci90'), 1)} | "
-                   f"{ci(s['net'], s.get('net_ci90'))} | {cpt(c.get('cpt80'))} | "
-                   f"{'' if c.get('roc_auc') is None else format(c['roc_auc'], '.2f')} |")
-    plus = sorted((r for r in pub["routers"] if r["id"].endswith("+dataset")), key=lambda r: r["cpt80"]["est"])
-    if plus:
-        out += ["", "<details>", "<summary>Exploratory: each router with the dataset added as a feature</summary>", "",
-                "| Router | CPT(80%) saving | ROC AUC |", "|---|---|---|"]
-        out += [f"| {r['label']} | {cpt(r['cpt80'])} | {r['roc_auc']:.2f} |" for r in plus]
-        out += ["", "</details>"]
+        s = rows[k]["targets"]["0.1"]
+        reg = f"{s['regression']:.1%}" + (f" ({s['regression_ci90'][1]:.1%})" if s.get("regression_ci90") else "")
+        out.append(f"| {plots.name(k)} | {ci(s['saving'], s.get('saving_ci90'))} | {reg} | {STATUS.get(s.get('status'), 'reference')} |")
+    out += ["", "<details>", "<summary>More numbers</summary>", "",
+            "| Router | Net quality vs strong (90% interval) | ROC AUC | Saving at one nine with the dataset added |",
+            "|---|---|---|---|"]
+    for k in keys + ["random"]:
+        s, c, plus = rows[k]["targets"]["0.1"], cv.get(k, {}), rows.get(k + " +dataset")
+        out.append(f"| {plots.name(k)} | {ci(s['net'], s.get('net_ci90'))} | "
+                   f"{'' if c.get('roc_auc') is None else format(c['roc_auc'], '.2f')} | "
+                   f"{'' if not plus else ci(plus['targets']['0.1']['saving'], plus['targets']['0.1'].get('saving_ci90'))} |")
+    out += ["", "</details>"]
     return "\n".join(out)
+
+
+def asking(pub):
+    """One sentence on the ways of asking, checked against the test split: every form's 90% interval overlaps the
+    direct question's for both decision models."""
+    by = {}
+    for r in pub["asking"]:
+        by.setdefault(r["model"], {})[r["label"].split(", ", 1)[1]] = r["cpt80"]
+    for model, forms in by.items():
+        direct = [v for f, v in forms.items() if f.startswith("direct")]
+        for f, v in forms.items():
+            assert any(v["lo"] <= d["hi"] and d["lo"] <= v["hi"] for d in direct), f"{model} {f} separates from the direct question"
+    return ("No way of asking clearly beats the direct question. On the test split, every form's 90% interval "
+            "overlaps a direct question's, for karpo 4B and for OTel-Decision 26B.")
 
 
 def ladder(pub):
@@ -134,13 +147,15 @@ def ladder(pub):
     rows = pub["nines"]["frozen pair"]["rows"]
     cell = lambda s: (f"{s['saving']:.0%}" + ("" if s.get("status") in (None, "ok") else f", {STATUS[s['status']]}")
                       if s.get("status") not in ("not reached", "not resolvable") else STATUS[s["status"]])
-    out = ["| Target | Highest saving | Semantic Router | Random | Oracle |", "|---|---|---|---|---|"]
+    casc = "cascade" in rows
+    out = ["| Target | Best point estimate | Semantic Router | Random | Oracle |" + (" Cascade, perfect verifier |" if casc else ""),
+           "|---|---|---|---|---|" + ("---|" if casc else "")]
     for t, name in (("0.1", "1 nine (90%)"), ("0.01", "2 nines (99%)"), ("0.001", "3 nines (99.9%)")):
         best = max((k for k in SHOWN if k in rows), key=lambda k: rows[k]["targets"][t]["saving"])
         b = rows[best]["targets"][t]
-        bc = cell(b) if b.get("status") in ("not reached", "not resolvable") else f"{rows[best]['label']}, {cell(b)}"
+        bc = cell(b) if b.get("status") in ("not reached", "not resolvable") else f"{plots.name(best)}, {cell(b)}"
         out.append(f"| {name} | {bc} | {cell(rows['sr']['targets'][t])} | {cell(rows['random']['targets'][t])} | "
-                   f"{cell(rows['oracle']['targets'][t])} |")
+                   f"{cell(rows['oracle']['targets'][t])} |" + (f" {cell(rows['cascade']['targets'][t])} |" if casc else ""))
     return "\n".join(out)
 
 
@@ -188,8 +203,8 @@ def main():
     t = pathlib.Path(a.post).read_text()
     if pub.get("nines"):
         t = fill(t, "benchmark", benchmark(pub))
-        t = fill(t, "chart-curves", image("pareto", "Regression rate in nines against cost per router, with the frontier, 90% bootstrap bands for karpo 4B and Semantic Router, and random routing, the oracle and both fixed choices for reference"))
-        t = fill(t, "chart-cost80", image("saving-by-nines", "Saving at one nine per router with 90% intervals, against random and the oracle, and what two and three nines show") + "\n\n" + ladder(pub))
+        t = fill(t, "chart-curves", image("pareto", "Regression rate in nines against cost for karpo 4B and Semantic Router with 90% bootstrap bands, and Random, each with its operating point and saving at one nine, plus Always cheap, Always strong and Oracle"))
+        t = fill(t, "chart-cost80", image("saving-by-nines", "Saving at one nine for each router and Random with 90% intervals, filled where the router meets one nine, against the Oracle") + "\n\n" + ladder(pub))
         t = fill(t, "table-public", nines_table(pub))
     else:
         t = fill(t, "benchmark", f"{m.get('n', m['n_test']):,} items. Cheap model: {m['cheap']}. Strong model: {m['strong']}.")
@@ -197,7 +212,7 @@ def main():
         t = fill(t, "chart-cost80", image("cost-at-80", "Each router's cost to recover 80% of the quality gap, with 90% intervals"))
         t = fill(t, "table-public", table(pub))
     if pub.get("asking"):
-        t = fill(t, "chart-asking", image("ways-of-asking", "Saving at 80% of the gap for each way of asking karpo and OTel, test split, with 90% intervals"))
+        t = fill(t, "chart-asking", asking(pub))
     if a.champagne:
         ch = json.load(open(a.champagne))
         t = fill(t, "chart-agent", image("agent-traffic", "Cost to recover 80% of the gap on our agent traffic, with 90% intervals"))

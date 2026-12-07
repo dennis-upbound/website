@@ -67,7 +67,7 @@ def main():
             rows[k]["fitted"].append({"fit": list(half), "target_share": fa["share"], **fb})
             cut = np.quantile(sc[B], 1 - fa["share"])  # the top q of the scoring half
             rows[k]["quantile"].append({"fit": list(half), "target_share": fa["share"], **outcome(sc >= cut, B, D)})
-            if k in raw:
+            if k in raw and not np.isnan(raw[k]).any():  # the direct question only where every item has it
                 r = raw[k] >= 0.5
                 rows[k]["raw"].append({"fit": list(half), "target_share": outcome(r, A, D)["share"], **outcome(r, B, D)})
     summary = {}
@@ -81,7 +81,8 @@ def main():
             summary[k][m] = {"directions": len(runs), "saving_mean": np.mean(g("saving")), "saving_range": [min(g("saving")), max(g("saving"))],
                              "gap_mean": np.mean(g("gap")), "gap_range": [min(g("gap")), max(g("gap"))],
                              "share_minus_target_mean": miss.mean(), "share_minus_target_abs_max": np.abs(miss).max()}
-    res = rnd({"label": "exploratory", "design": "cross-dataset: fit on 3 datasets, score on the other 3, all 20 directions",
+    res = rnd({"label": "exploratory", "design": f"cross-dataset: fit on {len(ds) // 2} datasets, score on the other {len(ds) - len(ds) // 2}, "
+                                                    f"all {len(list(itertools.combinations(ds, len(ds) // 2)))} directions",
                "datasets": ds, "summary": summary, "runs": rows, "traffic": "pending: the traffic dataset has not landed"})
     open(os.path.join(HERE, "results", "threshold-transfer.json"), "w").write(json.dumps(res, indent=1, sort_keys=True) + "\n")
     L = ["# Threshold transfer (exploratory)", "",

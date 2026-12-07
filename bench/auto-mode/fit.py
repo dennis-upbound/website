@@ -22,8 +22,9 @@ from sklearn.linear_model import LogisticRegression, Ridge
 from sklearn.metrics import roc_auc_score
 from sklearn.preprocessing import StandardScaler
 
-HERE = os.path.dirname(os.path.abspath(__file__))
-sys.path.insert(0, HERE)
+CODE = os.path.dirname(os.path.abspath(__file__))
+HERE = os.environ.get("BENCH_DIR") or CODE  # data, features and results; BENCH_DIR points at another item set
+sys.path.insert(0, CODE)
 CFG = yaml.safe_load(open(os.path.join(HERE, "config.yaml")))
 TARGET = CFG["targets"][0]  # 0.8: the gap the validation threshold must recover
 EXPLORATORY_SETS = {"direct_choice", "direct_noul", "direct_score", "pair_choice", "difficulty_score",

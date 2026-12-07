@@ -16,9 +16,10 @@ import gzip, json, os, re, sys, time
 
 import yaml
 
-HERE = os.path.dirname(os.path.abspath(__file__))
+CODE = os.path.dirname(os.path.abspath(__file__))
+HERE = os.environ.get("BENCH_DIR") or CODE  # data and features; BENCH_DIR points at another item set
 for d in ("../automode", "proxy"):  # decide.py: the private repo's automode/, or the public copy's proxy/
-    sys.path.insert(0, os.path.join(HERE, d))
+    sys.path.insert(0, os.path.join(CODE, d))
 from decide import router_input
 ENCODER_MAX_TOKENS = 512  # BGE's limit; used for every encoder so they see the same window
 SR_MODEL = "vllm-sr/category_classifier_modernbert-base_model"

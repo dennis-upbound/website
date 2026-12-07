@@ -31,6 +31,8 @@ SECOND_PAIR = {"cheap": "deepseek-v3.1-terminus", "strong": "gpt-5"}  # open, 0.
 PREREG = ["otel-26b/nine", "karpo-4b/nine", "sr", "bge", "features"]
 RUNS = {"frozen pair": {}, "frozen pair, no arenahard": {"exclude": ("arenahard",)},
         "second pair": {"pair": SECOND_PAIR}}
+if fit.CFG["pair"] == SECOND_PAIR:  # a BENCH_DIR built for the second pair: it is the config pair there
+    RUNS = {"second pair": {}}
 
 
 def strat(idx, D, rng, k):

@@ -110,6 +110,18 @@ The freeze point is the commit that adds this file, `splits.jsonl` and `PAIR.md`
   or "unresolved" (the 90% refit-bootstrap interval crosses the target). Arenahard is excluded
   because its labels are fractional, so a regression is undefined there. CPT(80%) stays as a
   secondary column. This change came after every earlier result was read, so it is exploratory too.
+- **2026-12-07, scale-up for nines resolution (exploratory).** LLMRouterBench scores its small open
+  models and its frontier models on mostly different datasets. The frozen pair (one from each pool)
+  shares six, so it has 1,598 items without arenahard and MMLU-Pro, 1,044 of which gpt-5-chat passes.
+  That can resolve two nines but never three, which needs about 3,000. The second pair,
+  deepseek-v3.1-terminus to gpt-5, both frontier-pool models, shares 9,095 items on nine datasets,
+  4,351 of which gpt-5 passes. Its nines rerun on all of them (`scale.py`, `dm_features.py`,
+  `results/second-pair-n9095/`). Arenahard stays out (judge-scored, fractional labels); MMLU-Pro
+  stays out for every router, because Semantic Router's classifier trained on it. The decision
+  models answer the nine questions only at this scale; the direct-question forms stay on the 2,348.
+  Every nines run now has a cascade reference row: try cheap, check with a perfect verifier (the
+  stored outcome), escalate on failure. Its regression rate is 0 by construction, so it is an upper
+  bound on what verification buys.
 
 ## Stand-in model pair
 

@@ -35,6 +35,8 @@ from fit import CFG, HERE, order, rnd
 TARGETS = [0.1, 0.05, 0.01, 0.001]  # regression rate: one nine, 95%, two nines, three nines
 GRID = np.round(np.linspace(0, 1, 51), 4)  # cost share of always-strong
 RUNS = {"frozen pair": {"exclude": ("arenahard",)}, "second pair": {"pair": SECOND_PAIR, "exclude": ("arenahard",)}}
+if CFG["pair"] == SECOND_PAIR:  # a BENCH_DIR built for the second pair: it is the config pair there
+    RUNS = {"second pair": {"exclude": ("arenahard",)}}
 ROUTERS = PREREG + ["dataset"]
 
 
@@ -69,6 +71,16 @@ def at(routed, idx, D):
     return {"regression": float(((qc == 0) & ~r & sp).sum() / max(sp.sum(), 1)),
             "saving": float(1 - (cc + r * (cs - cc)).sum() / cs.sum()),
             "net": float((qc + r * (qs - qc)).sum() / qs.sum()), "share": float(r.mean()), "n_strong_pass": int(sp.sum())}
+
+
+def cascade(idx, D):
+    """Try cheap, check with a perfect verifier (the stored outcome), escalate to strong when cheap fails.
+    Cost: every cheap call plus the strong call on each escalation. No regressions by construction."""
+    qc, qs, cc, cs = (D[k][idx] for k in ("qc", "qs", "cc", "cs"))
+    up = qc < 1
+    return {"regression": 0.0, "saving": float(1 - (cc + up * cs).sum() / cs.sum()),
+            "net": float(np.where(up, qs, qc).sum() / qs.sum()), "share": float(up.mean()),
+            "n_strong_pass": int((qs == 1).sum())}
 
 
 def on_grid(sc, idx, D):
@@ -134,6 +146,8 @@ def run_one(opts):
     X = {(f"{rid}/{s}" if s != "-" else rid): x for (rid, s, _), x in feats.items()}
     X = {k: X[k] for k in PREREG if k in X}
     X["dataset"] = np.array([[d == u for u in sorted(set(D["dataset"]))] for d in D["dataset"]], float)
+    for k in [k for k in PREREG if k in X]:  # exploratory: each router with the dataset one-hot added
+        X[k + " +dataset"] = np.hstack([X[k], X["dataset"]])
     X["random"] = None  # a random score through the same cut
     folds = strat(np.arange(n), D, np.random.default_rng(CFG["seed"]), K)
     rows = {}
@@ -153,6 +167,8 @@ def run_one(opts):
     oracle = (D["qs"] - D["qc"]) / np.maximum(D["cs"] - D["cc"], 1e-12)
     rows["oracle"] = {"label": "Oracle", "family": "reference", "grid": [list(v) for v in on_grid(oracle, np.arange(n), D)],
                       "targets": {str(t): at(oracle > 0, np.arange(n), D) for t in TARGETS}}
+    rows["cascade"] = {"label": "Cascade, upper bound: perfect verifier", "family": "reference",
+                       "targets": {str(t): cascade(np.arange(n), D) for t in TARGETS}}
     with ProcessPoolExecutor(8, initializer=_init, initargs=(X, D)) as ex:
         draws = list(ex.map(draw, range(REFIT_DRAWS)))
     for k in X:
@@ -167,8 +183,9 @@ def run_one(opts):
                            "unresolved" if v["regression_ci90"][0] <= t < v["regression_ci90"][1] else "ok")
         g = np.array([dr[k]["grid"][0] for dr in draws]), np.array([dr[k]["grid"][1] for dr in draws])
         rows[k]["grid_band"] = [np.nanpercentile(a, [5, 95], axis=0).tolist() for a in g]
-    fr = np.array([hull([dr[k]["grid"][0] for k in X if k != "random"]) for dr in draws])
-    frontier_pt = hull([rows[k]["grid"][0] for k in X if k != "random"])
+    base = [k for k in X if k != "random" and not k.endswith("+dataset")]
+    fr = np.array([hull([dr[k]["grid"][0] for k in base]) for dr in draws])
+    frontier_pt = hull([rows[k]["grid"][0] for k in base])
     return {"n": n, "pair": opts.get("pair", CFG["pair"]), "excluded": list(opts["exclude"]),
             "n_strong_pass": int((D["qs"] == 1).sum()), "rows": rows, "grid": GRID.tolist(),
             "frontier": {"regression": frontier_pt.tolist(), "band": np.nanpercentile(fr, [5, 95], axis=0).tolist()},
