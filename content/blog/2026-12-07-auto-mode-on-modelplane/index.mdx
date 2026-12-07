@@ -33,8 +33,12 @@ price.
 
 {/* AUTO:headline */}
 
-Results go here when the runs finish: the saving against always using Opus at
-each nine a sample can show, on LLMRouterBench and on SWE-bench Verified.
+On LLMRouterBench, at one nine (losing under 10% of what the strong model
+gets right), the decision models cut cost 30 to 32% against always using the
+strong model. The CPU routers cut 24 to 26%, random routing 12%, and an oracle
+61%. The learned routers' intervals overlap, so the decision models aren't
+clearly better than Semantic Router's CPU classifier, and no router reaches two
+nines. SWE-bench Verified is running.
 
 {/* /AUTO:headline */}
 
@@ -291,7 +295,8 @@ rarely cuts off. The strong model is GPT-5-chat. We price both at MiMo's and Opu
 list prices.
 
 Without MMLU-Pro, which Semantic Router's classifier trained on, and without
-duplicate prompts, 2,348 items remain. We rank routers by cross-validation over
+duplicate prompts, 2,348 items remain. The nines use the 1,598 outside
+arenahard, whose answers a judge scores instead of pass or fail. We rank routers by cross-validation over
 all of them, with 90% paired bootstrap intervals resampled within each dataset.
 A GPU router's cost comes from its measured throughput at 50% GPU load. The CPU
 encoders see a request's first 512 tokens.
@@ -354,25 +359,35 @@ from yes/no to a score. Each set of questions goes in its own request, because k
 request's questions jointly.
 
 {/* AUTO:benchmark */}
-
+2,348 items, nested cross-validation; 469 in the test split. Cheap model: Qwen2.5-Coder-7B-Instruct. Strong model: gpt-5-chat.
 {/* /AUTO:benchmark */}
 
 {/* AUTO:chart-curves */}
-
+![Regression rate in nines and net shortfall against cost for each router's threshold sweep, with 90% refit-bootstrap bands, the frontier, random routing and the oracle](/blog/auto-mode-on-modelplane/pareto.svg)
 {/* /AUTO:chart-curves */}
 
 {/* AUTO:chart-cost80 */}
-
+![Saving at the cheapest threshold whose 95% Clopper-Pearson bound on regressions meets each target, with 90% refit-bootstrap intervals](/blog/auto-mode-on-modelplane/saving-by-nines.svg)
 {/* /AUTO:chart-cost80 */}
 
 {/* AUTO:table-public */}
-
+| Router | CPT(80%): cost share of always-strong (90% interval) | vs Semantic Router (paired) | vs random (paired) | Saving at the validation threshold | Gap recovered there | ROC AUC | Cost-curve area | Test split CPT(80%) | Decision time p50 / p95 |
+|---|---|---|---|---|---|---|---|---|---|
+| karpo-decision 4B + dataset | 58% (56%–62%) |  |  | 39% (37%–42%) | 81% (79%–83%) | 0.69 | 0.67 |  |  |
+| OTel-2.0-Decision-26B-A4B + dataset | 59% (56%–62%) |  |  | 40% (38%–42%) | 80% (78%–82%) | 0.68 | 0.67 |  |  |
+| Prompt features + dataset | 62% (60%–65%) |  |  | 39% (38%–41%) | 79% (77%–81%) | 0.67 | 0.62 |  |  |
+| karpo-decision 4B | 63% (61%–68%) | -4% (-7% to +5%) | -17% (-21% to -10%) | 36% (34%–38%) | 81% (79%–83%) | 0.66 | 0.63 | 68% |  |
+| Dataset only | 64% (60%–66%) | -3% (-8% to +2%) | -16% (-21% to -12%) | 31% (30%–32%) | 86% (84%–88%) | 0.66 | 0.60 | 63% |  |
+| OTel-2.0-Decision-26B-A4B | 64% (61%–67%) | -3% (-7% to +4%) | -16% (-21% to -11%) | 35% (32%–37%) | 81% (79%–83%) | 0.66 | 0.62 | 62% |  |
+| BGE embedding + dataset | 66% (62%–68%) |  |  | 36% (34%–38%) | 80% (78%–82%) | 0.65 | 0.62 |  |  |
+| BGE embedding | 66% (64%–72%) | -1% (-3% to +7%) | -14% (-17% to -7%) | 34% (32%–36%) | 80% (77%–82%) | 0.64 | 0.62 | 60% |  |
+| Semantic Router classifier | 67% (61%–71%) |  | -13% (-21% to -9%) | 36% (33%–38%) | 78% (76%–80%) | 0.65 | 0.62 | 60% |  |
+| Semantic Router classifier + dataset | 67% (63%–70%) |  |  | 37% (35%–39%) | 78% (75%–80%) | 0.66 | 0.63 |  |  |
+| Prompt features | 70% (67%–74%) | +3% (-1% to +9%) | -10% (-15% to -5%) | 29% (27%–31%) | 80% (77%–82%) | 0.58 | 0.59 | 70% |  |
 {/* /AUTO:table-public */}
 
 {/* AUTO:chart-asking */}
-
-The narrow questions against the direct question: running.
-
+![Cost to recover 80% of the gap for each way of asking karpo and OTel, test split, with 90% intervals](/blog/auto-mode-on-modelplane/ways-of-asking.svg)
 {/* /AUTO:chart-asking */}
 
 ### End to end
@@ -429,7 +444,7 @@ Cost per request, the break-even request rate and the added latency: running.
 - **Leakage.** The decision models' training data is unpublished, so they may
   have seen these datasets.
 - **Stand-in pair.** The benchmark's prompts are bare requests, not subagent
-  tasks. Its cheap model passes 24% of items to GPT-5-chat's 67%, a wider gap
+  tasks. Its cheap model passes 24% of items to GPT-5-chat's 66%, a wider gap
   than we expect between MiMo and Opus, which would flatter routing.
 - **Shifting traffic.** The bound on regression rate is valid only for traffic
   like the requests it was set on. The marked conversations catch drift only

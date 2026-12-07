@@ -1,0 +1,33 @@
+router,target_regression,saving,saving_lo90,saving_hi90,regression,status
+karpo-decision 4B,0.001,0.0,0.0,0.0,0.0,not resolvable
+karpo-decision 4B,0.01,0.0,0.0,0.0,0.0,not reached
+karpo-decision 4B,0.05,0.125084,0.058811,0.235808,0.018199,unresolved
+karpo-decision 4B,0.1,0.314798,0.190777,0.386314,0.068008,ok
+OTel-2.0-Decision-26B-A4B,0.001,0.0,0.0,0.0,0.0,not resolvable
+OTel-2.0-Decision-26B-A4B,0.01,0.0,0.0,0.0,0.0,not reached
+OTel-2.0-Decision-26B-A4B,0.05,0.126495,0.038167,0.224438,0.020115,ok
+OTel-2.0-Decision-26B-A4B,0.1,0.298151,0.187193,0.37981,0.066092,ok
+Semantic Router classifier,0.001,0.0,0.0,0.0,0.0,not resolvable
+Semantic Router classifier,0.01,0.0,0.0,0.0,0.0,not reached
+Semantic Router classifier,0.05,0.097951,0.029554,0.159172,0.021073,ok
+Semantic Router classifier,0.1,0.257837,0.128312,0.327004,0.068966,unresolved
+BGE embedding,0.001,0.0,0.0,0.0,0.0,not resolvable
+BGE embedding,0.01,0.0,0.0,0.0,0.0,not reached
+BGE embedding,0.05,0.13174,0.036176,0.198391,0.027778,unresolved
+BGE embedding,0.1,0.248142,0.136908,0.323389,0.068008,unresolved
+Prompt features,0.001,0.0,0.0,0.0,0.0,not resolvable
+Prompt features,0.01,0.0,0.0,0.0,0.0,not reached
+Prompt features,0.05,0.105496,0.030423,0.16713,0.032567,unresolved
+Prompt features,0.1,0.23686,0.124413,0.303881,0.074713,unresolved
+Dataset only,0.001,0.0,0.0,0.0,0.0,not resolvable
+Dataset only,0.01,0.0,0.0,0.0,0.0,not reached
+Dataset only,0.05,0.0,0.0,0.084844,0.0,ok
+Dataset only,0.1,0.196202,0.070887,0.262269,0.05364,ok
+Random,0.001,0.0,0.0,0.0,0.0,not resolvable
+Random,0.01,0.0,0.0,0.0,0.0,not reached
+Random,0.05,0.042277,0.012079,0.085603,0.028736,unresolved
+Random,0.1,0.116724,0.055195,0.182691,0.071839,unresolved
+Oracle,0.001,0.608828,,,0.0,bound
+Oracle,0.01,0.608828,,,0.0,bound
+Oracle,0.05,0.608828,,,0.0,bound
+Oracle,0.1,0.608828,,,0.0,bound
