@@ -2,26 +2,26 @@
 # requires-python = ">=3.11"
 # dependencies = ["matplotlib>=3.9", "numpy", "pyyaml"]
 # ///
-"""Two concept figures for the auto mode post, both from real data, into results/.
+"""Concept figures for the auto mode post, from real data, into results/, drawn for a phone first (plots.page).
 
 uv run charts/concepts.py [--out DIR]     # default: results/
 
   router-sees  the ten example requests (examples/examples.yaml) against each decision model's yes/no answers
                (examples/answers.json), and the route each model picked in the smoke test (examples/smoke.json)
-  waffle       the 9,095-item pair's test requests (results/second-pair-n9095/waffle.json, from the bench's
-               waffle.py), each square 1% of them, three times: where Random, our best router and a perfect
-               router send them at 90% kept
+  waffle       the main pair's test requests (results/waffle.json, from the bench's waffle.py), each square 1% of
+               them, three times: where Random, our best router and a perfect router send them at 90% kept
+  lost         where the lost 10% sits by source benchmark on the 9,095-item pair, and what the checker catches
+               (results/second-pair-n9095/lost.json, from the bench's lost.py)
 Each writes SVG, PNG and a CSV table view.
 """
-import csv, json, pathlib
+import csv, json, pathlib, textwrap
 
 import numpy as np
 import yaml
-from matplotlib.colors import LinearSegmentedColormap
 from matplotlib.patches import FancyBboxPatch
 
 import plots
-from plots import BAD, BG, GOOD, GRID, HEAD, INK, INK2, INK3, SMALL, TEXT, TITLE_FONT, W, heading, plt
+from plots import BG, FRONTIER, INK, INK2, INK3, LOST, MSMALL, MTEXT, MW, SOLVED, at, callout, fraction, plt
 
 HERE = pathlib.Path(__file__).resolve().parent.parent
 OUT = HERE / "results"
@@ -35,58 +35,105 @@ QUESTIONS = {"steps": "several steps", "exact": "exact result", "code": "writes 
 MODELS = [("karpo-decision-4B", "karpo 4B", "karpo 4B"),  # answers.json key, smoke.json key, the post's name
           ("OTel-2.0-Decision-26B-A4B", "OTel 26B", "OTel-Decision 26B")]
 CHEAP, STRONG = "ml-team/mimo", "ml-team/opus"
-SEQ = LinearSegmentedColormap.from_list("seq", [GRID, "#9FD8FF"])  # one hue, dark to light on the dark surface
+# each source benchmark's name and the kind of task it is
+BENCH = {"hle": ("Humanity's Last Exam", "expert questions"), "tau2": ("τ²-bench", "agent tool use"),
+         "arc-agi": ("ARC-AGI", "visual puzzles"), "swe-bench": ("SWE-bench Verified", "repository patches"),
+         "livecodebench": ("LiveCodeBench", "coding problems"), "livemathbench": ("LiveMathBench", "math problems"),
+         "aime": ("AIME", "competition math"), "gpqa": ("GPQA", "science questions"),
+         "simpleqa": ("SimpleQA", "fact lookups"), "humaneval": ("HumanEval", "coding problems")}
 
 
-def chip(ax, x, y, text, strong):
-    """A route chip: filled for the strong model, outlined for the cheap one; the text names it."""
-    ax.add_patch(FancyBboxPatch((x - 0.42, y - 0.3), 0.84, 0.6, boxstyle="round,pad=0,rounding_size=0.15",
-                                facecolor=INK3 if strong else BG, edgecolor=INK3, linewidth=1.2))
-    ax.text(x, y, text, ha="center", va="center", fontsize=SMALL - 1.5, color=BG if strong else INK)
+THRESHOLD = 0.5  # the proxy's P(frontier) threshold in the smoke test (proxy.py THRESHOLD); verify checks every route
+YES, UNSURE = 0.67, 0.33  # an answer's probability of yes in words: yes, unsure, no
 
 
-def router_sees():
+def word(p):
+    return "yes" if p >= YES else "unsure" if p >= UNSURE else "no"
+
+
+def labels():
+    """The request labels the smoke test printed (examples/smoke.py LABELS): the one name for each request in every
+    figure and the interactive rows."""
+    import importlib.util
+    spec = importlib.util.spec_from_file_location("smoke", HERE / "examples" / "smoke.py")
+    m = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(m)
+    return m.LABELS
+
+
+def router_rows():
+    """One row per request, sorted by the two decision models' mean P(frontier): its label, each model's P(frontier)
+    and route from the smoke test, the nine answers, and the questions both models lean yes on (the drivers)."""
     ex = yaml.safe_load((HERE / "examples" / "examples.yaml").read_text())
     ans = json.loads((HERE / "examples" / "answers.json").read_text())
     smoke = json.loads((HERE / "examples" / "smoke.json").read_text())
-    ids, qs = [e["id"] for e in ex], list(QUESTIONS)
-    route = {m: {r["id"]: r["model"] == STRONG for r in smoke[m]} for _, m, _ in MODELS}
-    split = [i for i in ids if len({route[m][i] for _, m, _ in MODELS}) > 1]
-    fig = plt.figure(figsize=(W, 7.2))
-    axes = [fig.add_axes([0.25 + j * 0.3, 0.26, 0.27, 0.56]) for j in range(2)]
-    for ax, (key, _, label) in zip(axes, MODELS):
-        M = np.array([[ans[key][i][q] for q in qs] for i in ids])
-        ax.imshow(M, cmap=SEQ, vmin=0, vmax=1, aspect="auto")
-        ax.set_xticks(range(len(qs)), [QUESTIONS[q] for q in qs], rotation=90, fontsize=SMALL - 1.5, color=INK2)
-        ax.set_yticks(range(len(ids)), [SHORT[i] for i in ids] if ax is axes[0] else [], fontsize=SMALL, color=INK)
-        ax.tick_params(length=0, pad=4)
-        ax.axvline(len(qs) - 1.5, color=BG, linewidth=3)  # the routing question stands apart from the nine
-        for s in ax.spines.values():
-            s.set_visible(False)
-        ax.set_title(label, fontsize=TEXT, color=INK, pad=8)
-    rax = fig.add_axes([0.85, 0.26, 0.13, 0.56])
-    rax.set_xlim(-0.5, 1.5); rax.set_ylim(len(ids) - 0.5, -0.5); rax.axis("off")
-    for j, (_, m, _) in enumerate(MODELS):
-        rax.text(j, -0.75, m.split()[0], ha="center", va="bottom", fontsize=SMALL - 1.5, color=INK2)
-        for i, k in enumerate(ids):
-            chip(rax, j, i, "Opus" if route[m][k] else "MiMo", route[m][k])
-    rax.text(0.5, -1.3, "Route", ha="center", va="bottom", fontsize=TEXT, color=INK)
-    cax = fig.add_axes([0.25, 0.03, 0.25, 0.016])
-    cb = fig.colorbar(plt.cm.ScalarMappable(cmap=SEQ, norm=plt.Normalize(0, 1)), cax=cax, orientation="horizontal")
-    cb.set_ticks([0, 0.5, 1], labels=["no", "unsure", "yes"]); cb.outline.set_visible(False)
-    cax.tick_params(length=0, labelsize=SMALL - 1.5, labelcolor=INK2)
-    fig.text(0.52, 0.038, "the model's probability of yes", fontsize=SMALL - 1.5, color=INK2, va="center")
-    caption = ("Both decision models agree on the rest." if not split else "The two decision models split on " +
-               " and ".join(f"“{SHORT[i]}”" for i in split) + ".")
-    heading(fig, "Small, clear requests go to the cheap model", caption, 0.97)
-    plots.save(fig, OUT, "router-sees")
+    lab, nine = labels(), [q for q in QUESTIONS if q != "direct"]
+    rows = []
+    for e in ex:
+        i = e["id"]
+        per = {}
+        for key, m, label in MODELS:
+            r = next(r for r in smoke[m] if r["id"] == i)
+            per[label] = {"p": r["p"], "route": "Opus" if r["model"] == STRONG else "MiMo",
+                          "answers": {q: ans[key][i][q] for q in nine}}
+        mean = {q: np.mean([v["answers"][q] for v in per.values()]) for q in nine}
+        drivers = [QUESTIONS[q] for q in sorted(nine, key=lambda q: -mean[q]) if mean[q] >= 0.5][:3]
+        rows.append({"id": i, "label": lab[i], "models": per, "drivers": drivers,
+                     "score": float(np.mean([v["p"] for v in per.values()]))})
+    return sorted(rows, key=lambda r: (r["score"], r["id"]))
+
+
+def chip(ax, x, y, route, w=0.6, h=0.28):
+    """A route chip in the waffle's colours: the cheap model's aqua for MiMo, the frontier violet for Opus."""
+    ax.add_patch(FancyBboxPatch((x, y - h / 2), w, h, boxstyle="round,pad=0,rounding_size=0.06", linewidth=0,
+                                facecolor=FRONTIER if route == "Opus" else SOLVED, transform=ax.transData))
+    ax.text(x + w / 2, y, route, ha="center", va="center", fontsize=MSMALL - 1, color="#ffffff")
+
+
+def router_sees():
+    rows = router_rows()
+    n, rh = len(rows), 1.1  # inches per request row
+    fig, y, b0 = plots.page(1.75 + n * rh + 0.75, "Small, exact requests go to the cheap model; multi-step ones go to Opus",
+                        f"Each decision model's probability that a request needs a frontier model, against the "
+                        f"{THRESHOLD:g} threshold, and the model it routed to. Under each request: the questions both "
+                        "models lean yes on.",
+                        "our smoke test: ten example requests, written before any were run, sent with model: auto.")
+    ax = at(fig, 0, b0, MW, y - b0)  # one canvas in inches
+    ax.set_xlim(0, MW); ax.set_ylim(y - b0, 0); ax.axis("off")
+    bx, bw, cx = 3.2, 1.2, 4.55  # bar start and width, chip start
+    for j, r in enumerate(rows):
+        top = j * rh + 0.05
+        split = len({v["route"] for v in r["models"].values()}) > 1
+        ax.text(0.2, top, textwrap.fill(r["label"], 26), fontsize=MTEXT - 0.5, color=INK, va="top", linespacing=1.15)
+        lines = textwrap.fill(r["label"], 26).count("\n") + 1
+        dy = top + lines * (MTEXT - 0.5) * 1.2 / 72 + 0.04
+        sub = " · ".join(r["drivers"]) or "no question leans yes"
+        if split:  # the callout: a rule down the row's left edge and the words, in ink
+            ax.plot([0.1, 0.1], [top, top + rh - 0.2], color=INK, linewidth=1.5)
+            ax.text(0.2, dy, "the two models disagree", fontsize=MSMALL - 1.5, color=INK, va="top", fontweight="semibold")
+            dy += (MSMALL - 1.5) * 1.25 / 72
+        ax.text(0.2, dy, textwrap.fill(sub, 38), fontsize=MSMALL - 1.5, color=INK2, va="top", linespacing=1.15)
+        for k, (label, v) in enumerate(r["models"].items()):
+            yy = top + 0.13 + k * 0.36
+            ax.text(bx - 0.06, yy, label.split()[0].split("-")[0], fontsize=MSMALL - 1.5, color=INK2, ha="right", va="center")
+            ax.add_patch(plt.Rectangle((bx, yy - 0.07), bw, 0.14, facecolor=plots.TRACK, linewidth=0))
+            ax.add_patch(plt.Rectangle((bx, yy - 0.07), max(bw * v["p"], 0.015), 0.14, linewidth=0,
+                                       facecolor=FRONTIER if v["route"] == "Opus" else SOLVED))
+            ax.plot([bx + bw * THRESHOLD] * 2, [yy - 0.12, yy + 0.12], color=INK, linewidth=1)
+            chip(ax, cx, yy, v["route"])
+        if j < n - 1:
+            ax.plot([0.2, MW - 0.2], [top + rh - 0.1] * 2, color=plots.GRID, linewidth=0.6)
+    ax.text(bx + bw * THRESHOLD, -0.12, "threshold", fontsize=MSMALL - 2, color=INK2, ha="center", va="bottom")
+    plots.save(fig, OUT, "router-sees", tight=False)
+    nine = [q for q in QUESTIONS if q != "direct"]
     with open(OUT / "router-sees.csv", "w", newline="") as fh:
         w = csv.writer(fh)
-        w.writerow(["request", "model"] + qs + ["route"])
-        for key, m, label in MODELS:
-            for i in ids:
-                w.writerow([SHORT[i], label] + [ans[key][i][q] for q in qs] + ["Opus" if route[m][i] else "MiMo"])
-    return split
+        w.writerow(["order", "id", "request", "model", "p_frontier", "threshold", "route", "drivers"] + nine)
+        for j, r in enumerate(rows):
+            for label, v in r["models"].items():
+                w.writerow([j, r["id"], r["label"], label, v["p"], THRESHOLD, v["route"], " · ".join(r["drivers"])]
+                           + [v["answers"][q] for q in nine])
+    return [r["id"] for r in rows if len({v["route"] for v in r["models"].values()}) > 1]
 
 
 NICE = sorted({(1, n) for n in (2, 3, 4, 5, 6, 8, 10, 12, 15, 20, 25, 30, 40, 50, 100)} |
@@ -101,41 +148,60 @@ def in_words(p):
     return f"about {a} in {b}"
 
 
+STATES = ("cheap", "lost", "frontier")  # waffle.json keeps the bench's state names: "strong" is the frontier model
+STATE_KEY = {"cheap": "cheap", "lost": "lost", "frontier": "strong"}
+STATE_NAME = {"cheap": "cheap model, nothing lost", "lost": "cheap model, a task lost", "frontier": "frontier model"}
+
+
+def square(ax, cx, cy, st):
+    col = {"cheap": SOLVED, "lost": LOST, "frontier": FRONTIER}[st]
+    ax.add_patch(plt.Rectangle((cx - 0.41, cy - 0.41), 0.82, 0.82, facecolor=col, linewidth=0))
+    if st == "lost":  # the second channel: a cross on every lost square
+        ax.plot([cx - 0.25, cx + 0.25], [cy - 0.25, cy + 0.25], color=BG, linewidth=1.4)
+        ax.plot([cx - 0.25, cx + 0.25], [cy + 0.25, cy - 0.25], color=BG, linewidth=1.4)
+
+
 def waffle():
-    W_ = json.loads((HERE / "results" / "second-pair-n9095" / "waffle.json").read_text())
+    W_ = json.loads((HERE / "results" / "waffle.json").read_text())
+    pair = W_["pair"]
     panels = [("random", "Random"), ("best", "Our best router"), ("perfect", "Perfect router")]
-    fig = plt.figure(figsize=(W, 5.0))
+    side = 1.75  # inches per 10 x 10 panel
+    fig, y, b0 = plots.page(1.6 + 3 * (side + 0.3) + 0.7, "A perfect router sends far more requests to the cheap model, "
+                        "and loses none",
+                        "Where each router sends the test requests, keeping 90% of what the frontier model solves. "
+                        "Each square is 1%.",
+                        f"LLMRouterBench, {pair['cheap']} as the cheap model and {pair['strong']} as the frontier model, "
+                        f"{W_['test_items']:,} test requests; routes from 5-fold cross-validation.")
     rows = []
     for j, (r, label) in enumerate(panels):
-        sq, c = W_["panels"][r]["squares"], W_["panels"][r]["counts"]
+        sq, c = {st: W_["panels"][r]["squares"][STATE_KEY[st]] for st in STATES}, \
+                {st: W_["panels"][r]["counts"][STATE_KEY[st]] for st in STATES}
         assert sum(sq.values()) == 100
-        ax = fig.add_axes([0.03 + j * 0.33, 0.3, 0.28, 0.28 * W / 5.0])
-        ax.set_xlim(-0.6, 9.6); ax.set_ylim(9.6, -0.6); ax.set_aspect("equal"); ax.axis("off")
-        states = [st for st in ("cheap", "lost", "strong") for _ in range(sq[st])]
-        for i, st in enumerate(states):
-            cx, cy = i % 10, i // 10
-            if st == "strong":
-                ax.add_patch(plt.Rectangle((cx - 0.4, cy - 0.4), 0.8, 0.8, facecolor="none", edgecolor=INK3, linewidth=1))
-            else:
-                col = GOOD if st == "cheap" else BAD
-                ax.add_patch(plt.Rectangle((cx - 0.4, cy - 0.4), 0.8, 0.8, facecolor=col, edgecolor=col, linewidth=1))
-                if st == "lost":
-                    ax.plot([cx - 0.25, cx + 0.25], [cy - 0.25, cy + 0.25], color=BG, linewidth=1.6)
-                    ax.plot([cx - 0.25, cx + 0.25], [cy + 0.25, cy - 0.25], color=BG, linewidth=1.6)
+        top = y - j * (side + 0.3)
+        ax = at(fig, 0.25, top - side, side, side)
+        ax.set_xlim(-0.5, 9.5); ax.set_ylim(9.5, -0.5); ax.set_aspect("equal"); ax.axis("off")
+        for i, st in enumerate(st for st in STATES for _ in range(sq[st])):
+            square(ax, i % 10, i // 10, st)
         n = sum(c.values())
-        ax.text(4.5, -1.0, label, ha="center", va="bottom", fontsize=TEXT, color=INK)
-        ax.text(4.5, 10.2, f"sends {in_words((c['cheap'] + c['lost']) / n)}\nto the cheap model,\nloses {in_words(c['lost'] / n)}",
-                ha="center", va="top", fontsize=SMALL - 1, color=INK2, linespacing=1.4)
-        rows += [[label, st, sq[st], c[st]] for st in ("cheap", "lost", "strong")]
-    from matplotlib.lines import Line2D
-    keyh = [Line2D([], [], marker="s", color="none", markerfacecolor=GOOD, markeredgecolor=GOOD, markersize=9),
-            Line2D([], [], marker="X", color="none", markerfacecolor=BAD, markeredgecolor=BAD, markersize=9),
-            Line2D([], [], marker="s", color="none", markerfacecolor="none", markeredgecolor=INK3, markersize=9)]
-    fig.legend(keyh, ["cheap model, nothing lost", "cheap model, a task lost", "strong model"], loc="lower left",
-               bbox_to_anchor=(0.02, 0.0), ncol=3, frameon=False, labelcolor=INK2, fontsize=SMALL)
-    heading(fig, "A perfect router sends far more requests to the cheap model, and loses none",
-            "Each square is 1% of the benchmark's test requests.\nEach router keeps 90% of what the strong model solves.", 0.97)
-    plots.save(fig, OUT, "waffle")
+        tx = at(fig, 0.25 + side + 0.25, top - side, MW - side - 0.7, side)
+        tx.axis("off"); tx.set_xlim(0, 1); tx.set_ylim(0, 1)
+        tx.text(0, 0.98, label, fontsize=MTEXT, color=INK, va="top", fontweight="semibold")
+        tx.text(0, 0.8, f"sends {in_words((c['cheap'] + c['lost']) / n)} to the\ncheap model, loses "
+                f"{in_words(c['lost'] / n)}", fontsize=MSMALL, color=INK2, va="top", linespacing=1.3)
+        if j == 0:  # the states, named once beside the first panel
+            for k, st in enumerate(STATES):
+                yy = 0.38 - k * 0.17
+                tx.add_patch(plt.Rectangle((0, yy - 0.045), 0.05, 0.09, facecolor={"cheap": SOLVED, "lost": LOST,
+                             "frontier": FRONTIER}[st], linewidth=0))
+                tx.text(0.08, yy, STATE_NAME[st], fontsize=MSMALL, color=INK2, va="center")
+        if r == "best" and sq["lost"]:  # one callout: the lost squares are the lost 10%
+            i = sq["cheap"] + sq["lost"] - 1
+            tx.annotate("lost: the frontier model\nsolves these, the cheap\nmodel fails them",
+                        xy=(i % 10 + 0.4, i // 10), xycoords=ax.transData, xytext=(0, 0.42), textcoords=tx.transAxes,
+                        ha="left", va="top", fontsize=MSMALL, color=INK, linespacing=1.25,
+                        arrowprops=dict(arrowstyle="-", color=INK2, lw=0.8, shrinkA=3, shrinkB=2))
+        rows += [[label, STATE_NAME[st], sq[st], c[st]] for st in STATES]
+    plots.save(fig, OUT, "waffle", tight=False)
     with open(OUT / "waffle.csv", "w", newline="") as fh:
         w = csv.writer(fh)
         w.writerow(["panel", "state", "squares", "requests"])
@@ -143,10 +209,68 @@ def waffle():
     return {r: W_["panels"][r]["squares"] for r, _ in panels}
 
 
+def lost():
+    L = json.loads((HERE / "results" / "second-pair-n9095" / "lost.json").read_text())
+    by, rec, pair = L["by_dataset"], L["recovery"], L["pair"]
+    keys = sorted(by, key=lambda d: (-by[d]["lost"], -by[d]["requests"]))
+    n = len(keys)
+    fig, y, b0 = plots.page(1.7 + 0.5 * n + 0.9, f"Two kinds of task hold {fraction(L['top2_share_of_lost'])} of the "
+                        "lost work",
+                        f"Of {L['test_items']:,} test requests, the {L['lost']} the frontier model solves but the "
+                        "router keeps on the cheap model, which fails them, by source benchmark.",
+                        f"LLMRouterBench, {pair['cheap']} as the cheap model and {pair['strong']} as the frontier "
+                        f"model; {L['router_label']} at 90% kept, then the karpo 4B checker at its 99%-kept threshold.")
+    ax = at(fig, 2.05, b0, MW - 2.35, y - b0)
+    ax.axis("off")
+    big = max(by[d]["lost"] for d in keys)
+    ax.set_xlim(0, big * 1.12); ax.set_ylim(n - 0.5, -0.5)
+    g = big * 0.012  # the 2px surface gap between segments
+    for i, d in enumerate(keys):
+        b = by[d]
+        nm, kind = BENCH.get(d, (d, ""))
+        ax.text(-big * 0.04, i - 0.08, nm, ha="right", va="bottom", fontsize=MSMALL, color=INK)
+        ax.text(-big * 0.04, i - 0.04, f"{b['requests']:,} {kind}", ha="right", va="top",
+                fontsize=MSMALL - 1.5, color=INK2)
+        c, s = b["caught"], b["lost"] - b["caught"]
+        if c:
+            ax.barh(i, c, height=0.42, color=FRONTIER, linewidth=0)
+        if s:
+            ax.barh(i, s - g if c else s, left=c + g if c else 0, height=0.42, color=LOST, linewidth=0)
+        ax.text(b["lost"] + big * 0.02, i, f"{b['lost']}", va="center", fontsize=MSMALL, color=INK)
+    i0 = keys.index(max(keys, key=lambda d: by[d]["caught"]))
+    if by[keys[i0]]["caught"] > big * 0.6:
+        ax.text(big * 0.02, i0, "caught and re-sent", va="center", fontsize=MSMALL - 1, color="#ffffff")
+    still = [d for d in keys if by[d]["lost"] > by[d]["caught"]]
+    if still:  # callouts: what is still lost, what catching costs, and where nothing is lost
+        d = max(still, key=lambda d: by[d]["lost"] - by[d]["caught"])
+        i = keys.index(d)
+        callout(ax, "still lost after the check", (by[d]["lost"] - 0.3, i + 0.21), (big * 0.5, i + 0.95), va="center",
+                relpos=(0, 0.5))
+    callout(ax, f"the checker catches {rec['lost_caught']} of {L['lost']},\nbut re-sending costs "
+            f"{rec['escalation_cost_share_of_saving']:.0%}\nof the saving", (by[keys[3]]["caught"] * 0.8, 3.21),
+            (big * 0.36, 4.0), ha="left", va="top", relpos=(0, 1))
+    zero = [d for d in keys if by[d]["lost"] == 0]
+    if zero:
+        d = max(zero, key=lambda d: by[d]["requests"])
+        callout(ax, f"none in {BENCH.get(d, (d, d))[1]},\n{fraction(by[d]['requests'] / L['test_items'])} "
+                "of all requests", (big * 0.07, keys.index(d)), (big * 0.25, keys.index(d)), va="center")
+    plots.save(fig, OUT, "lost", tight=False)
+    with open(OUT / "lost.csv", "w", newline="") as fh:
+        w = csv.writer(fh)
+        w.writerow(["benchmark", "kind", "requests", "frontier_solves", "lost", "caught_by_checker", "still_lost"])
+        for d in keys:
+            b = by[d]
+            w.writerow([BENCH.get(d, (d,))[0], BENCH.get(d, (d, ""))[1], b["requests"], b["strong_pass"], b["lost"],
+                        b["caught"], b["lost"] - b["caught"]])
+    return {d: (by[d]["lost"], by[d]["caught"]) for d in keys}
+
+
 if __name__ == "__main__":
     import sys
     if "--out" in sys.argv:
         OUT = pathlib.Path(sys.argv[sys.argv.index("--out") + 1])
     print(router_sees())
-    if (HERE / "results" / "second-pair-n9095" / "waffle.json").exists():
+    if (HERE / "results" / "waffle.json").exists():
         print(waffle())
+    if (HERE / "results" / "second-pair-n9095" / "lost.json").exists():
+        print(lost())

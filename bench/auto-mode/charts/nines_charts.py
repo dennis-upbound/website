@@ -17,10 +17,11 @@ Color carries meaning only: green meets the target or is the frontier, red misse
 reference. Every status color is paired with a marker shape and a text label (red and green fail the
 colorblind check alone).
 """
-import argparse, csv, json, pathlib
+import argparse, csv, json, pathlib, textwrap
 import numpy as np
 import plots  # the site's surfaces, inks and fonts
 from plots import fraction, most_of, shares
+from plots import ROUTER_INK, MSMALL, MTEXT, MW, TRACK
 from plots import BAD, BG, GOOD, GRID, HEAD, INK, INK2, INK3, PCT, SMALL, TEXT, TITLE_FONT, W, bare, heading, name, plt
 
 SR_INK = "#9DB4C8"                # Semantic Router: light grey-blue, neither good nor bad
@@ -69,7 +70,7 @@ def pareto(run, out, name_, checker=None):
     bare(ax)
     ax.set_yscale("log"); ax.set_ylim(1, FLOOR * 0.75)  # inverted: fewer regressions is up
     ax.set_yticks([1, 0.1, 0.01, 0.001]); ax.set_yticklabels(["0%", "90%", "99%", "99.9%"])
-    ax.set_ylabel("Share of strong's passes kept (log scale)", fontsize=TEXT, color=INK2, labelpad=8)
+    ax.set_ylabel("Share of the frontier model's passes kept (log scale)", fontsize=TEXT, color=INK2, labelpad=8)
     ax.yaxis.set_minor_locator(plt.matplotlib.ticker.NullLocator())
     ax.set_xlim(0, 1.0); ax.set_xticks([0, .25, .5, .75, 1]); ax.xaxis.set_major_formatter(PCT)
     ax.set_xlabel(f"Cost, share of always using {run['pair']['strong']}", fontsize=TEXT, color=INK2, labelpad=8)
@@ -104,7 +105,7 @@ def pareto(run, out, name_, checker=None):
                     arrowprops=dict(arrowstyle="-", color=INK3, linewidth=0.8, shrinkA=4, shrinkB=4))
     for lab, a, off, ha in (("Always cheap", run["always_cheap"], (8, -10), "left"),
                             ("Perfect router", rows["oracle"]["targets"]["0.1"], (10, -5), "left"),
-                            ("Always strong", run["always_strong"], (-10, -14), "right")):
+                            ("Always frontier", run["always_strong"], (-10, -14), "right")):
         x, y = 1 - a["saving"], max(a["regression"], FLOOR)
         sc = ax.scatter([x], [y], s=40, marker="D", color=INK3, edgecolor=BG, linewidth=1.2, zorder=5, clip_on=False)
         tip(sc, f"{lab}: cost {x:.0%}, regression {a['regression']:.1%}")
@@ -145,56 +146,63 @@ def mean_shares(runs):
             for k in FIGURE if any(k in r["rows"] for r in runs)}
 
 
+def headroom_from(runs, best):
+    """Where the headroom starts: the best router's share on the first pair where it meets the target (the main
+    pair comes first), else its highest share."""
+    ok = [shares(r, best)[0] for r in runs if best in r["rows"] and r["rows"][best]["targets"]["0.1"]["status"] == "ok"]
+    return ok[0] if ok else max(shares(r, best)[0] for r in runs if best in r["rows"])
+
+
 def results(runs, out, name_):
-    """The post's main figure: each router's saving at 90% kept as a share of what a perfect router saves on that
-    pair, one dot per pair on a light 0-to-all track, 90% intervals scaled the same way; filled meets the target,
-    hollow is unresolved. Random is a red band; the headroom past the best router is shaded once. Rows absent
-    from a run are skipped, so trained rows and new decision models appear when nines.json has them."""
+    """The post's main figure, phone first: each router's saving at 90% kept as a share of what a perfect router
+    saves on that pair, one dot per pair on a faint 0-to-all track, 90% intervals scaled the same way; filled meets
+    the target, hollow is unresolved. Random is a red band; the headroom past the best router's best point is
+    shaded once. Direct labels and three callouts, no legend. Rows absent from a run are skipped, so trained rows
+    and new decision models appear when nines.json has them."""
     mean = mean_shares(runs)
     keys = sorted(mean, key=lambda k: -mean[k])  # best first, so the headroom note sits above it
-    best = keys[0]
-    n = len(keys)
-    H = 2.6 + 0.55 * n  # inches: 1.2 above the plot for the title, 1.4 below for the axis and key
-    fig = plt.figure(figsize=(W, H))
-    ax = fig.add_axes([0.27, 1.4 / H, 0.68, (H - 2.6) / H])
+    best, n = keys[0], len(keys)
+    top = headroom_from(runs, best)
+    sizes = " and ".join(f"{r['n']:,}" for r in runs)
+    fig, y, b0 = plots.page(2.75 + 0.62 * n + 1.0, f"The best routers get {most_of(mean[best])} the possible saving",
+                        "Saving at 90% kept, as a share of what a router that knows which requests the cheap model "
+                        "handles would save. Circles: the 1,598-request pair; diamonds: the 9,095-request pair.",
+                        f"LLMRouterBench, two cheap and frontier model pairs ({sizes} requests), 5-fold cross-validation, "
+                        "90% intervals from 200 refits.")
+    ax = plots.at(fig, 1.85, b0 + 0.35, MW - 2.3, y - b0 - 0.35)
     bare(ax)
-    ax.set_xlim(0, 1.0); ax.set_xticks([0, .25, .5, .75, 1])
-    ax.set_xticklabels(["0", "a quarter", "half", "three quarters", "all of it"], color=INK2, fontsize=SMALL)
-    ax.set_xlabel("Share of the possible saving", fontsize=TEXT, color=INK2, labelpad=8)
-    ax.set_ylim(n - 0.5, -1.1)
+    ax.spines["left"].set_visible(False); ax.spines["bottom"].set_visible(False)
+    ax.set_xlim(0, 1.0); ax.set_xticks([0, .5, 1])
+    ax.set_xticklabels(["0", "half", "all of it"], color=INK2, fontsize=MSMALL)
+    ax.set_ylim(n - 0.4, -1.45)
     rnd = [shares(r, "random")[0] for r in runs]
     lo_r, hi_r = min(rnd) - 0.01, max(rnd) + 0.01
-    ax.axvspan(lo_r, hi_r, color=BAD, alpha=0.35, lw=0, zorder=0)
-    ax.text((lo_r + hi_r) / 2, n - 0.47, "Random", color=INK2, fontsize=SMALL - 1, ha="center", va="bottom")
+    ax.axvspan(lo_r, hi_r, color=BAD, alpha=0.3, lw=0, zorder=0)
+    ax.text((lo_r + hi_r) / 2, -0.4, "Random", color=INK2, fontsize=MSMALL, ha="center", va="bottom")
+    hollow = None
     for i, k in enumerate(keys):
-        ax.plot([0, 1], [i, i], color="#0B2A3F", linewidth=9, solid_capstyle="butt", zorder=0)  # the possible saving
+        ax.fill_between([0, 1], i - 0.32, i + 0.32, color=TRACK, lw=0, zorder=0)
         for (m, lab, dy), run in zip(PAIRS, runs):
             if k not in run["rows"]:
                 continue
             v, (lo, hi), t = shares(run, k)
             ok = t["status"] == "ok"
-            c = GOOD if ok else INK2
             ax.plot([lo, hi], [i + dy, i + dy], color=INK3, linewidth=1.2, zorder=1)
-            dot = ax.scatter([v], [i + dy], marker=m, s=55, zorder=3, linewidth=1.8, color=c if ok else BG, edgecolor=c)
+            dot = ax.scatter([v], [i + dy], marker=m, s=60, zorder=3, linewidth=1.8,
+                             color=ROUTER_INK if ok else BG, edgecolor=ROUTER_INK)
+            hollow = (v, i + dy) if not ok else hollow  # the lowest hollow mark gets the note
             tip(dot, f"{name(k)}, {lab}: {pct(v)} of the possible saving ({pct(lo)} to {pct(hi)}), saving "
                      f"{pct(t['saving'])}, {'meets 90% kept' if ok else t['status']}")
-    top = max(shares(r, best)[0] for r in runs if best in r["rows"])
-    ax.fill_between([top, 1], -0.34, 0.34, color=INK3, alpha=0.18, lw=0, zorder=0)
-    ax.annotate("", xy=(top, -0.5), xytext=(1, -0.5), arrowprops=dict(arrowstyle="|-|,widthA=0.3,widthB=0.3",
-                color=INK2, lw=1))
-    ax.text(1, -0.62, f"headroom: about {fraction(1 - top)} of the saving no router reaches yet",
-            color=INK2, fontsize=SMALL - 1, ha="right", va="bottom")
-    wrap = lambda t: t if len(t) <= 22 or ", " not in t else ",\n".join(t.rsplit(", ", 1))  # long names on two lines
-    ax.set_yticks(range(n)); ax.set_yticklabels([wrap(name(k)) for k in keys], color=INK, fontsize=TEXT)
-    from matplotlib.lines import Line2D
-    keyh = [Line2D([], [], marker=m, color="none", markerfacecolor=INK2, markeredgecolor=INK2, markersize=7) for m, _, _ in PAIRS]
-    keyh += [Line2D([], [], marker="o", color="none", markerfacecolor=GOOD, markeredgecolor=GOOD, markersize=7),
-             Line2D([], [], marker="o", color="none", markerfacecolor=BG, markeredgecolor=INK2, markersize=7, markeredgewidth=1.5)]
-    fig.legend(keyh, [lab for _, lab, _ in PAIRS] + ["meets 90% kept", "unresolved"], loc="lower left",
-               bbox_to_anchor=(0.02, 0.01), ncol=4, frameon=False, labelcolor=INK2, fontsize=SMALL, handletextpad=0.3, columnspacing=1.0)
-    heading(fig, f"The best routers get {most_of(mean[best])} the possible saving",
-            "Keeping 90% of what the strong model solves.\n"
-            "100% is a router that knows which requests the cheap model handles.", 1 - 0.2 / H)
+    ax.fill_between([top, 1], -0.32, 0.32, color=INK3, alpha=0.25, lw=0, zorder=0)
+    # two callouts: the headroom past the best router, and what a hollow mark means
+    plots.callout(ax, f"about {fraction(1 - top)} of the\nsaving no router\nreaches yet", ((top + 1) / 2, -0.32),
+                  (1.0, -0.75), ha="right", va="bottom")
+    if hollow:
+        plots.callout(ax, "hollow: could\nmiss 90% kept", hollow, (0.64, hollow[1] + 0.05), va="center")
+    wrap = lambda t: t if len(t) <= 17 else "\n".join(textwrap.wrap(t.replace(", ", " "), 17))
+    ax.set_yticks(range(n)); ax.set_yticklabels([wrap(name(k)) for k in keys], color=INK, fontsize=MTEXT,
+                                                linespacing=1.1)
+    ax.tick_params(axis="y", pad=8)
     save(fig, out, name_)
     with open(out / f"{name_}.csv", "w", newline="") as fh:
         w = csv.writer(fh)
@@ -208,6 +216,15 @@ def results(runs, out, name_):
                     w.writerow([k, name(k), f"{run['pair']['cheap']} to {run['pair']['strong']}", run["n"], v, lo, hi,
                                 t["saving"], ci[0], ci[1], run["rows"]["oracle"]["targets"]["0.1"]["saving"],
                                 t["regression"], t.get("status")])
+    with open(out / "gain-vs-dataset.csv", "w", newline="") as fh:  # raw table: every router against Dataset only
+        w = csv.writer(fh)
+        w.writerow(["id", "router", "pair", "items", "share_minus_dataset_only", "lo90", "hi90"])
+        for run in runs:
+            for k, r in run["rows"].items():
+                if "vs_dataset" in r:  # nines.py: share of the possible saving minus Dataset only's, paired by draw
+                    g = r["vs_dataset"]
+                    w.writerow([k, name(k), f"{run['pair']['cheap']} to {run['pair']['strong']}", run["n"],
+                                g["share_gain"], *g["share_gain_ci90"]])
 
 
 def main():

@@ -351,7 +351,7 @@ Counted by requests, our best router looks close to Random because both must
 keep 90%. The gap that matters is the one to the perfect router.
 
 {/* AUTO:chart-saving */}
-| Target | Best learned router, 1,598 items | Best learned router, 9,095 items | Random, 1,598 items | Random, 9,095 items | Oracle, 1,598 items | Oracle, 9,095 items |
+| Target | Best single decision model, 1,598 items | Best single decision model, 9,095 items | Random, 1,598 items | Random, 9,095 items | Oracle, 1,598 items | Oracle, 9,095 items |
 |---|---|---|---|---|---|---|
 | 90% kept | karpo 4B, 31% | OTel-Decision 26B, 42%, unresolved | 12%, unresolved | 16%, unresolved | 61% | 70% |
 | 99% kept | not reached | karpo 4B, 4%, unresolved | not reached | 1% | 61% | 70% |
@@ -369,7 +369,7 @@ On the full-size pair (9,095 items), the checker reads each answer that Semantic
 | 99% kept | 2% | 5% | 2% | 17% |
 | 99.9% kept | not reached | not reached | not reached | 17% |
 
-Both checkers are poorly calibrated, with expected calibration error 0.32 for karpo 4B and 0.37 for OTel-Decision 26B. At the 99%-kept threshold the checkers still accept 5% (karpo 4B) and 7% (OTel-Decision 26B) of the cheap model's failures they see.
+Both checkers are poorly calibrated, with expected calibration error 0.32 for karpo 4B and 0.37 for OTel-Decision 26B. At the 99%-kept threshold the checkers still accept 5% (karpo 4B) and 7% (OTel-Decision 26B) of the cheap model's failures they see. The karpo 4B checker's own GPU time is not in these savings: it adds about 1% of the 99%-kept saving, leaving 5%.
 {/* /AUTO:chart-saving */}
 
 {/* AUTO:table-public */}

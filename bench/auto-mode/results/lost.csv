@@ -1,0 +1,10 @@
+benchmark,kind,requests,frontier_solves,lost,caught_by_checker,still_lost
+Humanity's Last Exam,expert questions,432,113,37,36,1
+τ²-bench,agent tool use,55,33,18,14,4
+ARC-AGI,visual puzzles,80,46,13,13,0
+SWE-bench Verified,repository patches,100,20,11,11,0
+LiveCodeBench,coding problems,211,190,2,2,0
+LiveMathBench,math problems,24,16,1,1,0
+SimpleQA,fact lookups,865,446,0,0,0
+GPQA,science questions,39,35,0,0,0
+AIME,competition math,12,10,0,0,0

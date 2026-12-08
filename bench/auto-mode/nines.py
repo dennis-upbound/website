@@ -220,6 +220,11 @@ def run_one(opts):
                            "unresolved" if v["regression_ci90"][0] <= t < v["regression_ci90"][1] else "ok")
         g = np.array([dr[k]["grid"][0] for dr in draws]), np.array([dr[k]["grid"][1] for dr in draws])
         rows[k]["grid_band"] = [np.nanpercentile(a, [5, 95], axis=0).tolist() for a in g]
+    top = rows["oracle"]["targets"]["0.1"]["saving"]  # share of the possible saving, minus Dataset only's, paired by draw
+    sv = {k: np.array([dr[k]["targets"][0.1]["saving"] for dr in draws]) for k in X}
+    for k in [k for k in X if k not in ("dataset", "random")]:
+        rows[k]["vs_dataset"] = {"share_gain": (rows[k]["targets"]["0.1"]["saving"] - rows["dataset"]["targets"]["0.1"]["saving"]) / top,
+                                 "share_gain_ci90": list(np.percentile((sv[k] - sv["dataset"]) / top, [5, 95]))}
     base = [k for k in X if k in ROUTERS]  # the preregistered frontier
     fr = np.array([hull([dr[k]["grid"][0] for k in base]) for dr in draws])
     frontier_pt = hull([rows[k]["grid"][0] for k in base])

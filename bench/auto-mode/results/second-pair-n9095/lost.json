@@ -1,0 +1,154 @@
+{
+ "answers": {
+  "kept_pass": {
+   "abstain": 0.0,
+   "complete_answer": 1.0,
+   "empty": 0.0,
+   "median_cheap_tokens": 1063.0,
+   "median_strong_tokens": 4142.0,
+   "n": 56,
+   "truncated_at_cap": 0.0
+  },
+  "lost": {
+   "abstain": 0.0,
+   "complete_answer": 1.0,
+   "empty": 0.0,
+   "median_cheap_tokens": 2129.0,
+   "median_strong_tokens": 8658.0,
+   "n": 82,
+   "truncated_at_cap": 0.0
+  }
+ },
+ "by_dataset": {
+  "aime": {
+   "caught": 0,
+   "lost": 0,
+   "lost_per_request": 0.0,
+   "lost_per_strong_pass": 0.0,
+   "requests": 12,
+   "share_of_lost": 0.0,
+   "share_of_requests": 0.006601,
+   "strong_pass": 10
+  },
+  "arc-agi": {
+   "caught": 13,
+   "lost": 13,
+   "lost_per_request": 0.1625,
+   "lost_per_strong_pass": 0.282609,
+   "requests": 80,
+   "share_of_lost": 0.158537,
+   "share_of_requests": 0.044004,
+   "strong_pass": 46
+  },
+  "gpqa": {
+   "caught": 0,
+   "lost": 0,
+   "lost_per_request": 0.0,
+   "lost_per_strong_pass": 0.0,
+   "requests": 39,
+   "share_of_lost": 0.0,
+   "share_of_requests": 0.021452,
+   "strong_pass": 35
+  },
+  "hle": {
+   "caught": 36,
+   "lost": 37,
+   "lost_per_request": 0.085648,
+   "lost_per_strong_pass": 0.327434,
+   "requests": 432,
+   "share_of_lost": 0.45122,
+   "share_of_requests": 0.237624,
+   "strong_pass": 113
+  },
+  "livecodebench": {
+   "caught": 2,
+   "lost": 2,
+   "lost_per_request": 0.009479,
+   "lost_per_strong_pass": 0.010526,
+   "requests": 211,
+   "share_of_lost": 0.02439,
+   "share_of_requests": 0.116062,
+   "strong_pass": 190
+  },
+  "livemathbench": {
+   "caught": 1,
+   "lost": 1,
+   "lost_per_request": 0.041667,
+   "lost_per_strong_pass": 0.0625,
+   "requests": 24,
+   "share_of_lost": 0.012195,
+   "share_of_requests": 0.013201,
+   "strong_pass": 16
+  },
+  "simpleqa": {
+   "caught": 0,
+   "lost": 0,
+   "lost_per_request": 0.0,
+   "lost_per_strong_pass": 0.0,
+   "requests": 865,
+   "share_of_lost": 0.0,
+   "share_of_requests": 0.475798,
+   "strong_pass": 446
+  },
+  "swe-bench": {
+   "caught": 11,
+   "lost": 11,
+   "lost_per_request": 0.11,
+   "lost_per_strong_pass": 0.55,
+   "requests": 100,
+   "share_of_lost": 0.134146,
+   "share_of_requests": 0.055006,
+   "strong_pass": 20
+  },
+  "tau2": {
+   "caught": 14,
+   "lost": 18,
+   "lost_per_request": 0.327273,
+   "lost_per_strong_pass": 0.545455,
+   "requests": 55,
+   "share_of_lost": 0.219512,
+   "share_of_requests": 0.030253,
+   "strong_pass": 33
+  }
+ },
+ "lost": 82,
+ "lost_share_of_requests": 0.045105,
+ "lost_share_of_strong_pass": 0.090209,
+ "pair": {
+  "cheap": "deepseek-v3.1-terminus",
+  "strong": "gpt-5"
+ },
+ "partial_credit": false,
+ "recovery": {
+  "checker": "karpo-4b",
+  "escalated_share_of_kept": 0.902821,
+  "escalation_cost_share_of_saving": 0.873604,
+  "lost_caught": 77,
+  "lost_caught_share": 0.939024,
+  "regression_after": 0.005501,
+  "saving_after": 0.055395,
+  "saving_before": 0.438263,
+  "target": 0.01
+ },
+ "router": "stack/xgb",
+ "router_label": "XGBoost stack",
+ "strong_pass": 909,
+ "target": 0.1,
+ "test_items": 1818,
+ "top2_share_of_lost": 0.670732,
+ "workload": {
+  "lost_per_request": {
+   "repo-task": 0.11
+  },
+  "maps_to": {
+   "repo-task": "swe-bench"
+  },
+  "n": 793,
+  "shares": {
+   "headless-job": 0.022699,
+   "repo-task": 0.089533,
+   "subagent": 0.887768
+  },
+  "source": "our agent tasks (Claude Code subagent spawns, repository tasks with checks, headless jobs); kind field only"
+ }
+}

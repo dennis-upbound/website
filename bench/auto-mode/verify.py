@@ -24,7 +24,7 @@ import yaml
 REGISTRY = yaml.safe_load((HERE / "decision_models.yaml").read_text())["models"]  # the decision models
 OUTPUTS = {"fit.py": ["results.json", "table.md"], "cv.py": ["cv.json", "cv.md"],
            "threshold_transfer.py": ["threshold-transfer.json", "threshold-transfer.md"],
-           "nines.py": ["nines.json", "nines.md"], "cascade.py": ["checker.json"]}
+           "nines.py": ["nines.json", "nines.md"], "cascade.py": ["checker.json"], "policy_bench.py": ["policies.json"]}
 fails, notes = [], []
 
 
@@ -38,9 +38,9 @@ def rerun():
     """Rerun the bench from this folder's code and inputs in a scratch copy; outputs must match results/."""
     import shutil, tempfile
     tmp = pathlib.Path(tempfile.mkdtemp())
-    for f in ["config.yaml", "decision_models.yaml", "splits.jsonl", "stack.py", *OUTPUTS]:
+    for f in ["config.yaml", "decision_models.yaml", "splits.jsonl", "stack.py", "policy.py", "policies.yaml", *OUTPUTS]:
         shutil.copy(HERE / f, tmp / f)
-    for d in ["data", "features", "checker"]:
+    for d in ["data", "features", "checker", "projection/data"]:
         shutil.copytree(HERE / d, tmp / d)
     (tmp / "results").mkdir()
     for script, files in OUTPUTS.items():
@@ -220,6 +220,7 @@ def charts():
               f"chart {n} table is identical on rerun")
     shares_match(outs[0] / "results.csv")
     concepts()
+    review(outs[0])
 
 
 def concepts():
@@ -229,7 +230,7 @@ def concepts():
     d = pathlib.Path(tempfile.mkdtemp())
     r = subprocess.run(["uv", "run", "-q", str(HERE / "charts" / "concepts.py"), "--out", str(d)], capture_output=True, text=True)
     check(r.returncode == 0, "concepts.py renders" + ("" if r.returncode == 0 else ": " + r.stderr[-300:]))
-    for n in ("router-sees", "waffle"):
+    for n in ("router-sees", "waffle", "lost"):
         if (RES / f"{n}.csv").exists():
             check((d / f"{n}.csv").exists() and (d / f"{n}.csv").read_bytes() == (RES / f"{n}.csv").read_bytes()
                   and (RES / f"{n}.png").exists(), f"concept figure {n}: committed table matches a fresh render")
@@ -242,9 +243,14 @@ def concepts():
     pub = REPO / "public/blog/auto-mode-on-modelplane"
     check(all((pub / f"router-sees.{x}").read_bytes() == (RES / f"router-sees.{x}").read_bytes() for x in ("svg", "png", "csv")),
           "router-sees: the copy in public/ is the one in results/")
-    w = RES / "second-pair-n9095" / "waffle.json"
+    w = RES / "waffle.json"
     if w.exists():
-        panels = json.loads(w.read_text())["panels"]
+        W = json.loads(w.read_text())
+        main = json.loads((RES / "nines.json").read_text())["frozen pair"]
+        check(W["pair"] == main["pair"], f"waffle: on the main pair ({W['pair']['cheap']} to {W['pair']['strong']}), "
+              f"{W['test_items']:,} test requests")
+        panels = W["panels"]
+        name = {"cheap": "cheap model, nothing lost", "lost": "cheap model, a task lost", "strong": "frontier model"}
         cells = {(r["panel"], r["state"]): (int(r["squares"]), int(r["requests"])) for r in csv.DictReader(open(RES / "waffle.csv"))}
         for key, panel in (("random", "Random"), ("best", "Our best router"), ("perfect", "Perfect router")):
             c = panels[key]["counts"]
@@ -253,9 +259,87 @@ def concepts():
             for k in sorted(q, key=lambda k: (-(q[k] - sq[k]), ("cheap", "lost", "strong").index(k)))[:100 - sum(sq.values())]:
                 sq[k] += 1
             check(sum(sq.values()) == 100 and sq == panels[key]["squares"]
-                  and all(cells.get((panel, k)) == (sq[k], c[k]) for k in c),
-                  f"waffle {panel}: {sq['cheap']} cheap, {sq['lost']} lost, {sq['strong']} strong squares of 100, "
+                  and all(cells.get((panel, name[k])) == (sq[k], c[k]) for k in c),
+                  f"waffle {panel}: {sq['cheap']} cheap, {sq['lost']} lost, {sq['strong']} frontier squares of 100, "
                   f"largest remainder of {sum(c.values()):,} test requests")
+        b, r = panels["best"]["counts"]["lost"], panels["random"]["counts"]["lost"]
+        if b > r:  # a hold, not a failure: results/ has it, public/ doesn't get it until someone decides
+            notes.append(f"waffle: the best router loses {b} test requests against Random's {r}; not published")
+    lost_check(d)
+
+
+def lost_check(d):
+    """The lost 10% (bench lost.py, 9,095-item pair): counts add up, the chart's table and title follow from
+    lost.json, and the copy beside the post is the committed one."""
+    import csv
+    f = RES / "second-pair-n9095" / "lost.json"
+    if not f.exists():
+        return
+    L = json.loads(f.read_text())
+    by, rec = L["by_dataset"], L["recovery"]
+    check(sum(v["lost"] for v in by.values()) == L["lost"] and sum(v["caught"] for v in by.values()) == rec["lost_caught"]
+          and all(v["caught"] <= v["lost"] <= v["strong_pass"] for v in by.values())
+          and abs(L["lost_share_of_strong_pass"] - L["lost"] / L["strong_pass"]) < 1e-6
+          and abs(rec["lost_caught_share"] - rec["lost_caught"] / L["lost"]) < 1e-6,
+          f"lost: {L['lost']} of {L['strong_pass']} frontier passes lost, {rec['lost_caught']} caught, sums by benchmark agree")
+    top2 = sorted((v["lost"] for v in by.values()), reverse=True)[:2]
+    check(abs(sum(top2) / L["lost"] - L["top2_share_of_lost"]) < 1e-6 and L["partial_credit"] is False
+          and L["answers"]["lost"]["n"] == L["lost"], "lost: top-two share, no partial credit, every lost answer read")
+    rows = list(csv.DictReader(open(RES / "lost.csv")))
+    check(sorted((int(r["lost"]), int(r["caught_by_checker"])) for r in rows) == sorted((v["lost"], v["caught"]) for v in by.values())
+          and (d / "lost.csv").read_bytes() == (RES / "lost.csv").read_bytes(),
+          "lost chart: its table is lost.json's and matches a fresh render")
+    pub = REPO / "public/blog/auto-mode-on-modelplane"
+    check(all((pub / f"lost.{x}").exists() and (pub / f"lost.{x}").read_bytes() == (RES / f"lost.{x}").read_bytes()
+              for x in ("svg", "png", "csv")), "lost: the copy in public/ is the one in results/")
+
+
+def review(fresh):
+    """The cold review's points: the headroom starts at the stack's main-pair point, which meets the target; every
+    router's gain over Dataset only is exported with its paired interval; the ladder's first column names only
+    decision models; the checker's own cost is exported and the post says the saving leaves it out."""
+    import csv
+    main = json.loads((RES / "nines.json").read_text())["frozen pair"]
+    big = json.loads((RES / "second-pair-n9095" / "nines.json").read_text())["second pair"]
+    top = main["rows"]["oracle"]["targets"]["0.1"]["saving"]
+    st = main["rows"]["stack/xgb"]["targets"]["0.1"]
+    lo, hi = (v / top for v in st["saving_ci90"])
+    row = [r for r in csv.DictReader(open(fresh / "results.csv")) if r["id"] == "stack/xgb" and int(r["items"]) == main["n"]]
+    check(st["status"] == "ok" and row and abs(float(row[0]["share_lo90"]) - lo) < 1e-6 and abs(float(row[0]["share_hi90"]) - hi) < 1e-6,
+          f"results: headroom from the stack's {main['n']:,}-item point ({st['saving'] / top:.0%}, meets the target), "
+          f"its interval {lo:.0%} to {hi:.0%} in the table")
+    g = list(csv.DictReader(open(fresh / "gain-vs-dataset.csv")))
+    ok = bool(g)
+    for r in g:
+        run = main if int(r["items"]) == main["n"] else big
+        t = run["rows"]["oracle"]["targets"]["0.1"]["saving"]
+        sv = lambda k: run["rows"][k]["targets"]["0.1"]["saving"]
+        lo_, hi_ = float(r["lo90"]), float(r["hi90"])
+        ok &= abs(float(r["share_minus_dataset_only"]) - (sv(r["id"]) - sv("dataset")) / t) < 1e-5 and lo_ <= hi_
+    pub = REPO / "public/blog/auto-mode-on-modelplane/gain-vs-dataset.csv"
+    check(ok and pub.exists() and pub.read_bytes() == (fresh / "gain-vs-dataset.csv").read_bytes(),
+          f"gain over Dataset only: {len(g)} router rows on both pairs, recomputed, with paired intervals")
+    post = POST.read_text()
+    names = {d["name"] for d in REGISTRY}
+    m = re.search(r"\| Target \| Best single decision model[^\n]*\n\|[-|]+\|\n((?:\|.*\n)+)", post)
+    cells = [c.strip() for line in (m.group(1).splitlines() if m else []) for c in line.strip("|").split("|")[1:3]]
+    check(bool(m) and all(c.split(",")[0] in names for c in cells if "," in c),
+          "ladder: the first columns are 'Best single decision model' and name only decision models")
+    pj = json.loads((RES / "policies.json").read_text())
+    keep = [v for v in pj["policies"].values() if v.get("routes_as_nines")]
+    check(len(keep) == 1 and keep[0]["saving"] == st["saving"] and keep[0]["loss_rate"] == st["regression"],
+          f"policies: the threshold policy is today's 90%-kept rule exactly (saving {st['saving']:.1%}, "
+          f"loss {st['regression']:.1%}), as nines.json has it")
+    chk = RES / "second-pair-n9095" / "checker.json"
+    if chk.exists():
+        k = json.loads(chk.read_text())["rows"]["sr+karpo-4b"]
+        t = k["targets"]["0.01"]
+        check(k["saving_is_net_of_checker"] is False and k["checker_usd_per_request"] > 0
+              and abs(t["saving_net_of_checker"] - t["saving"] * (1 - t["checker_cost_share_of_saving"])) < 1e-6
+              and f"leaving {t['saving_net_of_checker']:.0%}" in " ".join(post.split()),
+              f"checker: its own cost is {t['checker_cost_share_of_saving']:.0%} of the 99%-kept saving, not in it; "
+              "the post says so")
+
 
 def shares_match(table):
     """The main figure plots saving at 90% kept over the pair's perfect-router saving: its table must hold exactly

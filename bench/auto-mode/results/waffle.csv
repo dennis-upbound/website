@@ -1,10 +1,10 @@
 panel,state,squares,requests
-Random,cheap,11,199
-Random,lost,4,68
-Random,strong,85,1551
-Our best router,cheap,13,237
-Our best router,lost,5,82
-Our best router,strong,82,1499
-Perfect router,cheap,73,1334
-Perfect router,lost,0,0
-Perfect router,strong,27,484
+Random,"cheap model, nothing lost",8,26
+Random,"cheap model, a task lost",4,13
+Random,frontier model,88,280
+Our best router,"cheap model, nothing lost",9,29
+Our best router,"cheap model, a task lost",5,15
+Our best router,frontier model,86,275
+Perfect router,"cheap model, nothing lost",68,216
+Perfect router,"cheap model, a task lost",0,0
+Perfect router,frontier model,32,103

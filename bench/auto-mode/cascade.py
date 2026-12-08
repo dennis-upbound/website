@@ -40,6 +40,16 @@ for c in CHECKERS:
 sp_all, bad_all = D["qs"] == 1, (D["qc"] == 0) & (D["qs"] == 1)
 
 
+def checker_usd(c):
+    """The checker's own $ per request: its measured mean latency in checker/<c>.jsonl as GPU time, shared by the
+    registry's concurrency, at the GPU's list price and the bench's router utilization (fit.router_cost's)."""
+    dm = {d["id"]: d for d in fit.REGISTRY}[c]
+    ms = [r["ms"] for r in map(json.loads, open(os.path.join(HERE, "checker", f"{c}.jsonl"))) if r.get("ms")]
+    if not ms:  # the public copy of the main pair's checker answers carries no timings
+        return None
+    return CFG["gpu_price_per_hour"][dm["gpu"]] / 3600 * float(np.mean(ms)) / 1000 / dm["concurrency"] / CFG["router_utilization"]
+
+
 def theta(p, r1, va, t):
     """Escalate kept items with P(correct) <= theta: the cheapest (fewest escalated) meeting the bound on va."""
     kept = va[~r1[va]]
@@ -128,6 +138,11 @@ def main():
             d = {m: np.array([dr[(c, t)][m] for dr in draws]) for m in ("regression", "saving", "net")}
             v.update({f"{m}_ci90": list(np.percentile(a, [5, 95])) for m, a in d.items()})
             v["meets_target_share"] = float((d["regression"] <= t).mean())
+            # the saving above counts model calls only; the checker's own GPU time on every kept request, against it
+            if checker_usd(c) is not None:
+                chk = checker_usd(c) * (~r1).sum()
+                v["checker_cost_share_of_saving"] = float(chk / (v["saving"] * D["cs"].sum())) if v["saving"] > 0 else None
+                v["saving_net_of_checker"] = float(v["saving"] - chk / D["cs"].sum())
             v["status"] = ("not resolvable" if v["n_strong_pass"] < 3 / t else "not reached" if flags[(c, t)] == K else
                            "unresolved" if v["regression_ci90"][0] <= t < v["regression_ci90"][1] else "ok")
             tg[str(t)] = v
@@ -139,7 +154,8 @@ def main():
                                  "checker_miss_rate_99": float((fails & ~esc[(c, 0.01)]).sum() / max(fails.sum(), 1)),
                                  "checker_miss_rate_95": float((fails & ~esc[(c, 0.05)]).sum() / max(fails.sum(), 1)),
                                  "escalates_all_99": flags[(c, 0.01)] == K,
-                                 "n_cheap_fail_kept": int(fails.sum())}
+                                 "n_cheap_fail_kept": int(fails.sum()),
+                                 "checker_usd_per_request": checker_usd(c), "saving_is_net_of_checker": False}
     out = {"pair": CFG["pair"], "n": n, "router": ROUTER, "stage1_share_to_strong": float(r1.mean()),
            "cascade": nines.cascade(idx, D), "rows": rows,
            # the bound for this design: the same stage 1, then a perfect checker on what it keeps (no regressions)

@@ -4,6 +4,7 @@ import YouTube from './YouTube'
 import Embed from './Embed'
 import Image from './Image'
 import Callout from './Callout'
+import RouterSees from './RouterSees'
 
 // External links open in a new tab; internal/anchor links stay in place.
 function A({ href = '', children, ...rest }: React.AnchorHTMLAttributes<HTMLAnchorElement>) {
@@ -22,6 +23,7 @@ export const mdxComponents: MDXComponents = {
   YouTube,
   Embed,
   Callout,
+  RouterSees,
   img: Image,
   Image,
   a: A,

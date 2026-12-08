@@ -91,6 +91,47 @@ W = 7.2                           # inches; at 100 px per inch, the blog's 720 p
 TEXT, SMALL, HEAD = 11, 10.5, 13.5  # points; 10.5 pt is 14.6 px at 720 px
 
 
+# The post's figures are drawn for a phone first: 5.4 in wide, so on a 375 px screen (335 px of column) the
+# smallest text, 11 pt, is still 9.5 px, and on the 720 px desktop column it is 20 px.
+MW = 5.4
+MTEXT, MSMALL, MHEAD = 12.5, 11, 15.5
+# Validated on the dark surface (#001D2F) with the dataviz validator, all pairs: aqua (cheap model, nothing lost),
+# status critical red (a task lost) and violet (sent to the frontier model). The site's green and red fail it
+# side by side (deutan Delta E 4.0), so green is not used next to red.
+ROUTER_INK, SOLVED, LOST, FRONTIER = "#338ced", "#00a888", BAD, "#9887ef"
+TRACK = "#0B2A3F"                 # a row's faint track, lighter than the gridlines
+
+
+def page(h, title, subtitle, source):
+    """A phone-first figure h inches tall: the finding as the title, one sentence under it saying what is
+    measured, and a small Source line at the bottom. Returns (fig, top, bottom): top is the inches left above the
+    plot area, and bottom, the inches the Source line takes; place axes with at()."""
+    import textwrap
+    fig = plt.figure(figsize=(MW, h))
+    t, s = textwrap.fill(title, 42), textwrap.fill(subtitle, 60)
+    y = h - 0.22
+    fig.text(0.2 / MW, y / h, t, fontfamily=TITLE_FONT, fontsize=MHEAD, color=INK, va="top", linespacing=1.15)
+    y -= (t.count("\n") + 1) * MHEAD * 1.2 / 72 + 0.1
+    fig.text(0.2 / MW, y / h, s, fontsize=MSMALL, color=INK2, va="top", linespacing=1.3)
+    y -= (s.count("\n") + 1) * MSMALL * 1.35 / 72 + 0.25
+    src = textwrap.fill("Source: " + source, 66)
+    fig.text(0.2 / MW, 0.12 / h, src, fontsize=MSMALL - 1, color=INK3, va="bottom")
+    return fig, y, 0.12 + (src.count("\n") + 1) * (MSMALL - 1) * 1.3 / 72 + 0.2
+
+
+def at(fig, left, bottom, width, height):
+    """Axes placed in inches."""
+    W_, H_ = fig.get_size_inches()
+    return fig.add_axes([left / W_, bottom / H_, width / W_, height / H_])
+
+
+def callout(ax, text, xy, xytext, ha="left", va="center", relpos=(0.5, 0.5)):
+    """A plain-words note with a thin leader line to the thing to notice, leaving the text at relpos."""
+    ax.annotate(text, xy=xy, xytext=xytext, ha=ha, va=va, fontsize=MSMALL, color=INK, linespacing=1.25,
+                arrowprops=dict(arrowstyle="-", color=INK2, lw=0.8, shrinkA=3, shrinkB=2, relpos=relpos),
+                annotation_clip=False)
+
+
 def bare(ax):
     """No gridlines, no top or right spine."""
     for s in ("top", "right"):

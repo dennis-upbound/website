@@ -85,7 +85,7 @@ def table(res):
     rows = [r for r in res["routers"] if r["family"] != "reference"]
     rows.sort(key=lambda r: (r.get("cpt80") is None, (r.get("cpt80") or {}).get("est", 9)))
     f2 = lambda v, fmt=".2f": "" if v is None else format(v, fmt)
-    out = ["| Router | CPT(80%): cost share of always-strong (90% interval) | vs Semantic Router (paired) | vs random (paired) "
+    out = ["| Router | CPT(80%): cost share of always-frontier (90% interval) | vs Semantic Router (paired) | vs random (paired) "
            "| Saving at the validation threshold | Gap recovered there | ROC AUC | Cost-curve area | Test split CPT(80%) | Decision time p50 / p95 |",
            "|---|---|---|---|---|---|---|---|---|---|"]
     for r in rows:
@@ -114,7 +114,7 @@ def nines_table(pub):
     rows = run["rows"]
     keys = sorted((k for k in SHOWN if k in rows), key=lambda k: -rows[k]["targets"]["0.1"]["saving"])
     out = ["<details>", f"<summary>More numbers, {run['n']:,} items</summary>", "",
-           "| Router | Regression rate (upper end of 90% interval) | Net quality vs strong (90% interval) | ROC AUC | Saving at 90% kept with the dataset added |",
+           "| Router | Regression rate (upper end of 90% interval) | Net quality vs frontier (90% interval) | ROC AUC | Saving at 90% kept with the dataset added |",
            "|---|---|---|---|---|"]
     for k in keys + ["random"]:
         s, c, plus = rows[k]["targets"]["0.1"], cv.get(k, {}), rows.get(k + " +dataset")
@@ -141,16 +141,18 @@ def asking(pub):
 
 
 def ladder(pub):
-    """One small table: per target, the best learned router, Random and the Oracle on each pair; then the cascade bound."""
+    """One small table: per target, the best single decision model, Random and the Oracle on each pair; then the
+    cascade bound. Only decision model rows compete for the first column, so it names the same kind of router
+    everywhere."""
     runs = [pub["nines"]["frozen pair"]] + ([pub["nines_scaled"]["second pair"]] if pub.get("nines_scaled") else [])
     cell = lambda s: (STATUS[s["status"]] if s.get("status") in ("not reached", "not resolvable") else
                       f"{s['saving']:.0%}" + ("" if s.get("status") in (None, "ok") else f", {STATUS[s['status']]}"))
-    head = ["Target"] + [f"{c}, {r['n']:,} items" for c in ("Best learned router", "Random", "Oracle") for r in runs]
+    head = ["Target"] + [f"{c}, {r['n']:,} items" for c in ("Best single decision model", "Random", "Oracle") for r in runs]
     out = ["| " + " | ".join(head) + " |", "|" + "---|" * len(head)]
     for t, label in (("0.1", "90% kept"), ("0.01", "99% kept"), ("0.001", "99.9% kept")):
         best = []
         for r in runs:
-            k = max((k for k in SHOWN if k in r["rows"] and not k.startswith("stack/")),  # stacks: stacked()
+            k = max((k for k in plots.DM_ROWS if k in r["rows"]),  # stacks: stacked()
                     key=lambda k: r["rows"][k]["targets"][t]["saving"])
             b = r["rows"][k]["targets"][t]
             best.append(cell(b) if b.get("status") in ("not reached", "not resolvable") else f"{plots.name(k)}, {cell(b)}")
@@ -196,7 +198,7 @@ def checker_table(pub):
     out = [f"At 99% kept, a karpo 4B checker more than doubles Semantic Router's saving, to {kc['0.01']['saving']:.0%} from "
            f"{sr['0.01']['saving']:.0%}. At 90% kept the saving doesn't change, and no router reaches 99.9%.", "",
            f"On the full-size pair ({ch['n']:,} items), the checker reads each answer that Semantic Router leaves on the "
-           "cheap model and sends the request to the strong model when it doubts the answer. The last column tries the cheap "
+           "cheap model and sends the request to the frontier model when it doubts the answer. The last column tries the cheap "
            "model on every request and escalates exactly its failures, so it never regresses and saves the same at every "
            "target.", "",
            "| " + " | ".join(head) + " |", "|" + "---|" * len(head)]
@@ -208,6 +210,11 @@ def checker_table(pub):
     assert all(r["checker_ece"] > 0.1 for _, r in rows), "the calibration sentence says the checkers are not calibrated"
     out += ["", f"Both checkers are poorly calibrated, with expected calibration error {ece}. At the 99%-kept threshold the "
                 f"checkers still accept {miss} of the cheap model's failures they see."]
+    k99 = kc["0.01"]
+    if k99.get("checker_cost_share_of_saving") is not None:  # cascade.py: the saving counts model calls only
+        out[-1] += (f" The karpo 4B checker's own GPU time is not in these savings: it adds about "
+                    f"{k99['checker_cost_share_of_saving']:.0%} of the 99%-kept saving, leaving "
+                    f"{k99['saving_net_of_checker']:.0%}.")
     return "\n".join(out)
 
 
@@ -215,7 +222,7 @@ def benchmark(pub):
     m, nn = pub["meta"], pub["nines"]
     f, s2 = nn["frozen pair"], (pub.get("nines_scaled") or nn)["second pair"]  # the full-size second pair when there is one
     return "\n".join([
-        "| Pair | Cheap model | Strong model | Items | Strong model passes |", "|---|---|---|---|---|",
+        "| Pair | Cheap model | Frontier model | Items | Frontier model passes |", "|---|---|---|---|---|",
         f"| Main | {m['cheap']} | {m['strong']} | {f['n']:,} | {f['n_strong_pass']:,} |",
         f"| Second, full-size | {s2['pair']['cheap']} | {s2['pair']['strong']} | {s2['n']:,} | {s2['n_strong_pass']:,} |",
         "", f"The quality targets leave out {', '.join(f['excluded'])}, whose labels are partial credit, which takes the main "
@@ -276,13 +283,13 @@ def main():
         t = fill(t, "benchmark", benchmark(pub))
         t = fill(t, "chart-curves", image("results", results_alt(pub))
                  + "\n\n<details>\n<summary>Cost against quality curves</summary>\n\n"
-                 + image("pareto", "Share of the strong model's passes kept, on a log scale, against cost for karpo 4B and Semantic Router with 90% bootstrap bands, and Random. Dots mark each line's point at 90% kept. Diamonds mark the reference points.")
+                 + image("pareto", "Share of the frontier model's passes kept, on a log scale, against cost for karpo 4B and Semantic Router with 90% bootstrap bands, and Random. Dots mark each line's point at 90% kept. Diamonds mark the reference points.")
                  + "\n\n</details>")
         t = fill(t, "chart-saving", ladder(pub) + ("\n\n" + stacked(pub) if "stack/xgb" in pub["nines"]["frozen pair"]["rows"] else "")
                  + ("\n\n" + checker_table(pub) if pub.get("checker_scaled") else ""))
         t = fill(t, "table-public", nines_table(pub))
     else:
-        t = fill(t, "benchmark", f"{m.get('n', m['n_test']):,} items. Cheap model: {m['cheap']}. Strong model: {m['strong']}.")
+        t = fill(t, "benchmark", f"{m.get('n', m['n_test']):,} items. Cheap model: {m['cheap']}. Frontier model: {m['strong']}.")
         t = fill(t, "chart-curves", image("cost-vs-quality", "Quality gap recovered against cost for each router, with random routing and the oracle for reference"))
         t = fill(t, "chart-saving", image("cost-at-80", "Each router's cost to recover 80% of the quality gap, with 90% intervals"))
         t = fill(t, "table-public", table(pub))

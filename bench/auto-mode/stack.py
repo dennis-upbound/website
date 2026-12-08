@@ -42,31 +42,45 @@ def prior(P, D, tr):
     return D["qc"][t][nn].mean(1, keepdims=True)
 
 
-def scores(kind, dm, P, D, tr, va):
+def features(dm, P, D, tr):
+    """The stack's input matrix (decision models if dm, Semantic Router, length, dataset, history prior) and
+    each column's signal name."""
     groups = ([g for g, _ in DM if g in P] if dm else []) + ["sr", "length", "dataset"]
-    cols = [P[g] for g in groups] + [prior(P, D, tr)]
     names = sum(([g] * P[g].shape[1] for g in groups), []) + ["prior"]
-    F = np.hstack(cols)
-    if kind == "logreg":
-        sc, gain, _ = fit.fit_scores(F, D, tr, va)
-        return sc, gain, None
+    return np.hstack([P[g] for g in groups] + [prior(P, D, tr)]), names
+
+
+def calibrated(F, y, tr, va):
+    """XGBoost on the fit part, Platt-calibrated on the validation part: P(y) for every item, and the model."""
     import xgboost
-    y = (1 - D["qc"]) * D["qs"]
     m = xgboost.XGBClassifier(**XGB).fit(F[tr], y[tr])
     q = np.clip(m.predict_proba(F)[:, 1], 1e-9, 1 - 1e-9)
     z = np.log(q / (1 - q))
     yb = y[va] >= 0.5
     platt = LogisticRegression(C=1e6, max_iter=5000).fit(z[va][:, None], yb) if 0 < yb.sum() < len(yb) else None
-    p = platt.predict_proba(z[:, None])[:, 1] if platt else 1 / (1 + np.exp(-z))
+    return (platt.predict_proba(z[:, None])[:, 1] if platt else 1 / (1 + np.exp(-z))), m
+
+
+def regressed(F, c, tr, va):
+    """Ridge on standardized F for target c, the L2 from config picked on the validation part: predictions."""
     Z = np.nan_to_num(StandardScaler().fit(F[tr]).transform(F))
-    c = np.log(np.maximum(D["cs"] - D["cc"], 1e-9))
     best = min(((float(np.mean((r.predict(Z[va]) - c[va]) ** 2)), l2, r) for l2 in fit.CFG["l2_grid"]
                 for r in [Ridge(alpha=l2).fit(Z[tr], c[tr])]), key=lambda t: (t[0], t[1]))
+    return best[2].predict(Z)
+
+
+def scores(kind, dm, P, D, tr, va):
+    F, names = features(dm, P, D, tr)
+    if kind == "logreg":
+        sc, gain, _ = fit.fit_scores(F, D, tr, va)
+        return sc, gain, None
+    p, m = calibrated(F, (1 - D["qc"]) * D["qs"], tr, va)
+    c = regressed(F, np.log(np.maximum(D["cs"] - D["cc"], 1e-9)), tr, va)
     g = m.get_booster().get_score(importance_type="total_gain")
     imp = {}
     for j, nm in enumerate(names):
         imp[nm] = imp.get(nm, 0.0) + g.get(f"f{j}", 0.0)
-    return p / np.exp(best[2].predict(Z)), p, imp
+    return p / np.exp(c), p, imp
 
 
 def ece(p, y):

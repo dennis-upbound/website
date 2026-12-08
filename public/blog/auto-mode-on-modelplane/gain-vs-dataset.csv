@@ -1,0 +1,33 @@
+id,router,pair,items,share_minus_dataset_only,lo90,hi90
+bge,BGE embedding,Qwen2.5-Coder-7B-Instruct to gpt-5-chat,1598,0.085311,-0.122013,0.314414
+bge +dataset,BGE embedding + dataset,Qwen2.5-Coder-7B-Instruct to gpt-5-chat,1598,0.105147,-0.099278,0.321582
+features,Prompt features,Qwen2.5-Coder-7B-Instruct to gpt-5-chat,1598,0.06678,-0.146645,0.29565
+features +dataset,Prompt features + dataset,Qwen2.5-Coder-7B-Instruct to gpt-5-chat,1598,0.059227,-0.042848,0.339093
+karpo-4b/nine,karpo 4B,Qwen2.5-Coder-7B-Instruct to gpt-5-chat,1598,0.194794,0.027355,0.435636
+karpo-4b/nine +dataset,karpo 4B + dataset,Qwen2.5-Coder-7B-Instruct to gpt-5-chat,1598,0.158925,0.023498,0.437501
+karpo-4b/probe,"karpo 4B, probe",Qwen2.5-Coder-7B-Instruct to gpt-5-chat,1598,0.015396,-0.147221,0.320412
+otel-26b-chat/direct_noul,"OTel-Decision 26B, plain chat",Qwen2.5-Coder-7B-Instruct to gpt-5-chat,1598,0.144831,-0.036965,0.350359
+otel-26b/nine,OTel-Decision 26B,Qwen2.5-Coder-7B-Instruct to gpt-5-chat,1598,0.167451,0.007868,0.412295
+otel-26b/nine +dataset,OTel-Decision 26B + dataset,Qwen2.5-Coder-7B-Instruct to gpt-5-chat,1598,0.260128,0.013763,0.419517
+qwen3-0.6b/ft,"Qwen3-0.6B, trained on outcomes",Qwen2.5-Coder-7B-Instruct to gpt-5-chat,1598,-0.111184,-0.217136,0.147001
+sr,Semantic Router,Qwen2.5-Coder-7B-Instruct to gpt-5-chat,1598,0.101236,-0.120521,0.279906
+sr +dataset,Semantic Router + dataset,Qwen2.5-Coder-7B-Instruct to gpt-5-chat,1598,0.079177,-0.116975,0.297907
+stack/logreg,Logistic stack,Qwen2.5-Coder-7B-Instruct to gpt-5-chat,1598,0.277052,0.023359,0.462202
+stack/xgb,XGBoost stack,Qwen2.5-Coder-7B-Instruct to gpt-5-chat,1598,0.236895,0.033842,0.450803
+stack/xgb-nodm,"XGBoost stack, no decision models",Qwen2.5-Coder-7B-Instruct to gpt-5-chat,1598,0.129572,-0.031986,0.341495
+bge,BGE embedding,deepseek-v3.1-terminus to gpt-5,9095,0.073842,-0.040275,0.179078
+bge +dataset,BGE embedding + dataset,deepseek-v3.1-terminus to gpt-5,9095,0.106111,0.000723,0.214436
+features,Prompt features,deepseek-v3.1-terminus to gpt-5,9095,-0.013763,-0.082656,0.128149
+features +dataset,Prompt features + dataset,deepseek-v3.1-terminus to gpt-5,9095,0.119348,0.064892,0.243885
+karpo-4b/nine,karpo 4B,deepseek-v3.1-terminus to gpt-5,9095,0.032728,-0.083688,0.178397
+karpo-4b/nine +dataset,karpo 4B + dataset,deepseek-v3.1-terminus to gpt-5,9095,0.151376,0.0747,0.280844
+karpo-4b/probe,"karpo 4B, probe",deepseek-v3.1-terminus to gpt-5,9095,0.017073,-0.0868,0.133413
+otel-26b-chat/direct_noul,"OTel-Decision 26B, plain chat",deepseek-v3.1-terminus to gpt-5,9095,-0.137675,-0.186589,0.031568
+otel-26b/nine,OTel-Decision 26B,deepseek-v3.1-terminus to gpt-5,9095,0.096738,0.015877,0.236812
+otel-26b/nine +dataset,OTel-Decision 26B + dataset,deepseek-v3.1-terminus to gpt-5,9095,0.155612,0.076825,0.271677
+qwen3-0.6b/ft,"Qwen3-0.6B, trained on outcomes",deepseek-v3.1-terminus to gpt-5,9095,-0.136844,-0.223295,-0.023657
+sr,Semantic Router,deepseek-v3.1-terminus to gpt-5,9095,0.095881,0.014576,0.219908
+sr +dataset,Semantic Router + dataset,deepseek-v3.1-terminus to gpt-5,9095,0.118645,0.022976,0.236642
+stack/logreg,Logistic stack,deepseek-v3.1-terminus to gpt-5,9095,0.160448,0.080494,0.28218
+stack/xgb,XGBoost stack,deepseek-v3.1-terminus to gpt-5,9095,0.135334,0.07064,0.272139
+stack/xgb-nodm,"XGBoost stack, no decision models",deepseek-v3.1-terminus to gpt-5,9095,0.093773,0.036056,0.235886

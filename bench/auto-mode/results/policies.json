@@ -1,0 +1,60 @@
+{
+ "n": 1598,
+ "pair": {
+  "cheap": "Qwen2.5-Coder-7B-Instruct",
+  "strong": "gpt-5-chat"
+ },
+ "policies": {
+  "keep": {
+   "loss_rate": 0.066092,
+   "routes_as_nines": true,
+   "saving": 0.34043,
+   "share_of_possible_saving": 0.559157,
+   "share_to_cheap": 0.159574,
+   "weights": {
+    "threshold": "rule"
+   }
+  },
+  "latency": {
+   "loss_rate": 0.004789,
+   "saving": 0.022037,
+   "share_of_possible_saving": 0.036195,
+   "share_to_cheap": 0.034418,
+   "weights": {
+    "failure_usd": 3.0,
+    "latency_usd_per_s": 0.025
+   },
+   "what_if_parity": {
+    "loss_rate": 0.017241,
+    "saving": 0.050758,
+    "share_of_possible_saving": 0.083369,
+    "share_to_cheap": 0.066333
+   }
+  },
+  "throughput": {
+   "loss_rate": 0.019157,
+   "saving": 0.055097,
+   "share_of_possible_saving": 0.090496,
+   "share_to_cheap": 0.074468,
+   "weights": {
+    "failure_usd": 0.5,
+    "latency_usd_per_s": 0.0
+   }
+  }
+ },
+ "policies_file": "policies.yaml",
+ "possible_saving": 0.608828,
+ "speeds": {
+  "cheap": {
+   "source": "mimo_rtx_pro_6000_measured",
+   "tok_s": 25.6,
+   "ttft_s": 0.0
+  },
+  "strong": {
+   "source": "opus_measured",
+   "tok_s": 127.1,
+   "ttft_s": 0.81
+  }
+ },
+ "speeds_note": "today's measured MiMo (cheap) and Opus (frontier) per-stream speeds stand in for the pair's; what_if_parity sets the cheap model's to the frontier model's"
+}

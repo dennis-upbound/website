@@ -148,6 +148,7 @@
     "checker_ece": 0.18179,
     "checker_miss_rate_95": 0.397436,
     "checker_miss_rate_99": 0.0,
+    "checker_usd_per_request": null,
     "escalates_all_99": true,
     "family": "router + checker",
     "grid": [
@@ -260,6 +261,7 @@
     ],
     "label": "Semantic Router + karpo 4B checker",
     "n_cheap_fail_kept": 156,
+    "saving_is_net_of_checker": false,
     "targets": {
      "0.001": {
       "meets_target_share": 1.0,
@@ -351,6 +353,7 @@
     "checker_ece": 0.098299,
     "checker_miss_rate_95": 0.391026,
     "checker_miss_rate_99": 0.0,
+    "checker_usd_per_request": null,
     "escalates_all_99": true,
     "family": "router + checker",
     "grid": [
@@ -463,6 +466,7 @@
     ],
     "label": "Semantic Router + OTel-Decision 26B checker",
     "n_cheap_fail_kept": 156,
+    "saving_is_net_of_checker": false,
     "targets": {
      "0.001": {
       "meets_target_share": 1.0,
@@ -579,6 +583,7 @@
     "checker_ece": 0.31986,
     "checker_miss_rate_95": 0.440539,
     "checker_miss_rate_99": 0.051608,
+    "checker_usd_per_request": 0.000344,
     "escalates_all_99": false,
     "family": "router + checker",
     "grid": [
@@ -691,8 +696,10 @@
     ],
     "label": "Semantic Router + karpo 4B checker",
     "n_cheap_fail_kept": 1337,
+    "saving_is_net_of_checker": false,
     "targets": {
      "0.001": {
+      "checker_cost_share_of_saving": null,
       "meets_target_share": 1.0,
       "n_strong_pass": 4351,
       "net": 1.0,
@@ -710,10 +717,12 @@
        -0.007695,
        -0.006114
       ],
+      "saving_net_of_checker": -0.007622,
       "share_escalated": 1.0,
       "status": "not reached"
      },
      "0.01": {
+      "checker_cost_share_of_saving": 0.01184,
       "meets_target_share": 0.97,
       "n_strong_pass": 4351,
       "net": 1.001379,
@@ -731,10 +740,12 @@
        0.02282,
        0.080312
       ],
+      "saving_net_of_checker": 0.04991,
       "share_escalated": 0.91018,
       "status": "ok"
      },
      "0.05": {
+      "checker_cost_share_of_saving": 0.002803,
       "meets_target_share": 0.95,
       "n_strong_pass": 4351,
       "net": 0.98575,
@@ -752,10 +763,12 @@
        0.17118,
        0.259108
       ],
+      "saving_net_of_checker": 0.212781,
       "share_escalated": 0.498204,
       "status": "ok"
      },
      "0.1": {
+      "checker_cost_share_of_saving": 0.001425,
       "meets_target_share": 0.95,
       "n_strong_pass": 4351,
       "net": 0.950356,
@@ -773,6 +786,7 @@
        0.353787,
        0.47274
       ],
+      "saving_net_of_checker": 0.418989,
       "share_escalated": 0.0,
       "status": "ok"
      }
@@ -782,6 +796,7 @@
     "checker_ece": 0.367242,
     "checker_miss_rate_95": 0.428571,
     "checker_miss_rate_99": 0.065819,
+    "checker_usd_per_request": 0.00013,
     "escalates_all_99": false,
     "family": "router + checker",
     "grid": [
@@ -894,8 +909,10 @@
     ],
     "label": "Semantic Router + OTel-Decision 26B checker",
     "n_cheap_fail_kept": 1337,
+    "saving_is_net_of_checker": false,
     "targets": {
      "0.001": {
+      "checker_cost_share_of_saving": null,
       "meets_target_share": 1.0,
       "n_strong_pass": 4351,
       "net": 1.0,
@@ -913,10 +930,12 @@
        -0.007695,
        -0.006114
       ],
+      "saving_net_of_checker": -0.007251,
       "share_escalated": 1.0,
       "status": "not reached"
      },
      "0.01": {
+      "checker_cost_share_of_saving": 0.011992,
       "meets_target_share": 0.965,
       "n_strong_pass": 4351,
       "net": 1.002068,
@@ -934,10 +953,12 @@
        -0.002877,
        0.046553
       ],
+      "saving_net_of_checker": 0.018696,
       "share_escalated": 0.897605,
       "status": "ok"
      },
      "0.05": {
+      "checker_cost_share_of_saving": 0.001101,
       "meets_target_share": 0.945,
       "n_strong_pass": 4351,
       "net": 0.985291,
@@ -955,10 +976,12 @@
        0.156436,
        0.242366
       ],
+      "saving_net_of_checker": 0.20585,
       "share_escalated": 0.502994,
       "status": "unresolved"
      },
      "0.1": {
+      "checker_cost_share_of_saving": 0.000541,
       "meets_target_share": 0.95,
       "n_strong_pass": 4351,
       "net": 0.950356,
@@ -976,6 +999,7 @@
        0.353787,
        0.47274
       ],
+      "saving_net_of_checker": 0.41936,
       "share_escalated": 0.0,
       "status": "ok"
      }
@@ -1675,6 +1699,13 @@
        ],
        "status": "unresolved"
       }
+     },
+     "vs_dataset": {
+      "share_gain": 0.085311,
+      "share_gain_ci90": [
+       -0.122013,
+       0.314414
+      ]
      }
     },
     "bge +dataset": {
@@ -2111,6 +2142,13 @@
        ],
        "status": "unresolved"
       }
+     },
+     "vs_dataset": {
+      "share_gain": 0.105147,
+      "share_gain_ci90": [
+       -0.099278,
+       0.321582
+      ]
      }
     },
     "cascade": {
@@ -3017,6 +3055,13 @@
        ],
        "status": "unresolved"
       }
+     },
+     "vs_dataset": {
+      "share_gain": 0.06678,
+      "share_gain_ci90": [
+       -0.146645,
+       0.29565
+      ]
      }
     },
     "features +dataset": {
@@ -3453,6 +3498,13 @@
        ],
        "status": "ok"
       }
+     },
+     "vs_dataset": {
+      "share_gain": 0.059227,
+      "share_gain_ci90": [
+       -0.042848,
+       0.339093
+      ]
      }
     },
     "karpo-4b/nine": {
@@ -3889,6 +3941,13 @@
        ],
        "status": "ok"
       }
+     },
+     "vs_dataset": {
+      "share_gain": 0.194794,
+      "share_gain_ci90": [
+       0.027355,
+       0.435636
+      ]
      }
     },
     "karpo-4b/nine +dataset": {
@@ -4325,6 +4384,13 @@
        ],
        "status": "unresolved"
       }
+     },
+     "vs_dataset": {
+      "share_gain": 0.158925,
+      "share_gain_ci90": [
+       0.023498,
+       0.437501
+      ]
      }
     },
     "karpo-4b/probe": {
@@ -4761,6 +4827,13 @@
        ],
        "status": "ok"
       }
+     },
+     "vs_dataset": {
+      "share_gain": 0.015396,
+      "share_gain_ci90": [
+       -0.147221,
+       0.320412
+      ]
      }
     },
     "oracle": {
@@ -5339,6 +5412,13 @@
        ],
        "status": "ok"
       }
+     },
+     "vs_dataset": {
+      "share_gain": 0.144831,
+      "share_gain_ci90": [
+       -0.036965,
+       0.350359
+      ]
      }
     },
     "otel-26b/nine": {
@@ -5775,6 +5855,13 @@
        ],
        "status": "ok"
       }
+     },
+     "vs_dataset": {
+      "share_gain": 0.167451,
+      "share_gain_ci90": [
+       0.007868,
+       0.412295
+      ]
      }
     },
     "otel-26b/nine +dataset": {
@@ -6211,6 +6298,13 @@
        ],
        "status": "unresolved"
       }
+     },
+     "vs_dataset": {
+      "share_gain": 0.260128,
+      "share_gain_ci90": [
+       0.013763,
+       0.419517
+      ]
      }
     },
     "qwen3-0.6b/ft": {
@@ -6651,6 +6745,13 @@
        ],
        "status": "unresolved"
       }
+     },
+     "vs_dataset": {
+      "share_gain": -0.111184,
+      "share_gain_ci90": [
+       -0.217136,
+       0.147001
+      ]
      }
     },
     "random": {
@@ -7523,6 +7624,13 @@
        ],
        "status": "unresolved"
       }
+     },
+     "vs_dataset": {
+      "share_gain": 0.101236,
+      "share_gain_ci90": [
+       -0.120521,
+       0.279906
+      ]
      }
     },
     "sr +dataset": {
@@ -7959,6 +8067,13 @@
        ],
        "status": "unresolved"
       }
+     },
+     "vs_dataset": {
+      "share_gain": 0.079177,
+      "share_gain_ci90": [
+       -0.116975,
+       0.297907
+      ]
      }
     },
     "stack/logreg": {
@@ -8398,6 +8513,13 @@
        ],
        "status": "unresolved"
       }
+     },
+     "vs_dataset": {
+      "share_gain": 0.277052,
+      "share_gain_ci90": [
+       0.023359,
+       0.462202
+      ]
      }
     },
     "stack/xgb": {
@@ -8846,6 +8968,13 @@
        ],
        "status": "ok"
       }
+     },
+     "vs_dataset": {
+      "share_gain": 0.236895,
+      "share_gain_ci90": [
+       0.033842,
+       0.450803
+      ]
      }
     },
     "stack/xgb-nodm": {
@@ -9291,6 +9420,13 @@
        ],
        "status": "ok"
       }
+     },
+     "vs_dataset": {
+      "share_gain": 0.129572,
+      "share_gain_ci90": [
+       -0.031986,
+       0.341495
+      ]
      }
     }
    }
@@ -9970,6 +10106,13 @@
        ],
        "status": "unresolved"
       }
+     },
+     "vs_dataset": {
+      "share_gain": 0.174252,
+      "share_gain_ci90": [
+       -0.006843,
+       0.438611
+      ]
      }
     },
     "bge +dataset": {
@@ -10406,6 +10549,13 @@
        ],
        "status": "unresolved"
       }
+     },
+     "vs_dataset": {
+      "share_gain": 0.193232,
+      "share_gain_ci90": [
+       -0.020761,
+       0.444561
+      ]
      }
     },
     "cascade": {
@@ -11312,6 +11462,13 @@
        ],
        "status": "unresolved"
       }
+     },
+     "vs_dataset": {
+      "share_gain": 0.292355,
+      "share_gain_ci90": [
+       0.066556,
+       0.516082
+      ]
      }
     },
     "features +dataset": {
@@ -11748,6 +11905,13 @@
        ],
        "status": "unresolved"
       }
+     },
+     "vs_dataset": {
+      "share_gain": 0.356722,
+      "share_gain_ci90": [
+       0.077113,
+       0.519184
+      ]
      }
     },
     "karpo-4b/nine": {
@@ -12184,6 +12348,13 @@
        ],
        "status": "unresolved"
       }
+     },
+     "vs_dataset": {
+      "share_gain": 0.310867,
+      "share_gain_ci90": [
+       0.102422,
+       0.517328
+      ]
      }
     },
     "karpo-4b/nine +dataset": {
@@ -12620,6 +12791,13 @@
        ],
        "status": "unresolved"
       }
+     },
+     "vs_dataset": {
+      "share_gain": 0.377473,
+      "share_gain_ci90": [
+       0.096098,
+       0.589654
+      ]
      }
     },
     "karpo-4b/probe": {
@@ -13056,6 +13234,13 @@
        ],
        "status": "unresolved"
       }
+     },
+     "vs_dataset": {
+      "share_gain": 0.195521,
+      "share_gain_ci90": [
+       0.008572,
+       0.500602
+      ]
      }
     },
     "oracle": {
@@ -13634,6 +13819,13 @@
        ],
        "status": "unresolved"
       }
+     },
+     "vs_dataset": {
+      "share_gain": 0.202585,
+      "share_gain_ci90": [
+       0.006358,
+       0.396535
+      ]
      }
     },
     "otel-26b/nine": {
@@ -14070,6 +14262,13 @@
        ],
        "status": "unresolved"
       }
+     },
+     "vs_dataset": {
+      "share_gain": 0.485567,
+      "share_gain_ci90": [
+       0.137679,
+       0.652495
+      ]
      }
     },
     "otel-26b/nine +dataset": {
@@ -14506,6 +14705,13 @@
        ],
        "status": "unresolved"
       }
+     },
+     "vs_dataset": {
+      "share_gain": 0.445171,
+      "share_gain_ci90": [
+       0.110101,
+       0.627566
+      ]
      }
     },
     "random": {
@@ -15378,6 +15584,13 @@
        ],
        "status": "unresolved"
       }
+     },
+     "vs_dataset": {
+      "share_gain": 0.362052,
+      "share_gain_ci90": [
+       0.078479,
+       0.534519
+      ]
      }
     },
     "sr +dataset": {
@@ -15814,6 +16027,13 @@
        ],
        "status": "unresolved"
       }
+     },
+     "vs_dataset": {
+      "share_gain": 0.354386,
+      "share_gain_ci90": [
+       0.073423,
+       0.538707
+      ]
      }
     },
     "stack/logreg": {
@@ -16253,6 +16473,13 @@
        ],
        "status": "unresolved"
       }
+     },
+     "vs_dataset": {
+      "share_gain": 0.44407,
+      "share_gain_ci90": [
+       0.117866,
+       0.619233
+      ]
      }
     },
     "stack/xgb": {
@@ -16701,6 +16928,13 @@
        ],
        "status": "unresolved"
       }
+     },
+     "vs_dataset": {
+      "share_gain": 0.424118,
+      "share_gain_ci90": [
+       0.11798,
+       0.61024
+      ]
      }
     },
     "stack/xgb-nodm": {
@@ -17146,6 +17380,13 @@
        ],
        "status": "unresolved"
       }
+     },
+     "vs_dataset": {
+      "share_gain": 0.316209,
+      "share_gain_ci90": [
+       0.029974,
+       0.492579
+      ]
      }
     }
    }
@@ -17827,6 +18068,13 @@
        ],
        "status": "unresolved"
       }
+     },
+     "vs_dataset": {
+      "share_gain": 0.073842,
+      "share_gain_ci90": [
+       -0.040275,
+       0.179078
+      ]
      }
     },
     "bge +dataset": {
@@ -18263,6 +18511,13 @@
        ],
        "status": "unresolved"
       }
+     },
+     "vs_dataset": {
+      "share_gain": 0.106111,
+      "share_gain_ci90": [
+       0.000723,
+       0.214436
+      ]
      }
     },
     "cascade": {
@@ -19169,6 +19424,13 @@
        ],
        "status": "unresolved"
       }
+     },
+     "vs_dataset": {
+      "share_gain": -0.013763,
+      "share_gain_ci90": [
+       -0.082656,
+       0.128149
+      ]
      }
     },
     "features +dataset": {
@@ -19605,6 +19867,13 @@
        ],
        "status": "unresolved"
       }
+     },
+     "vs_dataset": {
+      "share_gain": 0.119348,
+      "share_gain_ci90": [
+       0.064892,
+       0.243885
+      ]
      }
     },
     "karpo-4b/nine": {
@@ -20041,6 +20310,13 @@
        ],
        "status": "unresolved"
       }
+     },
+     "vs_dataset": {
+      "share_gain": 0.032728,
+      "share_gain_ci90": [
+       -0.083688,
+       0.178397
+      ]
      }
     },
     "karpo-4b/nine +dataset": {
@@ -20477,6 +20753,13 @@
        ],
        "status": "unresolved"
       }
+     },
+     "vs_dataset": {
+      "share_gain": 0.151376,
+      "share_gain_ci90": [
+       0.0747,
+       0.280844
+      ]
      }
     },
     "karpo-4b/probe": {
@@ -20913,6 +21196,13 @@
        ],
        "status": "unresolved"
       }
+     },
+     "vs_dataset": {
+      "share_gain": 0.017073,
+      "share_gain_ci90": [
+       -0.0868,
+       0.133413
+      ]
      }
     },
     "oracle": {
@@ -21491,6 +21781,13 @@
        ],
        "status": "ok"
       }
+     },
+     "vs_dataset": {
+      "share_gain": -0.137675,
+      "share_gain_ci90": [
+       -0.186589,
+       0.031568
+      ]
      }
     },
     "otel-26b/nine": {
@@ -21927,6 +22224,13 @@
        ],
        "status": "unresolved"
       }
+     },
+     "vs_dataset": {
+      "share_gain": 0.096738,
+      "share_gain_ci90": [
+       0.015877,
+       0.236812
+      ]
      }
     },
     "otel-26b/nine +dataset": {
@@ -22363,6 +22667,13 @@
        ],
        "status": "unresolved"
       }
+     },
+     "vs_dataset": {
+      "share_gain": 0.155612,
+      "share_gain_ci90": [
+       0.076825,
+       0.271677
+      ]
      }
     },
     "qwen3-0.6b/ft": {
@@ -22803,6 +23114,13 @@
        ],
        "status": "unresolved"
       }
+     },
+     "vs_dataset": {
+      "share_gain": -0.136844,
+      "share_gain_ci90": [
+       -0.223295,
+       -0.023657
+      ]
      }
     },
     "random": {
@@ -23675,6 +23993,13 @@
        ],
        "status": "ok"
       }
+     },
+     "vs_dataset": {
+      "share_gain": 0.095881,
+      "share_gain_ci90": [
+       0.014576,
+       0.219908
+      ]
      }
     },
     "sr +dataset": {
@@ -24111,6 +24436,13 @@
        ],
        "status": "unresolved"
       }
+     },
+     "vs_dataset": {
+      "share_gain": 0.118645,
+      "share_gain_ci90": [
+       0.022976,
+       0.236642
+      ]
      }
     },
     "stack/logreg": {
@@ -24550,6 +24882,13 @@
        ],
        "status": "unresolved"
       }
+     },
+     "vs_dataset": {
+      "share_gain": 0.160448,
+      "share_gain_ci90": [
+       0.080494,
+       0.28218
+      ]
      }
     },
     "stack/xgb": {
@@ -24998,6 +25337,13 @@
        ],
        "status": "unresolved"
       }
+     },
+     "vs_dataset": {
+      "share_gain": 0.135334,
+      "share_gain_ci90": [
+       0.07064,
+       0.272139
+      ]
      }
     },
     "stack/xgb-nodm": {
@@ -25443,6 +25789,13 @@
        ],
        "status": "unresolved"
       }
+     },
+     "vs_dataset": {
+      "share_gain": 0.093773,
+      "share_gain_ci90": [
+       0.036056,
+       0.235886
+      ]
      }
     }
    }

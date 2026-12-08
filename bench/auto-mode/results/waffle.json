@@ -1,0 +1,47 @@
+{
+ "best": "stack/xgb",
+ "best_label": "XGBoost stack",
+ "pair": {
+  "cheap": "Qwen2.5-Coder-7B-Instruct",
+  "strong": "gpt-5-chat"
+ },
+ "panels": {
+  "best": {
+   "counts": {
+    "cheap": 29,
+    "lost": 15,
+    "strong": 275
+   },
+   "squares": {
+    "cheap": 9,
+    "lost": 5,
+    "strong": 86
+   }
+  },
+  "perfect": {
+   "counts": {
+    "cheap": 216,
+    "lost": 0,
+    "strong": 103
+   },
+   "squares": {
+    "cheap": 68,
+    "lost": 0,
+    "strong": 32
+   }
+  },
+  "random": {
+   "counts": {
+    "cheap": 26,
+    "lost": 13,
+    "strong": 280
+   },
+   "squares": {
+    "cheap": 8,
+    "lost": 4,
+    "strong": 88
+   }
+  }
+ },
+ "test_items": 319
+}

@@ -24,6 +24,7 @@
    "checker_ece": 0.31986,
    "checker_miss_rate_95": 0.440539,
    "checker_miss_rate_99": 0.051608,
+   "checker_usd_per_request": 0.000344,
    "escalates_all_99": false,
    "family": "router + checker",
    "grid": [
@@ -136,8 +137,10 @@
    ],
    "label": "Semantic Router + karpo 4B checker",
    "n_cheap_fail_kept": 1337,
+   "saving_is_net_of_checker": false,
    "targets": {
     "0.001": {
+     "checker_cost_share_of_saving": null,
      "meets_target_share": 1.0,
      "n_strong_pass": 4351,
      "net": 1.0,
@@ -155,10 +158,12 @@
       -0.007695,
       -0.006114
      ],
+     "saving_net_of_checker": -0.007622,
      "share_escalated": 1.0,
      "status": "not reached"
     },
     "0.01": {
+     "checker_cost_share_of_saving": 0.01184,
      "meets_target_share": 0.97,
      "n_strong_pass": 4351,
      "net": 1.001379,
@@ -176,10 +181,12 @@
       0.02282,
       0.080312
      ],
+     "saving_net_of_checker": 0.04991,
      "share_escalated": 0.91018,
      "status": "ok"
     },
     "0.05": {
+     "checker_cost_share_of_saving": 0.002803,
      "meets_target_share": 0.95,
      "n_strong_pass": 4351,
      "net": 0.98575,
@@ -197,10 +204,12 @@
       0.17118,
       0.259108
      ],
+     "saving_net_of_checker": 0.212781,
      "share_escalated": 0.498204,
      "status": "ok"
     },
     "0.1": {
+     "checker_cost_share_of_saving": 0.001425,
      "meets_target_share": 0.95,
      "n_strong_pass": 4351,
      "net": 0.950356,
@@ -218,6 +227,7 @@
       0.353787,
       0.47274
      ],
+     "saving_net_of_checker": 0.418989,
      "share_escalated": 0.0,
      "status": "ok"
     }
@@ -227,6 +237,7 @@
    "checker_ece": 0.367242,
    "checker_miss_rate_95": 0.428571,
    "checker_miss_rate_99": 0.065819,
+   "checker_usd_per_request": 0.00013,
    "escalates_all_99": false,
    "family": "router + checker",
    "grid": [
@@ -339,8 +350,10 @@
    ],
    "label": "Semantic Router + OTel-Decision 26B checker",
    "n_cheap_fail_kept": 1337,
+   "saving_is_net_of_checker": false,
    "targets": {
     "0.001": {
+     "checker_cost_share_of_saving": null,
      "meets_target_share": 1.0,
      "n_strong_pass": 4351,
      "net": 1.0,
@@ -358,10 +371,12 @@
       -0.007695,
       -0.006114
      ],
+     "saving_net_of_checker": -0.007251,
      "share_escalated": 1.0,
      "status": "not reached"
     },
     "0.01": {
+     "checker_cost_share_of_saving": 0.011992,
      "meets_target_share": 0.965,
      "n_strong_pass": 4351,
      "net": 1.002068,
@@ -379,10 +394,12 @@
       -0.002877,
       0.046553
      ],
+     "saving_net_of_checker": 0.018696,
      "share_escalated": 0.897605,
      "status": "ok"
     },
     "0.05": {
+     "checker_cost_share_of_saving": 0.001101,
      "meets_target_share": 0.945,
      "n_strong_pass": 4351,
      "net": 0.985291,
@@ -400,10 +417,12 @@
       0.156436,
       0.242366
      ],
+     "saving_net_of_checker": 0.20585,
      "share_escalated": 0.502994,
      "status": "unresolved"
     },
     "0.1": {
+     "checker_cost_share_of_saving": 0.000541,
      "meets_target_share": 0.95,
      "n_strong_pass": 4351,
      "net": 0.950356,
@@ -421,6 +440,7 @@
       0.353787,
       0.47274
      ],
+     "saving_net_of_checker": 0.41936,
      "share_escalated": 0.0,
      "status": "ok"
     }

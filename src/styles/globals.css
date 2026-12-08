@@ -1869,3 +1869,41 @@ a.post-tag:hover { border-color: var(--border-hi); color: var(--text); }
 .nav-dropdown .nav-event { color: var(--cyan); }
 .nav-links .nav-event:hover,
 .nav-dropdown .nav-event:hover { color: var(--purple-hi); }
+
+/* RouterSees / RequestRow (src/components/mdx): the example requests as the auto router sees them. Colours are
+   the bench charts' (charts/plots.py), validated on the dark surface: aqua is the cheap model, violet the
+   frontier model. */
+.rs { margin: 2em 0; --rs-cheap: #00a888; --rs-frontier: #9887ef; --rs-track: #0B2A3F; --rs-ink2: #B0AFCC; }
+.rs-title { font-family: 'Outfit', sans-serif; font-size: 1.15rem; font-weight: 500; margin: 0 0 0.3em; }
+.rs-sub, .rs-source { color: var(--rs-ink2); font-size: 0.9rem; margin: 0 0 1em; }
+.rs-source { font-size: 0.8rem; margin-top: 0.8em; }
+.rs-list { list-style: none; padding: 0; margin: 0; }
+.rs-row { border-top: 1px solid var(--border); padding: 0; margin: 0; }
+.rs-row.rs-split { box-shadow: inset 2px 0 0 var(--text); }
+.rs-head { all: unset; box-sizing: border-box; display: grid; grid-template-columns: 1fr minmax(180px, 44%); gap: 12px;
+           width: 100%; padding: 12px 8px 12px 10px; cursor: pointer; }
+.rs-head:focus-visible { outline: 2px solid var(--rs-frontier); outline-offset: -2px; }
+.rs-text { display: flex; flex-direction: column; gap: 2px; }
+.rs-request { font-size: 1.05rem; line-height: 1.3; }
+.rs-callout { font-size: 0.8rem; font-weight: 600; }
+.rs-drivers { color: var(--rs-ink2); font-size: 0.8rem; }
+.rs-models { display: flex; flex-direction: column; gap: 8px; justify-content: center; }
+.rs-model { display: grid; grid-template-columns: 44px 1fr 52px; align-items: center; gap: 8px; }
+.rs-name { color: var(--rs-ink2); font-size: 0.8rem; text-align: right; }
+.rs-track { position: relative; height: 10px; background: var(--rs-track); border-radius: 2px; }
+.rs-fill { position: absolute; left: 0; top: 0; bottom: 0; border-radius: 0 2px 2px 0; }
+.rs-fill.rs-MiMo, .rs-chip.rs-MiMo { background: var(--rs-cheap); }
+.rs-fill.rs-Opus, .rs-chip.rs-Opus { background: var(--rs-frontier); }
+.rs-threshold { position: absolute; top: -4px; bottom: -4px; width: 1px; background: var(--text); }
+.rs-chip { color: #fff; font-size: 0.8rem; text-align: center; border-radius: 4px; padding: 2px 0; }
+.rs-detail { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; padding: 0 8px 14px 10px; }
+.rs-answers-title { font-size: 0.8rem; color: var(--rs-ink2); margin-bottom: 4px; }
+.rs-answer { display: grid; grid-template-columns: 1fr 48px 44px; gap: 6px; align-items: center; font-size: 0.8rem; }
+.rs-mini { height: 6px; background: var(--rs-track); border-radius: 2px; position: relative; }
+.rs-mini > span { position: absolute; left: 0; top: 0; bottom: 0; background: var(--rs-ink2); border-radius: 2px; }
+.rs-word.rs-yes { color: var(--text); font-weight: 600; }
+.rs-word.rs-unsure, .rs-word.rs-no { color: var(--rs-ink2); }
+@media (max-width: 540px) {
+  .rs-head { grid-template-columns: 1fr; gap: 8px; }
+  .rs-detail { grid-template-columns: 1fr; }
+}

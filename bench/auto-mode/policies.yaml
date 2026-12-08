@@ -1,0 +1,17 @@
+# Routing policies for automode/policy.py. Adding one is one entry here.
+#
+# expected cost = price + latency_usd_per_s * latency_s
+#               + (failure_usd + failure_gap_multiple * price gap) * (1 - p_pass)
+
+# Today's router: frontier when P(frontier needed) >= the fitted rule's threshold.
+keep:
+  threshold: rule
+
+# Example weights, not tuned. They price a developer's minute at $1.50 ($90 an hour).
+latency:                # someone is waiting: interactive sessions
+  latency_usd_per_s: 0.025
+  failure_usd: 3.00     # about 2 minutes to notice a bad answer and redo it
+
+throughput:             # nobody is waiting: batch and async work, checked at the end
+  latency_usd_per_s: 0.0
+  failure_usd: 0.50

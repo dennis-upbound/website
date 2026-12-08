@@ -24,6 +24,7 @@
    "checker_ece": 0.18179,
    "checker_miss_rate_95": 0.397436,
    "checker_miss_rate_99": 0.0,
+   "checker_usd_per_request": null,
    "escalates_all_99": true,
    "family": "router + checker",
    "grid": [
@@ -136,6 +137,7 @@
    ],
    "label": "Semantic Router + karpo 4B checker",
    "n_cheap_fail_kept": 156,
+   "saving_is_net_of_checker": false,
    "targets": {
     "0.001": {
      "meets_target_share": 1.0,
@@ -227,6 +229,7 @@
    "checker_ece": 0.098299,
    "checker_miss_rate_95": 0.391026,
    "checker_miss_rate_99": 0.0,
+   "checker_usd_per_request": null,
    "escalates_all_99": true,
    "family": "router + checker",
    "grid": [
@@ -339,6 +342,7 @@
    ],
    "label": "Semantic Router + OTel-Decision 26B checker",
    "n_cheap_fail_kept": 156,
+   "saving_is_net_of_checker": false,
    "targets": {
     "0.001": {
      "meets_target_share": 1.0,

@@ -2,9 +2,9 @@
 # requires-python = ">=3.11"
 # dependencies = ["pyyaml", "numpy", "scipy", "scikit-learn", "xgboost==3.1.2"]
 # ///
-"""The post's routing concept figure, from the full test split of the 9,095-item pair (arenahard out, as in nines).
+"""The post's routing concept figure, from the test split of the main pair (arenahard out, as in nines).
 
-BENCH_DIR=<9,095-item bench> uv run waffle.py     # -> results/waffle.json
+[BENCH_DIR=DIR] uv run waffle.py     # -> results/waffle.json, on the run's first pair
 
 Where three routers send each test request at 90% kept, from the same out-of-fold routes nines.py pools: Random,
 the best learned router (the XGBoost stack, else Semantic Router) and the perfect router (strong only where the
@@ -34,7 +34,7 @@ def squares(counts, total=100):
 
 
 def main():
-    (name, opts), = nines.RUNS.items()
+    name, opts = next(iter(nines.RUNS.items()))  # the main pair, or the bench dir's own pair
     D, X, folds, Xf, extra = nines.setup(opts)
     best = "stack/xgb" if "stack/xgb" in X else "sr"
     strong = {"random": nines.routes(D, X, folds, Xf, "random", 0.1), "best": nines.routes(D, X, folds, Xf, best, 0.1),
