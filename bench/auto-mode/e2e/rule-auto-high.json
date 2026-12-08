@@ -1,0 +1,117 @@
+{
+ "bias": 1.58855,
+ "features": [
+  [
+   "code",
+   "noul"
+  ],
+  [
+   "constraints",
+   "noul"
+  ],
+  [
+   "exact",
+   "noul"
+  ],
+  [
+   "expert_time",
+   "noul"
+  ],
+  [
+   "long_context",
+   "noul"
+  ],
+  [
+   "multi_place",
+   "noul"
+  ],
+  [
+   "specialist",
+   "noul"
+  ],
+  [
+   "steps",
+   "noul"
+  ],
+  [
+   "underspecified",
+   "noul"
+  ]
+ ],
+ "fitted_on": "public benchmark (frozen pair), train split; karpo-decision 4B, nine noul questions; label: cheap model fails; L2 0.1 by validation log loss",
+ "mean": [
+  0.996283,
+  0.125365,
+  -1.187004,
+  -1.059824,
+  -1.024554,
+  -3.700235,
+  0.073931,
+  -1.00312,
+  -2.240571
+ ],
+ "questions": {
+  "code": {
+   "instructions": "Does this ask for code to be written or changed?",
+   "type": "noul"
+  },
+  "constraints": {
+   "instructions": "Does this set several explicit constraints on the answer, such as format, length or things to avoid?",
+   "type": "noul"
+  },
+  "exact": {
+   "instructions": "Does this need an exact result, such as a calculation or a proof, where a small slip makes the answer wrong?",
+   "type": "noul"
+  },
+  "expert_time": {
+   "instructions": "Would a skilled expert need more than ten minutes to do this well?",
+   "type": "noul"
+  },
+  "long_context": {
+   "instructions": "Does answering this need keeping track of many details from a long input?",
+   "type": "noul"
+  },
+  "multi_place": {
+   "instructions": "Would a correct answer need changes in more than one file or place?",
+   "type": "noul"
+  },
+  "specialist": {
+   "instructions": "Does this need specialist knowledge that a well-read generalist would likely lack?",
+   "type": "noul"
+  },
+  "steps": {
+   "instructions": "Does answering this need several reasoning steps, each depending on the last?",
+   "type": "noul"
+  },
+  "underspecified": {
+   "instructions": "Is this request ambiguous or missing information, so that the answer needs judgment about what is wanted?",
+   "type": "noul"
+  }
+ },
+ "scale": [
+  4.843445,
+  1.95116,
+  1.837677,
+  1.371017,
+  1.325726,
+  1.256611,
+  1.180874,
+  1.06412,
+  0.881893
+ ],
+ "system_one_model": "karpo",
+ "target_opus_share": 0.5,
+ "threshold": 0.836035,
+ "train_opus_share": 0.4996,
+ "weights": [
+  -0.293368,
+  -0.086265,
+  -0.231557,
+  1.323267,
+  0.060902,
+  0.082303,
+  -0.463406,
+  0.460334,
+  0.354081
+ ]
+}

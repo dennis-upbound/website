@@ -30,8 +30,12 @@ Fixed before any auto-arm run. Change it only with a dated entry under Changes.
 - **Secondary.** Per-arm pass rate and total cost (main + subagents + small-fast, cache-priced). Net
   pass difference against `sub-opus`, paired by task, with a bootstrap over tasks. It is non-inferior
   when the one-sided 95% lower bound is above -margin.
-- **Margin** (secondary only). TODO(dennis): not set yet. `paired.py` gives no non-inferiority
-  verdict until a line `margin: <x>` (in pass-rate units, e.g. `0.05` for 5 points) is committed here.
+- **Margin** (set 2026-12-07, Changes). An auto arm is non-inferior if it keeps at least 90% of the
+  tasks the `sub-opus` arm passes, the benchmark's target: its regression rate on opus-passed
+  task-epochs, with an exact Clopper-Pearson 95% upper bound, is under 10%. The secondary net pass
+  difference uses the same 10 points.
+
+margin: 0.10
 
 ## Changes
 
@@ -60,3 +64,19 @@ Fixed before any auto-arm run. Change it only with a dated entry under Changes.
   anything else, use the Task tool to spawn a subagent that finds the code relevant to this issue. Run
   the tests before you finish." The no-hint rows are kept apart (`logs/host/nohint/`) and not reported.
   This is fixed before any auto arm runs.
+- **2026-12-07: the margin is set (Dennis).** Non-inferior means keeping at least 90% of the tasks
+  `sub-opus` passes, the same target as the benchmark: the regression rate on opus-passed task-epochs,
+  with a 95% Clopper-Pearson upper bound (`paired.py` gives it with tasks as trials, which does not treat
+  a task's epochs as independent). At 60 tasks x 2 epochs that bound will likely be wide, so the result
+  is directional unless the bound falls under 10%. Set before any auto arm runs.
+- **2026-12-07: the auto arms use a rule fitted on the public benchmark, not our traffic (Dennis).**
+  The traffic rule is not frozen yet, and waiting for it would hold the auto arms for days; the arms
+  start now for speed. `fit_bench_rule.py` fits one logistic head on karpo-decision 4B's nine noul
+  answers on the benchmark's train split (label: the cheap model fails; L2 by validation log loss).
+  Thresholds are train-set quantiles that send about 30% (`sub-auto-low`, 0.905041) and 50%
+  (`sub-auto-high`, 0.836035) of items to Opus; our subagents' realized Opus share will differ and
+  `cost.py` reports it. Frozen by hash before any auto run:
+  `rule-auto-low.json` sha256 `ffa1ebc78833a21129c2a8c6ba5364fc4724ce79763a7f908c3bc5df3d7f4394`,
+  `rule-auto-high.json` sha256 `3634fc5e3f3863f42fe5feddd81abd55d963674c9527ab7b2c34b45f3238285f`.
+  This replaces the auto-rule bullet above (traffic-train fit, `cutoffs.py`); the traffic rule and its
+  test stay for later. Both arms run on the host harness with the hint and Opus on the caller's login.

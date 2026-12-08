@@ -101,10 +101,10 @@ def agent(inst: dict, arm: str, run_id: str, wt: str, row: dict) -> str | None:
     return "limited" if any(s in text for s in LIMITED) else None
 
 
-def grade(inst: dict, arm: str, epoch: int, patch: str) -> float | None:
+def grade(inst: dict, arm: str, epoch: int, patch: str, retry: bool = False) -> float | None:
     """1.0 or 0.0 from the official harness's report; None if it produced none."""
     if not patch.strip(): return 0.0  # the harness skips an empty patch and counts it unresolved
-    rid = f"host-{arm}-e{epoch}-{inst['instance_id']}"
+    rid = f"host-{arm}-e{epoch}-{inst['instance_id']}" + ("-regrade" if retry else "")
     d = OUT / "grade"; d.mkdir(parents=True, exist_ok=True)
     preds = d / f"{rid}.json"
     preds.write_text(json.dumps([{"instance_id": inst["instance_id"], "model_name_or_path": arm, "model_patch": patch}]))
@@ -144,6 +144,29 @@ def run_one(inst: dict, arm: str, epoch: int) -> dict | None:
     return row
 
 
+def regrade(arm: str, n: int):
+    """Rows with no score had a grading error (e.g. a Docker timeout), not a result: grade their saved patch."""
+    out = OUT / f"{arm}.jsonl"
+    rows, by = [json.loads(l) for l in open(out)], {i["instance_id"]: i for i in instances(n)}
+    for r in rows:
+        if r["score"] is None and r["error"] != "infra_timeout" and r["id"] in by:
+            patch = (OUT / "patches" / arm / f"{r['id']}-e{r['epoch']}.diff").read_text()
+            r["score"] = grade(by[r["id"]], arm, r["epoch"], patch, retry=True)
+            print(f"{arm} {r['id']} e{r['epoch']}: regraded score={r['score']}", flush=True)
+    out.write_text("".join(json.dumps(r) + "\n" for r in rows))
+
+
+def mark_infra(arm: str, start: str, end: str):
+    """An outage of the fleet (an engine restart, say) measures the fleet, not the arm: mark overlapping runs."""
+    out, t = OUT / f"{arm}.jsonl", lambda x: datetime.fromisoformat(x).timestamp()
+    rows, s0, s1 = [json.loads(l) for l in open(out)], t(start), t(end)
+    for r in rows:
+        if r.get("completed_at") and t(r["started_at"]) <= s1 and t(r["completed_at"]) >= s0 and r["error"] != "infra_timeout":
+            r["error"], r["infra_note"] = "infra_timeout", f"overlapped the outage {start} to {end}"
+            print(f"{arm} {r['id']} e{r['epoch']}: infra_timeout", flush=True)
+    out.write_text("".join(json.dumps(r) + "\n" for r in rows))
+
+
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--arm", required=True, choices=[*ARMS, "gold", "empty"])
@@ -151,8 +174,13 @@ def main():
     ap.add_argument("--epochs", type=int, default=2)
     ap.add_argument("--jobs", type=int, default=3)
     ap.add_argument("--port", type=int, help="the proxy's port (default: auto_mode_swe.PORTS)")
+    ap.add_argument("--mark-infra", nargs=2, metavar=("START", "END"),
+                    help="ISO UTC times of an infra outage: rows whose run overlaps it become infra_timeout (rerun, never scored)")
+    ap.add_argument("--regrade", action="store_true", help="grade again every row with no score (a harness error), from its saved patch")
     a = ap.parse_args()
     PORT[a.arm] = a.port
+    if a.regrade: return regrade(a.arm, a.n)
+    if a.mark_infra: return mark_infra(a.arm, *a.mark_infra)
     OUT.mkdir(parents=True, exist_ok=True)
     out = OUT / f"{a.arm}.jsonl"
     done = {(r["id"], r["epoch"]) for r in map(json.loads, open(out)) if r["error"] != "infra_timeout"} if out.exists() else set()
