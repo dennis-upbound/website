@@ -181,10 +181,19 @@ below is a change after certification and auto mode's response to it.
 
 | What changes | What catches it | What auto mode does |
 |---|---|---|
-| A model, its serving profile or the harness version | The table's key, which includes all of them | Recertifies the affected rows |
+| A model, its serving profile or the harness version | The table's key, which includes all of them | Starts their sessions on the frontier model until recertification |
 | A tenant's work drifts from the eval | Shadow check: a sample of eval-tagged cheap sessions reruns on the frontier model, and a sequential test runs on each tenant's pairs | Sends that tenant's new sessions to the frontier model until a canary of its live sessions passes the same test |
 | Untagged traffic drifts | Escalation and deadline-miss rates against their certified levels | Raises a drift alarm |
 | Evidence accumulates | Recertification on more samples narrows the bounds | Lets the operator tighten `maxLoss` ([Part 2](/blog/auto-mode-routers)) |
+
+![Certify, serve, shadow-check each tenant, and send a drifting tenant to the frontier model until a canary passes. A model change sends its sessions to the frontier model until recertified.](/blog/auto-mode-on-modelplane/drift-loop.svg)
+
+The bound is the platform's and the evidence is each tenant's. Every tenant
+reads the same certified table, but the shadow check, the fail-safe and the
+canary run per tenant. One tenant's drift sends only its own sessions to the
+frontier model, and every replica reads the same fail-safe state. A small
+tenant gives the test fewer pairs and its drift takes longer to show. Its
+drift alarms still report in the meantime.
 
 Recertifying against the fixed eval never clears the fail-safe, since that eval
 can't see drift. The bound is stated as certified on SWE-bench. A tenant whose
