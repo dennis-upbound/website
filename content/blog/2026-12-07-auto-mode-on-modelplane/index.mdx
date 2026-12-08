@@ -202,25 +202,18 @@ loss.
 ### Bring your own eval
 
 The bound above is certified on SWE-bench, and a tenant's work may look nothing
-like it. So a tenant controls its dial with its own eval. It registers a plugin
-that runs its own work, and tags its live sessions with it:
-
-```yaml
-# auto-evals.yaml, in the tenant's namespace
-acme-ci:
-  image: registry.acme.dev/acme-ci-eval:1.4   # an OCI image: the tenant's dataset, harness and tests
-  match: x-auto-task                          # live sessions carry x-auto-task: acme-ci/<sample id>
-```
-
-The platform runs the image as a Kubernetes Job in the tenant's namespace. The
-Job gets the gateway URL, a model and sample IDs, and writes pass or fail per
-sample. The platform computes every bound from those labels.
+like it. So a tenant controls its dial with its own eval. The interface is a
+Kubernetes Job: the tenant supplies a container image with its dataset, harness
+and tests, and tags its live sessions with that eval. The platform runs the
+image in the tenant's namespace with the gateway URL, a model and sample IDs,
+and reads back pass or fail per sample. It computes every bound from those
+labels. A Modelplane or Crossplane API can register the image later.
 
 Certification then adds rows for that tenant, and a candidate starts cheap for
 it only while both the platform's row and the tenant's are within `maxLoss`. A
 tenant eval can only tighten. An easy one buys nothing. The tenant sets its own
 `maxLoss` at or below the operator's and tightens it as its own rows narrow.
-The shadow check reruns its sessions under its own plugin, so drift is measured
+The shadow check reruns its sessions under its own eval, so drift is measured
 on its work. Its certification and shadow runs bill to it and run in its
 namespace. v1 runs only platform plugins, and tenant evals come next.
 
