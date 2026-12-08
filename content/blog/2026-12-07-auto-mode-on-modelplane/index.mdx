@@ -39,7 +39,7 @@ Verified results are still coming in.
 
 ![Easy, exact smoke-test requests go to the cheap model and multi-step ones to Opus. The decision models disagree on "make the dashboard better" and the SQL request.](/blog/auto-mode-on-modelplane/router-sees.svg)
 
-![Auto mode on Modelplane: an auto router in the fleet gateway sends each request to MiMo or Claude Opus](/blog/auto-mode-on-modelplane/auto-mode.svg)
+![Auto mode on Modelplane, top to bottom. Each request names model: auto and is interactive or headless. The fleet gateway's flow control serves interactive work first. The auto router keeps the models whose predicted latency fits and asks a decision model for each one's chance of passing. It picks the cheapest model that fits the loss dial. It pins the session to MiMo, the cheap model, or Claude Opus, the frontier model. A late or stuck MiMo session moves up to Opus with its context. Below, eval plugins drive certification, which sets the router's thresholds. A shadow sample reruns cheap sessions on Opus, and its monitor can send new sessions to Opus. Dashed boxes are planned.](/blog/auto-mode-on-modelplane/auto-mode.svg)
 
 ## Building it
 

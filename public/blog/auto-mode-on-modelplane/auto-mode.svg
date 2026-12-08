@@ -1,122 +1,104 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1250 780" font-family="Inter, -apple-system, 'Segoe UI', Helvetica, Arial, sans-serif">
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 552 960" font-family="Inter, -apple-system, 'Segoe UI', Helvetica, Arial, sans-serif">
+  <title>Auto mode on Modelplane</title>
   <defs>
     <marker id="a-grey" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0.5 L10,5 L0,9.5 z" fill="#B0AFCC"/></marker>
-    <marker id="a-purple" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0.5 L10,5 L0,9.5 z" fill="#AD7BFC"/></marker>
-    <marker id="a-green" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0.5 L10,5 L0,9.5 z" fill="#35D0BA"/></marker>
-    <marker id="a-coral" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0.5 L10,5 L0,9.5 z" fill="#F3807B"/></marker>
-    <marker id="a-white" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0.5 L10,5 L0,9.5 z" fill="#FFFFFF"/></marker>
+    <marker id="a-cheap" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0.5 L10,5 L0,9.5 z" fill="#00a888"/></marker>
+    <marker id="a-frontier" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0.5 L10,5 L0,9.5 z" fill="#9887ef"/></marker>
     <style>
-      .title { fill:#ffffff; font-size:18px; font-weight:600; }
-      .sub   { fill:#B0AFCC; font-size:13.5px; }
-      .group { font-size:12.5px; font-weight:600; letter-spacing:0.1em; }
-      .mono  { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size:13px; }
-      .step  { fill:#001D2F; font-size:12.5px; font-weight:700; }
-      .note  { fill:#B0AFCC; font-size:13.5px; }
-      .stage { fill:#ffffff; font-weight:600; }
-      .fine  { fill:#8B8AAE; font-size:13px; }
-      .res   { fill:#8FB8D6; font-size:12px; font-family: ui-monospace, SFMono-Regular, Menlo, monospace; }
+      .title  { fill:#FFFFFF; font-size:19px; font-weight:600; }
+      .title2 { fill:#FFFFFF; font-size:16px; font-weight:600; }
+      .sub    { fill:#B0AFCC; font-size:14px; }
+      .chip   { fill:#FFFFFF; font-size:14px; }
+      .note   { fill:#B0AFCC; font-size:15px; }
+      .fine   { fill:#8B8AAE; font-size:14.5px; }
+      .key    { fill:#B0AFCC; font-size:14px; }
+      .group  { fill:#B0AFCC; font-size:12.5px; font-weight:600; letter-spacing:0.1em; }
+      .stage  { fill:#FFFFFF; font-size:15px; font-weight:600; }
+      .step   { fill:#001D2F; font-size:12.5px; font-weight:700; }
     </style>
   </defs>
-
-  <rect width="1250" height="780" rx="18" fill="#001D2F"/>
-
-  <!-- Groups -->
-  <rect x="290" y="80" width="330" height="530" rx="16" fill="#0A2A40" stroke="#3FA0F5" stroke-width="1.5" stroke-dasharray="5 5"/>
-  <text x="312" y="110" class="group" fill="#3FA0F5">FLEET GATEWAY · ENVOY</text>
-  <rect x="700" y="80" width="320" height="530" rx="16" fill="#0A2A40" stroke="#35D0BA" stroke-width="1.5" stroke-dasharray="5 5"/>
-  <text x="722" y="110" class="group" fill="#35D0BA">MODELPLANE</text>
-
-  <!-- Caller -->
-  <rect x="30" y="150" width="150" height="90" rx="12" fill="#183D54" stroke="#2C5067" stroke-width="1.5"/>
-  <text x="105" y="188" class="title" text-anchor="middle">Agent</text>
-  <text x="105" y="212" class="sub" text-anchor="middle">or any caller</text>
-
-  <!-- Gateway -->
-  <rect x="320" y="150" width="270" height="90" rx="12" fill="#183D54" stroke="#9A5EFC" stroke-width="2"/>
-  <text x="455" y="188" class="title" text-anchor="middle">Auto router</text>
-  <text x="455" y="212" class="sub" text-anchor="middle">ext_proc · picks and pins the model</text>
-  <rect x="320" y="440" width="270" height="90" rx="12" fill="#183D54" stroke="#2C5067" stroke-width="1.5"/>
-  <text x="455" y="478" class="title" text-anchor="middle">Agent Router</text>
-  <text x="455" y="502" class="sub" text-anchor="middle">routes on the model name</text>
-
-  <!-- Modelplane -->
-  <rect x="725" y="130" width="270" height="96" rx="12" fill="#183D54" stroke="#9A5EFC" stroke-width="2"/>
-  <text x="860" y="160" class="title" text-anchor="middle">Decision model</text>
-  <text x="860" y="182" class="sub" text-anchor="middle">OTel-Decision 26B · karpo 4B</text>
-  <text x="860" y="208" class="res" text-anchor="middle">ModelDeployment, called directly</text>
-
-  <rect x="725" y="250" width="270" height="96" rx="12" fill="#183D54" stroke="#9A5EFC" stroke-width="2"/>
-  <text x="860" y="280" class="title" text-anchor="middle">ml-team/luna</text>
-  <text x="860" y="302" class="sub" text-anchor="middle">gpt-6-luna · hosted decision model</text>
-  <text x="860" y="328" class="res" text-anchor="middle">ModelService → ModelEndpoint</text>
-
-  <rect x="725" y="370" width="270" height="96" rx="12" fill="#183D54" stroke="#35D0BA" stroke-width="2"/>
-  <text x="860" y="400" class="title" text-anchor="middle">MiMo-V2.6-Flash</text>
-  <text x="860" y="422" class="sub" text-anchor="middle">cheap · 2× RTX PRO 6000</text>
-  <text x="860" y="448" class="res" text-anchor="middle">ModelService → ModelDeployment</text>
-
-  <rect x="725" y="490" width="270" height="96" rx="12" fill="#183D54" stroke="#F3807B" stroke-width="2"/>
-  <text x="860" y="520" class="title" text-anchor="middle">Claude Opus 5.5</text>
-  <text x="860" y="542" class="sub" text-anchor="middle">frontier · Anthropic's API</text>
-  <text x="860" y="568" class="res" text-anchor="middle">ModelEndpoint</text>
-
-  <!-- External -->
-  <rect x="1070" y="250" width="150" height="96" rx="12" fill="#183D54" stroke="#9A5EFC" stroke-width="2"/>
-  <text x="1145" y="290" class="title" text-anchor="middle">OpenAI</text>
-  <text x="1145" y="314" class="sub" text-anchor="middle">Decisions API</text>
-  <text x="1145" y="334" class="res" text-anchor="middle">/v1/decisions</text>
-  <rect x="1070" y="490" width="150" height="96" rx="12" fill="#183D54" stroke="#F3807B" stroke-width="2"/>
-  <text x="1145" y="530" class="title" text-anchor="middle">Anthropic</text>
-  <text x="1145" y="554" class="sub" text-anchor="middle">Messages API</text>
-
-  <!-- 1: request -->
-  <line x1="180" y1="195" x2="316" y2="195" stroke="#B0AFCC" stroke-width="2" marker-end="url(#a-grey)"/>
-  <rect x="182" y="214" width="100" height="24" rx="12" fill="#001D2F" stroke="#FFCD3C" stroke-width="1"/>
-  <text x="232" y="230.5" class="mono" fill="#FFCD3C" text-anchor="middle">model: auto</text>
-
-  <!-- 2: ask a decision model: self-hosted directly, or hosted through the gateway as ml-team/luna -->
-  <rect x="596" y="136" width="100" height="22" rx="11" fill="#001D2F" stroke="#AD7BFC" stroke-width="1"/>
-  <text x="646" y="151.5" class="mono" text-anchor="middle" style="fill:#AD7BFC;font-size:11.5px">/v1/systemone</text>
-  <line x1="590" y1="170" x2="721" y2="170" stroke="#AD7BFC" stroke-width="2" marker-end="url(#a-purple)"/>
-  <line x1="725" y1="200" x2="594" y2="200" stroke="#AD7BFC" stroke-width="2" marker-end="url(#a-purple)"/>
-  <path d="M590,225 L598,225 Q608,225 608,235 L608,288 Q608,298 618,298 L721,298" fill="none" stroke="#AD7BFC" stroke-width="2" stroke-dasharray="6 5" marker-end="url(#a-purple)"/>
-  <rect x="462" y="256" width="134" height="24" rx="12" fill="#0A2A40" stroke="#AD7BFC" stroke-width="1"/>
-  <text x="529" y="272.5" class="mono" text-anchor="middle" style="fill:#AD7BFC">/v1/decisions</text>
-  <line x1="995" y1="298" x2="1066" y2="298" stroke="#AD7BFC" stroke-width="2" marker-end="url(#a-purple)"/>
-
-  <!-- 3: model set -->
-  <line x1="455" y1="240" x2="455" y2="436" stroke="#B0AFCC" stroke-width="2" marker-end="url(#a-grey)"/>
-  <rect x="462" y="371" width="140" height="24" rx="12" fill="#0A2A40" stroke="#B0AFCC" stroke-width="1"/>
-  <text x="532" y="387.5" class="mono" fill="#ffffff" text-anchor="middle">mimo | opus</text>
-
-  <!-- 4: forward -->
-  <path d="M590,465 L640,465 Q650,465 650,455 L650,428 Q650,418 660,418 L721,418" fill="none" stroke="#35D0BA" stroke-width="2" marker-end="url(#a-green)"/>
-  <path d="M590,505 L640,505 Q650,505 650,515 L650,528 Q650,538 660,538 L721,538" fill="none" stroke="#F3807B" stroke-width="2" marker-end="url(#a-coral)"/>
-  <line x1="995" y1="538" x2="1066" y2="538" stroke="#F3807B" stroke-width="2" marker-end="url(#a-coral)"/>
-
-  <!-- Step markers -->
-  <circle cx="239" cy="195" r="12" fill="#FFCD3C"/><text x="239" y="199.5" class="step" text-anchor="middle">1</text>
-  <circle cx="655" cy="185" r="12" fill="#AD7BFC"/><text x="655" y="189.5" class="step" text-anchor="middle">2</text>
-  <circle cx="655" cy="298" r="12" fill="#AD7BFC"/><text x="655" y="302.5" class="step" text-anchor="middle">2</text>
-  <circle cx="455" cy="383" r="12" fill="#B0AFCC"/><text x="455" y="387.5" class="step" text-anchor="middle">3</text>
-  <circle cx="685" cy="418" r="12" fill="#35D0BA"/><text x="685" y="422.5" class="step" text-anchor="middle">4</text>
-  <circle cx="685" cy="538" r="12" fill="#F3807B"/><text x="685" y="542.5" class="step" text-anchor="middle">4</text>
-
-  <!-- 5: the answer comes back to the caller -->
-  <path d="M320,500 L117,500 Q105,500 105,488 L105,244" fill="none" stroke="#FFFFFF" stroke-width="2" stroke-dasharray="6 5" marker-end="url(#a-white)"/>
-  <circle cx="200" cy="500" r="12" fill="#FFFFFF"/><text x="200" y="504.5" class="step" text-anchor="middle">5</text>
-
-  <!-- Legend: the stage names the post's figures and interactive use -->
-  <circle cx="42" cy="660" r="10" fill="#FFCD3C"/><text x="42" y="664.5" class="step" text-anchor="middle">1</text>
-  <text x="60" y="665" class="note"><tspan class="stage">Arrives</tspan> · the caller sends model: auto</text>
-  <circle cx="470" cy="660" r="10" fill="#AD7BFC"/><text x="470" y="664.5" class="step" text-anchor="middle">2</text>
-  <text x="488" y="665" class="note"><tspan class="stage">Asked</tspan> · the router asks a decision model, ours or OpenAI's</text>
-  <circle cx="42" cy="692" r="10" fill="#B0AFCC"/><text x="42" y="696.5" class="step" text-anchor="middle">3</text>
-  <text x="60" y="697" class="note"><tspan class="stage">Scored</tspan> · the router prices each model and picks one</text>
-  <circle cx="470" cy="692" r="10" fill="#35D0BA"/><text x="470" y="696.5" class="step" text-anchor="middle">4</text>
-  <text x="488" y="697" class="note"><tspan class="stage">Routed</tspan> · the gateway forwards to MiMo or Opus</text>
-  <circle cx="840" cy="692" r="10" fill="#FFFFFF"/><text x="840" y="696.5" class="step" text-anchor="middle">5</text>
-  <text x="858" y="697" class="note"><tspan class="stage">Came back</tspan> · the answer returns to the caller</text>
-  <text x="30" y="740" class="fine">MiMo, Opus and gpt-6-luna are ModelServices the gateway routes by name. Self-hosted decision models answer System One on their</text>
-  <text x="30" y="758" class="fine">Service, and gpt-6-luna goes to OpenAI. A request that names a model skips the router. If the router fails, the conversation goes to Opus, up to an hourly cap.</text>
+  <rect width="552" height="960" rx="18" fill="#001D2F"/>
+  <rect x="300" y="14" width="22" height="14" rx="3" fill="#183D54" stroke="#B0AFCC" stroke-width="1.2"/>
+  <text x="328" y="26" class="key" text-anchor="start">built today</text>
+  <rect x="410" y="14" width="22" height="14" rx="3" fill="#183D54" stroke="#B0AFCC" stroke-width="1.2" stroke-dasharray="6 5"/>
+  <text x="438" y="26" class="key" text-anchor="start">planned</text>
+  <circle cx="40" cy="56" r="10" fill="#FFFFFF"/>
+  <text x="40" y="60.5" class="step" text-anchor="middle">1</text>
+  <text x="56" y="61" class="stage" text-anchor="start">Arrives</text>
+  <rect x="30" y="72" width="480" height="78" rx="12" fill="#183D54" stroke="#2C5067" stroke-width="1.5"/>
+  <text x="270" y="98" class="title" text-anchor="middle">A request, model: auto</text>
+  <rect x="56" y="112" width="200" height="26" rx="13" fill="#0A2A40" stroke="#2C5067" stroke-width="1.2" stroke-dasharray="6 5"/>
+  <text x="156.0" y="129.5" class="chip" text-anchor="middle">interactive · priority 0</text>
+  <rect x="284" y="112" width="200" height="26" rx="13" fill="#0A2A40" stroke="#2C5067" stroke-width="1.2" stroke-dasharray="6 5"/>
+  <text x="384.0" y="129.5" class="chip" text-anchor="middle">headless · queued lower</text>
+  <path d="M270,150 L270,174" fill="none" stroke="#B0AFCC" stroke-width="2" marker-end="url(#a-grey)"/>
+  <rect x="30" y="178" width="480" height="96" rx="12" fill="#183D54" stroke="#2C5067" stroke-width="1.5"/>
+  <text x="48" y="200" class="group" text-anchor="start">FLEET GATEWAY</text>
+  <rect x="50" y="212" width="440" height="50" rx="10" fill="#0A2A40" stroke="#B0AFCC" stroke-width="1.2" stroke-dasharray="6 5"/>
+  <text x="270" y="233" class="title2" text-anchor="middle">Endpoint picker flow control</text>
+  <text x="270" y="252" class="sub" text-anchor="middle">interactive first, headless waits its turn</text>
+  <path d="M270,274 L270,300" fill="none" stroke="#B0AFCC" stroke-width="2" marker-end="url(#a-grey)"/>
+  <rect x="30" y="304" width="480" height="188" rx="12" fill="#183D54" stroke="#B0AFCC" stroke-width="2"/>
+  <text x="270" y="330" class="title" text-anchor="middle">Auto router</text>
+  <text x="270" y="350" class="sub" text-anchor="middle">picks a model and pins the session to it</text>
+  <rect x="46" y="384" width="140" height="60" rx="10" fill="#0A2A40" stroke="#B0AFCC" stroke-width="1.2" stroke-dasharray="6 5"/>
+  <text x="116" y="409" class="title2" text-anchor="middle">Filter</text>
+  <text x="116" y="428" class="sub" text-anchor="middle">predicted TTFT, ITL</text>
+  <path d="M186,414 L198,414" fill="none" stroke="#B0AFCC" stroke-width="2" marker-end="url(#a-grey)"/>
+  <rect x="200" y="384" width="140" height="60" rx="10" fill="#0A2A40" stroke="#2C5067" stroke-width="1.2"/>
+  <text x="270" y="409" class="title2" text-anchor="middle">Score</text>
+  <text x="270" y="428" class="sub" text-anchor="middle">decision model</text>
+  <path d="M340,414 L352,414" fill="none" stroke="#B0AFCC" stroke-width="2" marker-end="url(#a-grey)"/>
+  <rect x="354" y="384" width="140" height="60" rx="10" fill="#0A2A40" stroke="#2C5067" stroke-width="1.2"/>
+  <text x="424" y="409" class="title2" text-anchor="middle">Pick</text>
+  <text x="424" y="428" class="sub" text-anchor="middle">fits maxLoss</text>
+  <circle cx="200" cy="372" r="10" fill="#FFFFFF"/>
+  <text x="200" y="376.5" class="step" text-anchor="middle">2</text>
+  <text x="216" y="377" class="stage" text-anchor="start">Asked</text>
+  <circle cx="354" cy="372" r="10" fill="#FFFFFF"/>
+  <text x="354" y="376.5" class="step" text-anchor="middle">3</text>
+  <text x="370" y="377" class="stage" text-anchor="start">Scored</text>
+  <text x="270" y="476" class="fine" text-anchor="middle">If the router fails: Opus, under an hourly spend cap</text>
+  <circle cx="40" cy="518" r="10" fill="#FFFFFF"/>
+  <text x="40" y="522.5" class="step" text-anchor="middle">4</text>
+  <text x="56" y="523" class="stage" text-anchor="start">Routed</text>
+  <path d="M150,492 L150,612" fill="none" stroke="#00a888" stroke-width="2" marker-end="url(#a-cheap)"/>
+  <path d="M390,492 L390,540" fill="none" stroke="#9887ef" stroke-width="2" marker-end="url(#a-frontier)"/>
+  <rect x="290" y="544" width="220" height="74" rx="12" fill="#183D54" stroke="#9887ef" stroke-width="2"/>
+  <text x="400" y="572" class="title" text-anchor="middle">Claude Opus</text>
+  <text x="400" y="594" class="sub" text-anchor="middle">frontier</text>
+  <rect x="30" y="616" width="240" height="74" rx="12" fill="#183D54" stroke="#00a888" stroke-width="2"/>
+  <text x="150" y="644" class="title" text-anchor="middle">MiMo</text>
+  <text x="150" y="666" class="sub" text-anchor="middle">cheap</text>
+  <path d="M270,668 L340,668 L340,622" fill="none" stroke="#B0AFCC" stroke-width="2" stroke-dasharray="6 5" marker-end="url(#a-grey)"/>
+  <text x="352" y="652" class="note" text-anchor="start">escalate with context</text>
+  <text x="352" y="670" class="note" text-anchor="start">(deadline, stuck guard)</text>
+  <circle cx="40" cy="720" r="10" fill="#FFFFFF"/>
+  <text x="40" y="724.5" class="step" text-anchor="middle">5</text>
+  <text x="56" y="725" class="stage" text-anchor="start">Came back</text>
+  <text x="142" y="725" class="note" text-anchor="start">· the answer returns to the caller</text>
+  <line x1="30" y1="746" x2="510" y2="746" stroke="#2C5067" stroke-width="1"/>
+  <text x="30" y="770" class="group" text-anchor="start">FEEDBACK, OUT OF BAND</text>
+  <rect x="30" y="784" width="230" height="96" rx="12" fill="#183D54" stroke="#B0AFCC" stroke-width="1.5" stroke-dasharray="6 5"/>
+  <text x="145" y="808" class="title2" text-anchor="middle">Eval plugins</text>
+  <text x="145" y="826" class="sub" text-anchor="middle">Inspect tasks</text>
+  <rect x="42" y="840" width="98" height="26" rx="13" fill="#0A2A40" stroke="#2C5067" stroke-width="1.2"/>
+  <text x="91.0" y="857.5" class="chip" text-anchor="middle">SWE-bench</text>
+  <rect x="148" y="840" width="100" height="26" rx="13" fill="#0A2A40" stroke="#2C5067" stroke-width="1.2" stroke-dasharray="6 5"/>
+  <text x="198.0" y="857.5" class="chip" text-anchor="middle">client evals</text>
+  <path d="M145,880 L145,894" fill="none" stroke="#B0AFCC" stroke-width="2" stroke-dasharray="6 5" marker-end="url(#a-grey)"/>
+  <rect x="30" y="898" width="230" height="50" rx="12" fill="#183D54" stroke="#B0AFCC" stroke-width="1.5" stroke-dasharray="6 5"/>
+  <text x="145" y="919" class="title2" text-anchor="middle">Certification</text>
+  <text x="145" y="937" class="sub" text-anchor="middle">thresholds back to the router</text>
+  <path d="M30,923 L14,923 L14,414 L42,414" fill="none" stroke="#B0AFCC" stroke-width="2" stroke-dasharray="6 5" marker-end="url(#a-grey)"/>
+  <rect x="290" y="784" width="220" height="70" rx="12" fill="#183D54" stroke="#2C5067" stroke-width="1.5"/>
+  <text x="400" y="808" class="title2" text-anchor="middle">Shadow sample</text>
+  <text x="400" y="826" class="sub" text-anchor="middle">reruns a share of cheap</text>
+  <text x="400" y="843" class="sub" text-anchor="middle">sessions on Opus</text>
+  <path d="M400,854 L400,894" fill="none" stroke="#B0AFCC" stroke-width="2" stroke-dasharray="6 5" marker-end="url(#a-grey)"/>
+  <rect x="290" y="898" width="220" height="50" rx="12" fill="#183D54" stroke="#B0AFCC" stroke-width="1.5" stroke-dasharray="6 5"/>
+  <text x="400" y="919" class="title2" text-anchor="middle">Monitor</text>
+  <text x="400" y="937" class="sub" text-anchor="middle">live loss against maxLoss</text>
+  <path d="M510,923 L526,923 L526,581 L514,581" fill="none" stroke="#9887ef" stroke-width="2" stroke-dasharray="6 5" marker-end="url(#a-frontier)"/>
+  <text x="542" y="750" class="note" text-anchor="middle" transform="rotate(90 542 750)">fail safe to Opus</text>
 </svg>
