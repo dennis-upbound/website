@@ -9,7 +9,7 @@
   <rect width="1200" height="630" fill="url(#glow)"/>
   <text x="80" y="100" fill="#8B8AAE" font-size="24" font-weight="700" letter-spacing="3">AUTO MODE ON MODELPLANE</text>
   <text x="76" y="196" fill="#FFCD3C" font-size="84" font-weight="700" font-family="ui-monospace, SFMono-Regular, Menlo, monospace">model: auto</text>
-  <text x="80" y="252" fill="#D8D7EE" font-size="30">Headless work starts cheap. A certified dial bounds the loss.</text>
+  <text x="80" y="252" fill="#D8D7EE" font-size="30">Let your agents work for less, not worse.</text>
 
   <!-- stats -->
   <text x="80" y="330" fill="#ffffff" font-size="28" font-weight="600">SWE-bench pilot, every subagent on MiMo</text>
