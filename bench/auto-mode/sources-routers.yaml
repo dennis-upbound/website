@@ -66,7 +66,7 @@ omitted_parts:  # parts of used sections the post leaves out on purpose (not che
 
 names:
   - {post: "Opus", source: "proto:e2e/PREREG.md", find: "(`claude-opus-5-5`)"}
-  - {post: "Part 1", source: "bench:../../content/blog/2026-12-07-auto-mode-on-modelplane/index.mdx", find: "Auto Mode on Modelplane, Part 1"}
+  - {post: "Part 1", source: "bench:../../content/blog/2026-12-07-auto-mode-on-modelplane/index.mdx", find: "Auto Mode on Modelplane for Headless Agents"}
 
 numbers:
   - post: "Our target is 90% kept, meaning auto mode still solves 90% of"

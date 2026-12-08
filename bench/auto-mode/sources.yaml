@@ -136,7 +136,7 @@ names:
   - {post: "RTX PRO 6000", source: "proto:e2e/ATTEMPT3.md", find: "gpu: rtx-pro-6000"}
   - {post: "SWE-bench attempt 3", source: "proto:e2e/ATTEMPT3.md", find: "# SWE-bench attempt 3"}
   - {post: "Attempt 3", source: "proto:e2e/ATTEMPT3.md", find: "# SWE-bench attempt 3"}
-  - {post: "Part 2", source: "bench:../../content/blog/2026-12-14-auto-mode-routers/index.mdx", find: "Auto Mode on Modelplane, Part 2"}
+  - {post: "Part 2", source: "bench:../../content/blog/2026-12-14-auto-mode-routers/index.mdx", find: "Auto Mode on Modelplane for Interactive Agents"}
 
 numbers:
   - {post: "43%", source: "proto:docs/superpowers/specs/2026-12-08-auto-mode-goals-design.md", find: "costs 43% of the frontier bill"}
