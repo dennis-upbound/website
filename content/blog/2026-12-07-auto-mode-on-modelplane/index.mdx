@@ -68,20 +68,10 @@ function and what feeds it.
 
 ![Auto mode on Modelplane, top to bottom. Each request names model: auto and is interactive or headless. The fleet gateway's flow control serves interactive work first. The auto router keeps the models whose predicted latency fits and asks a decision model for each one's chance of passing. It picks the cheapest model that fits the loss dial. It pins the session to MiMo or Claude Opus. A late or stuck MiMo session moves up to Opus with its context. Below, eval plugins drive certification, which sets the router's thresholds, and a shadow sample reruns cheap sessions on Opus. Dashed boxes are planned.](/blog/auto-mode-on-modelplane/auto-mode.svg)
 
-We serve MiMo and call Opus, each a
-[ModelService](https://docs.modelplane.ai/models/model-service/) the
-[gateway routes](https://docs.modelplane.ai/models/routing/) by name:
-`ml-team/mimo` is a
-[ModelDeployment](https://docs.modelplane.ai/models/model-deployment/) on
-2 RTX PRO 6000 GPUs, and `ml-team/opus` is a
-[ModelEndpoint](https://docs.modelplane.ai/models/model-endpoint/) at
-Anthropic's API. Claude Code calls both through the gateway's
-[Anthropic Messages API](https://docs.modelplane.ai/guides/anthropic-messages-api/).
-Auto mode rewrites `auto` to one of them before routing. It belongs in the
-[fleet gateway](https://docs.modelplane.ai/platform/inference-gateway/) as an
-[Envoy external processor](https://www.envoyproxy.io/docs/envoy/latest/configuration/http/http_filters/ext_proc_filter),
-like vLLM Semantic Router. For now it's a
-[small proxy](https://github.com/modelplaneai/website/tree/main/bench/auto-mode/proxy).
+The candidates are the ModelServices a tenant may call, ordered by price. Here
+that's `ml-team/mimo`, MiMo on RTX PRO 6000 GPUs, and `ml-team/opus`, Opus
+at Anthropic's API. Prices come from each ModelService's GPU cost or list price,
+and latency from the inference scheduler's predictions.
 
 ### Policy
 
@@ -100,56 +90,48 @@ headless:                     # CI, batch, long-horizon agents: nobody is waitin
 ```
 
 `maxLoss` is a 95% upper bound on the share of frontier-solved tasks auto mode
-fails. The latency limit is the frontier model's own per-turn p90. A policy
-with no certified thresholds sends everything to the frontier model, and with
-today's numbers that's `interactive`.
+fails. `slo: frontier` compares against the frontier model's p90 time to first
+token and inter-token latency. Until a cheap model certifies for
+`interactive`, that preset sends interactive work to the frontier model. Power
+users can replace the default cost rule with a CEL expression over candidate
+attributes such as price and chance of passing.
 
 ### Routing a session
 
-Auto mode routes sessions, not single requests. A session is a main loop or
-one subagent conversation, keyed by how it starts, the caller and the session
-id, and it stays on the model it gets. Today only subagents route. Sessions set
-[`CLAUDE_CODE_SUBAGENT_MODEL=auto`](https://code.claude.com/docs/en/model-config),
-and the main conversation stays on Opus. Claude Code's built-in Explore
-subagent ignores that setting. For each new session, the router runs these
-steps:
+The unit of routing is a session, keyed by Modelplane's session affinity key
+([modelplane#722](https://github.com/modelplaneai/modelplane/issues/722)). The
+router builds the same key itself until that key is on the live path. For each
+new session, the router runs these steps:
 
 1. **Filter.** Keep the candidates whose predicted latency meets the policy's
    limit.
 2. **Ask.** Get each candidate's chance of passing from a decision model.
 3. **Score.** Apply the cost function: each candidate's price plus its chance
-   of failing times the frontier price of rereading the context after a switch.
+   of failing times the frontier price of rereading the whole context, since a
+   switch loses the prompt cache.
 4. **Pick.** Take the cheapest candidate whose threshold, certified offline on
    evals, fits `maxLoss`, and pin the session to it.
-5. **Escalate.** Move the session up with its context, never down, when the
-   cheap attempt passes its deadline, the stuck guard trips or observed latency
-   breaks the limit.
-
-Replicas agree on pins without shared state because the decision model runs in
-vLLM's
-[batch invariance](https://docs.vllm.ai/en/stable/features/batch_invariance/)
-mode.
+5. **Escalate.** Move the session up with its context, never restarting, when
+   the cheap attempt passes its deadline, the stuck guard trips or the
+   trajectory so far predicts failure. An interactive session also moves up
+   when its observed latency breaks the limit for a few turns in a row.
 
 ### Recovery and fallbacks
 
 Benchmarks count lost requests, but developers feel lost tasks. In our first
-SWE-bench run, about a third of the tasks auto mode lost against Opus hit the
-30-minute limit with a MiMo subagent looping, at about 15× Opus's time. Only 2
-of 22 finished silently with a wrong patch, so recovery matters more than the
-first pick.
+SWE-bench run, 7 of the 22 runs auto mode lost against Opus hit the 30-minute
+limit with a MiMo subagent looping, at about 15× Opus's time. Only 2 finished
+silently with a wrong patch, so recovery matters more than the first pick.
 
-- **Stuck guard.** A cheap session moves up in place when it overruns a budget
-  of wall time, turns and error streaks set from the frontier model's p90.
-- **Retries go up.** The one exception is one same-model retry for a
-  transport error before any output. A partial stream is never replayed,
-  because a replay could repeat tool calls.
-- **Respawns start high.** When the main loop respawns a subagent for work that
-  failed, the router matches it to the earlier one and starts it on the
-  frontier model.
-- **Fail safe.** Sessions go to the frontier model when the decision service is
-  down or the live loss estimate, from the shadow check below, breaks `maxLoss`.
-- **One cap.** Fallback, escalation and shadow reruns share one frontier spend
-  limit, with a circuit breaker for provider outages.
+- **Retries.** A transport error before any output gets one retry on the same
+  model. A respawned subagent for work that failed starts at the frontier tier.
+- **Fail safe.** New sessions go to the frontier model when the decision
+  service is down, or when the shadow loss estimate (below) breaks `maxLoss`.
+  A policy with no certified thresholds is frontier-only.
+- **Frontier trouble.** One cluster-wide cap covers frontier spend from
+  fallback, escalation and shadow reruns, and headless work is shed first. When
+  the frontier model errors, a circuit breaker pauses escalations and shadow
+  reruns, and sessions stay where they are with bounded backoff.
 
 {/* AUTO:retry-same */}
 
@@ -157,50 +139,21 @@ Whether retrying the same model fixes a miss, the samples are too small to say.
 
 {/* /AUTO:retry-same */}
 
-Today, router timeouts fall back to the frontier model under a spend cap, and
-conversations that outgrow the cheap model move up for the rest of the session.
-
 {/* AUTO:failure-flow: flowchart figure goes here. */}
 
 ### Decision models
 
-A decision model is one estimator for the Ask step. Any model in the
-[registry](https://github.com/modelplaneai/website/tree/main/bench/auto-mode/decision_models.yaml)
-can fill it. The router sends the first user message, trimmed to its first
-2,000 and last 6,000 tokens, to a
-[decision model](/blog/decision-models-on-modelplane) with one question: does
-this need a frontier model or a small, fast one? We tried
+A decision model is one estimator for the Ask step, with a calibrator that
+turns its answer into a chance of passing. We tried
 [OTel-2.0-Decision-26B](https://huggingface.co/farbodtavakkoli/OTel-2.0-Decision-26B-A4B-4bit)
 (OTel-Decision, unrelated to OpenTelemetry) and
 [karpo-decision](https://github.com/machinepulse-ai/karpo-decision) 4B
-(karpo). Each answers in about 300 to 400 ms at the median.
-
-<details>
-<summary>The request the router sends</summary>
-
-```json
-{
-  "model": "ml-team/otel-decision-26b-a4b",
-  "state": {"request": "Prove that every finite integral domain is a field, ..."},
-  "instructions": "You are a decision function. You will be given a state and one question. Reply with the answer label only: no words, no punctuation, no explanation.",
-  "questions": {
-    "route": {
-      "type": "choice",
-      "instructions": "Which model should answer this request?",
-      "criteria": {
-        "small": "a small, fast model that handles routine requests well",
-        "frontier": "a frontier model for hard, multi-step or specialist requests"
-      }
-    }
-  }
-}
-```
-
-</details>
+(karpo), asking each whether a request needs a frontier model or a small,
+fast one.
 
 ![Example requests, each with karpo's and OTel-Decision's chance that it needs the frontier model, against a 0.5 threshold, and the model each picked. Both send the arithmetic, summary, rename and regex requests to MiMo, and the proof, refactor, flaky test and GPU migration to Opus. They disagree on the SQL request and on "make the dashboard better".](/blog/auto-mode-on-modelplane/router-sees.svg)
 
-The 0.5 threshold is the untrained demo setting. Today's policy, `keep`, sends a
+The 0.5 threshold is an untrained demo setting. Today's policy, `keep`, sends a
 session to Opus when this chance passes a threshold fitted on outcomes, such as
 0.84 or 0.91 on SWE-bench.
 
@@ -282,10 +235,11 @@ team-ci:
 ## Serving decides interactive savings
 
 Interactive savings depend on how fast the cheap model serves. Today MiMo
-serves about 25 tokens per second per stream under load, against about 127 for
-Opus. So the `interactive` policy keeps work on the frontier model until a
-cheap model meets the latency limit. MiMo's speed is one input to the policy,
-and faster serving opens interactive work to it without other changes.
+serves about 25 tokens per second per stream, against about 127 for Opus. Until
+a cheap model meets the frontier model's latency and certifies for
+`interactive`, that preset keeps interactive work on the frontier model. The
+router reads each candidate's speed from the inference scheduler, so faster
+serving doesn't need a policy change.
 
 ## Results
 
@@ -486,8 +440,9 @@ picked, so it can't tell when it's too cautious: `keep` at 0.84 sent 63% of
 subagents to Opus while MiMo for every subagent matched Opus. A small
 exploration share of `headless` sessions goes cheap anyway, paid from the loss
 budget, and each decision is logged with its probability so a new policy can be
-tested on past traffic. Decision models can change with each release, while
-the cost function and its `maxLoss` stay what the operator set.
+tested on past traffic. New decision models enter through shadow, canary and
+promotion, and any change goes live only after it certifies against `maxLoss`,
+the one invariant.
 
 ## Modelplane alignment
 
@@ -509,17 +464,7 @@ In build order, each step keeping today's behaviour as the default:
 4. Latency limits and priority through the gateway's inference-scheduler
    headers.
 5. Eval plugins, the shadow monitor and the fail-safe.
-6. Trajectory-based escalation and a CEL override for the cost rule.
-
-Also not built: routing the main loop; matching a respawned subagent to the
-work that failed; the `ml-team/decision` ModelService;
-[session affinity](https://github.com/modelplaneai/modelplane/issues/693) in
-Modelplane; and the router in the fleet gateway, once the gateway routes
-decision models
-([modelplane#720](https://github.com/modelplaneai/modelplane/issues/720)) by
-vLLM's
-[System One API](https://github.com/vllm-project/vllm/blob/main/docs/models/structured_decisions_models.md).
-Until then the proxy calls decision models directly.
+6. Trajectory-based escalation and the CEL override for the cost rule.
 
 ## Related work
 

@@ -1,0 +1,199 @@
+# Where the auto mode post comes from. sources.py checks it, and verify.py runs sources.py.
+#
+# The prototype's design doc is the single source for design claims. The post adds only what the
+# experiment results (e2e/results, e2e/ATTEMPT3.md), automode/policies.yaml and this folder's bench
+# results say. proto: is the prototype repo (AUTO_PROTOTYPE_DIR); bench: is this folder.
+#
+# sections   each post heading (## and ###), with the files and sections it is written from
+# blocks     YAML blocks copied verbatim from their source (sources.py --write copies them)
+# names      names that hold digits, traced like numbers
+# numbers    every number in the post's prose: `post` is the text as the post has it (code spans and
+#            link targets removed), `find` the text or texts it comes from in `source`
+# Slots fill.py writes (filled_slots) trace through fill.py to results/ and are left out here.
+
+filled_slots: [benchmark, chart-curves, chart-saving, table-public, chart-asking]
+
+sections:
+  - post: intro
+    sources:
+      - {file: "proto:docs/superpowers/specs/2026-12-08-auto-mode-goals-design.md", section: Goals}
+  - post: What building it taught us
+    sources:
+      - {file: "bench:results/nines.json"}
+      - {file: "bench:results/second-pair-n9095/nines.json"}
+      - {file: "proto:e2e/results/attempt2/report.md"}
+  - post: Design
+    sources:
+      - {file: "proto:docs/superpowers/specs/2026-12-08-auto-mode-goals-design.md", section: Configuration}
+      - {file: "bench:../../public/blog/auto-mode-on-modelplane/auto-mode.svg"}
+  - post: Policy
+    sources:
+      - {file: "proto:docs/superpowers/specs/2026-12-08-auto-mode-goals-design.md", section: Configuration}
+      - {file: "proto:docs/superpowers/specs/2026-12-08-auto-mode-goals-design.md", section: Decisions for the builder}
+  - post: Routing a session
+    sources:
+      - {file: "proto:docs/superpowers/specs/2026-12-08-auto-mode-goals-design.md", section: Routing a session}
+      - {file: "proto:docs/superpowers/specs/2026-12-08-auto-mode-goals-design.md", section: Decisions for the builder}
+  - post: Recovery and fallbacks
+    sources:
+      - {file: "proto:docs/superpowers/specs/2026-12-08-auto-mode-goals-design.md", section: Routing a session}
+      - {file: "proto:e2e/results/attempt2/report.md"}
+  - post: Decision models
+    sources:
+      - {file: "proto:docs/superpowers/specs/2026-12-08-auto-mode-goals-design.md", section: Routing a session}
+      - {file: "proto:automode/policies.yaml"}
+      - {file: "bench:examples/smoke.json"}
+      - {file: "bench:examples/answers.json"}
+  - post: Evals as the source of truth
+    sources:
+      - {file: "proto:docs/superpowers/specs/2026-12-08-auto-mode-goals-design.md", section: Certification}
+      - {file: "proto:docs/superpowers/specs/2026-12-08-auto-mode-goals-design.md", section: Eval plugins}
+  - post: Serving decides interactive savings
+    sources:
+      - {file: "proto:docs/superpowers/specs/2026-12-08-auto-mode-goals-design.md", section: Goals}
+      - {file: "proto:docs/superpowers/specs/2026-12-08-auto-mode-goals-design.md", section: Configuration}
+      - {file: "bench:results/policies.json"}
+  - post: Results
+    sources:
+      - {file: "bench:PREREGISTRATION.md"}
+  - post: SWE-bench Verified
+    sources:
+      - {file: "proto:e2e/ATTEMPT3.md", section: Arms}
+      - {file: "proto:e2e/ATTEMPT3.md", section: Primary analysis}
+      - {file: "proto:e2e/results/attempt2/report.md"}
+  - post: "LLMRouterBench: how good the estimators are"
+    sources:
+      - {file: "bench:PREREGISTRATION.md"}
+      - {file: "bench:PAIR.md"}
+      - {file: "bench:results/nines.json"}
+      - {file: "bench:results/second-pair-n9095/nines.json"}
+      - {file: "bench:results/second-pair-n9095/lost.json"}
+      - {file: "bench:results/waffle.json"}
+      - {file: "bench:results/cv.md"}
+  - post: How it learns
+    sources:
+      - {file: "proto:docs/superpowers/specs/2026-12-08-auto-mode-goals-design.md", section: How it learns}
+  - post: Modelplane alignment
+    sources:
+      - {file: "proto:docs/superpowers/specs/2026-12-08-auto-mode-goals-design.md", section: Modelplane alignment}
+  - post: Not built yet
+    sources:
+      - {file: "proto:docs/superpowers/specs/2026-12-08-auto-mode-goals-design.md", section: Build order}
+  - post: Related work
+    sources:
+      - {file: "proto:docs/superpowers/specs/2026-12-08-auto-mode-goals-design.md", section: References}
+  - post: Run it yourself
+    sources:
+      - {file: "bench:README.md"}
+
+blocks:
+  - first_line: "# auto-policies.yaml (a Modelplane resource later; a file in the router now)"
+    source: "proto:docs/superpowers/specs/2026-12-08-auto-mode-goals-design.md"
+  - first_line: "# auto-evals.yaml (a Modelplane resource later)"
+    source: "proto:docs/superpowers/specs/2026-12-08-auto-mode-goals-design.md"
+
+names:
+  - {post: "Claude Opus 5.5", source: "proto:deploy/modelendpoint-anthropic-opus.yaml", find: "model: claude-opus-5-5"}
+  - {post: "RTX PRO 6000", source: "proto:e2e/ATTEMPT3.md", find: "gpu: rtx-pro-6000"}
+  - {post: "SWE-bench attempt 3", source: "proto:e2e/ATTEMPT3.md", find: "# SWE-bench attempt 3"}
+  - {post: "Attempt 3", source: "proto:e2e/ATTEMPT3.md", find: "# SWE-bench attempt 3"}
+  - {post: "Three 10 by 10 grids", source: "bench:charts/concepts.py", find: "inches per 10 x 10 panel"}
+
+numbers:
+  # What building it taught us, LLMRouterBench
+  - post: "Our target there is 90% kept, meaning auto mode still solves 90% of"
+    source: "bench:PREREGISTRATION.md"
+    find: "Targets are 10%, 5%, 1% and 0.1%"
+  # Policy
+  - post: "is a 95% upper bound on the share of frontier-solved tasks"
+    source: "proto:docs/superpowers/specs/2026-12-08-auto-mode-goals-design.md"
+    find: "A 95% upper bound on it stays at or under"
+  # Recovery and fallbacks
+  - post: "7 of the 22 runs auto mode lost against Opus hit the 30-minute limit with a MiMo subagent looping, at about 15× Opus's time. Only 2 finished"
+    source: "proto:e2e/results/attempt2/report.md"
+    find: ["7 of the 22 losses hit the 30-minute limit with a MiMo subagent looping: visible, at about 15×", "2 were silent"]
+  # Decision models
+  - post: "against a 0.5 threshold"
+    source: "bench:proxy/proxy.py"
+    find: 'THRESHOLD = float(E("THRESHOLD", "0.5"))'
+  - post: "The 0.5 threshold is an untrained demo setting."
+    source: "bench:proxy/proxy.py"
+    find: 'THRESHOLD = float(E("THRESHOLD", "0.5"))'
+  - post: "such as 0.84 or 0.91 on SWE-bench"
+    source: "proto:e2e/results/attempt2/report.md"
+    find: ["keep 0.84 is", "keep 0.91 is"]
+  # Serving
+  - post: "about 25 tokens per second per stream, against about 127 for Opus"
+    source: "bench:results/policies.json"
+    find: ['"tok_s": 25.6', '"tok_s": 127.1']
+  # SWE-bench Verified
+  - post: "explores 10% of the time, on 100 tasks run twice and extending to 200. A setup passes when the 95% upper bound on its loss, net of Opus's own run-to-run disagreement, is at most 0.10,"
+    source: "proto:e2e/ATTEMPT3.md"
+    find: ["plus a 10% exploration share", "first 100 tasks × 2 epochs", "200-task", "one-sided 95% upper bound", "bound is at most 0.10"]
+  - post: "used 60 tasks run twice (120 runs per setup)"
+    source: "proto:e2e/results/attempt2/report.md"
+    find: "60 SWE-bench Verified tasks × 2 epochs per arm"
+  - post: "grew p90 5×"
+    source: "proto:e2e/results/attempt2/report.md"
+    find: ["| sub-opus | 109/120 | 99 | 54.93 | 100% | 90 / 185 s |", "| sub-mimo | 106/120 | 103 | 39.32 | 0% | 201 / 943 s |"]
+  - post: "at 0.84 cost the same as Opus and matched it, and at 0.91 it lost about 1 run in 15"
+    source: "proto:e2e/results/attempt2/report.md"
+    find: ["| keep 0.84 | 108/120 | 104 | 54.60 |", "| keep 0.91 | 9 / 1 | 0.021 | −0.067"]
+  - post: "about 1 run in 11"
+    source: "proto:e2e/results/attempt2/report.md"
+    find: "475 of 521 transcripts end asking for approval to run tests"
+  - post: "| Opus | 109 of 120 | $55 | All | 90 / 185 s | |"
+    source: "proto:e2e/results/attempt2/report.md"
+    find: "| sub-opus | 109/120 | 99 | 54.93 | 100% | 90 / 185 s |"
+  - post: "| MiMo | 106 of 120 | $39 | None | 201 / 943 s | p 0.58, −2.5 points (−7.5 to +2.5) |"
+    source: "proto:e2e/results/attempt2/report.md"
+    find: ["| sub-mimo | 106/120 | 103 | 39.32 | 0% | 201 / 943 s |", "| sub-mimo | 8 / 5 | 0.58 | −0.025 [−0.075, +0.025] |"]
+  - post: "| 0.84 | 108 of 120 | $55 | 63% | 115 / 281 s | p 1.00, −0.8 points (−5.8 to +3.3) |"
+    source: "proto:e2e/results/attempt2/report.md"
+    find: ["| keep 0.84 | 108/120 | 104 | 54.60 | 63% | 115 / 281 s |", "| keep 0.84 | 5 / 4 | 1.00 | −0.008 [−0.058, +0.033] |"]
+  - post: "| 0.91 | 101 of 120 | $44 | 25% | 145 / 442 s | p 0.02, −6.7 points (−11.7 to −2.5) |"
+    source: "proto:e2e/results/attempt2/report.md"
+    find: ["| keep 0.91 | 101/120 | 98 | 44.48 | 25% | 145 / 442 s |", "| keep 0.91 | 9 / 1 | 0.021 | −0.067 [−0.117, −0.025] |"]
+  - post: "a paired McNemar p and the net pass-rate difference with its 95% interval"
+    source: "proto:e2e/results/attempt2/report.md"
+    find: "| Arm | Discordant | McNemar p | Net difference [95% CI] |"
+  # LLMRouterBench
+  - post: "records how 33 models did on over 400,000 items from 21"
+    source: "url:https://arxiv.org/abs/2601.07206"
+  - post: "Each square is 1% of what sending every test request to the frontier model would cost."
+    source: "bench:charts/concepts.py"
+    find: "Each square is 1% of"
+  - post: "Random and our best router are tuned to keep 90% of the frontier model's wins."
+    source: "bench:waffle.py"
+    find: "Where three routers send each test request at 90% kept"
+  - post: "Random saves 11%, our best router 31% and the perfect router 63%. Random and our best router each lose about 1 in 15"
+    source: "bench:results/waffle.csv"
+    find: ["Random,spend saved,11,", "Our best router,spend saved,31,", "Perfect router,spend saved,63,", ",13,207", ",15,207"]
+  - post: "(ROC AUC 0.66)"
+    source: "bench:results/cv.md"
+    find: "| 0.665 |"
+  - post: "with 90% bootstrap intervals"
+    source: "bench:PREREGISTRATION.md"
+    find: "the 90% refit-bootstrap interval crosses the target"
+  - post: "whose 95% upper bound on validation"
+    source: "bench:PREREGISTRATION.md"
+    find: "(Clopper-Pearson) 95% upper bound on validation"
+  - post: "A checker catches 77 of 82 misses"
+    source: "bench:results/second-pair-n9095/lost.json"
+    find: ['"lost": 82', '"lost_caught": 77']
+  - post: "costs most of the saving at 90% kept (87%)"
+    source: "bench:results/second-pair-n9095/lost.json"
+    find: '"escalation_cost_share_of_saving": 0.873604'
+  - post: "meet the 90% target"
+    source: "bench:PREREGISTRATION.md"
+    find: "Targets are 10%, 5%, 1% and 0.1%"
+  - post: "24% to 66%"
+    source: "bench:results/cv.md"
+    find: "Always-cheap quality 0.243, always-strong 0.665"
+  - post: "first 512 tokens"
+    source: "bench:PAIR.md"
+    find: "truncates at 512 tokens"
+  # How it learns
+  - post: "at 0.84 sent 63% of"
+    source: "proto:docs/superpowers/specs/2026-12-08-auto-mode-goals-design.md"
+    find: "`keep` at 0.84 sent 63% of subagents to Opus"

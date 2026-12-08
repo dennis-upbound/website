@@ -377,6 +377,12 @@ def shares_match(table):
     check(phrase in post, f"post's results alt text says {phrase!r}")
 
 
+def sources():
+    """The post follows sources.yaml: headings mapped, YAML blocks copied, every number traced."""
+    import sources as src
+    src.run(check, notes)
+
+
 def main():
     rerun()
     projection()
@@ -385,6 +391,7 @@ def main():
     slots()
     hostnames()
     privacy()
+    sources()
     for n in notes:
         print("note  " + n)
     sys.exit(1 if fails else 0)
