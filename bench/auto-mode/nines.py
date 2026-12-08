@@ -38,6 +38,12 @@ RUNS = {"frozen pair": {"exclude": ("arenahard",)}, "second pair": {"pair": SECO
 if CFG["pair"] == SECOND_PAIR:  # a BENCH_DIR built for the second pair: it is the config pair there
     RUNS = {"second pair": {"exclude": ("arenahard",)}}
 ROUTERS = PREREG + ["dataset"]
+# Trained rows (PREREG 2026-12-07): the probe is a frozen feature like the CPU encoders; a fine-tuned row has one
+# network per outer fold (ft/train.py, nested by ft/jobs.py), so fold f is cut on its own model's logit, and the
+# bootstrap draws use each item's logit from the fold model that did not train on it.
+TRAINED = {"karpo-4b/probe": ("karpo-4b-probe.jsonl", "karpo 4B, probe"),
+           "karpo-4b/ft": ("karpo-4b-ft.json", "karpo 4B, fine-tuned"),
+           "qwen3-0.6b/ft": ("qwen3-0.6b-ft.json", "Qwen3-0.6B, trained on outcomes")}
 
 
 def sweep(sc, idx, D):
@@ -150,18 +156,19 @@ def run_one(opts):
         X[k + " +dataset"] = np.hstack([X[k], X["dataset"]])
     X["random"] = None  # a random score through the same cut
     folds = strat(np.arange(n), D, np.random.default_rng(CFG["seed"]), K)
+    Xf, extra = trained(D, folds, X)
     rows = {}
     for k, x in X.items():
         sc, routed, flags = np.zeros(n), {t: np.zeros(n, bool) for t in TARGETS}, {t: 0 for t in TARGETS}
         for f in range(K):
             te = np.flatnonzero(folds == f)
-            s, routes = fit_cut(x, D, np.flatnonzero(folds != f), te, CFG["seed"] + 1 + f)
+            s, routes = fit_cut(Xf[k][f] if k in Xf else x, D, np.flatnonzero(folds != f), te, CFG["seed"] + 1 + f)
             sc[te] = s[te]
             for t, (r, all_strong) in routes.items():
                 routed[t][te] = r[te]
                 flags[t] += all_strong
         idx = np.arange(n)
-        rows[k] = {**(describe(k) if k not in ("random",) else {"label": "Random", "family": "reference"}),
+        rows[k] = {**({"label": "Random", "family": "reference"} if k == "random" else extra.get(k) or describe(k)),
                    "targets": {str(t): {**at(routed[t], idx, D), "folds_all_strong": flags[t]} for t in TARGETS},
                    "grid": [list(v) for v in on_grid(sc, idx, D)]}
     oracle = (D["qs"] - D["qc"]) / np.maximum(D["cs"] - D["cc"], 1e-12)
@@ -183,13 +190,45 @@ def run_one(opts):
                            "unresolved" if v["regression_ci90"][0] <= t < v["regression_ci90"][1] else "ok")
         g = np.array([dr[k]["grid"][0] for dr in draws]), np.array([dr[k]["grid"][1] for dr in draws])
         rows[k]["grid_band"] = [np.nanpercentile(a, [5, 95], axis=0).tolist() for a in g]
-    base = [k for k in X if k != "random" and not k.endswith("+dataset")]
+    base = [k for k in X if k != "random" and not k.endswith("+dataset") and k not in TRAINED]  # the preregistered frontier
     fr = np.array([hull([dr[k]["grid"][0] for k in base]) for dr in draws])
     frontier_pt = hull([rows[k]["grid"][0] for k in base])
+    for k in Xf:
+        rows[k]["model_calibration"] = extra[k + "/cal"]  # the model's own P vs the label, outer test folds
     return {"n": n, "pair": opts.get("pair", CFG["pair"]), "excluded": list(opts["exclude"]),
             "n_strong_pass": int((D["qs"] == 1).sum()), "rows": rows, "grid": GRID.tolist(),
             "frontier": {"regression": frontier_pt.tolist(), "band": np.nanpercentile(fr, [5, 95], axis=0).tolist()},
             "always_cheap": at(np.zeros(n, bool), np.arange(n), D), "always_strong": at(np.ones(n, bool), np.arange(n), D)}
+
+
+def trained(D, folds, X):
+    """Add the trained rows whose files cover exactly this run's items. Returns per-fold features and row info."""
+    Xf, extra, ids = {}, {}, list(D["ids"])
+    for k, (fn, label) in TRAINED.items():
+        path = os.path.join(HERE, "features", fn)
+        if not (os.path.exists(path) or os.path.exists(path + ".gz")):
+            continue
+        if fn.endswith(".jsonl"):
+            got = {r["id"]: r["x"] for r in fit.jl(path)}
+            if not set(ids) <= set(got):
+                continue
+            X[k] = np.array([got[i] for i in ids], float)
+        else:
+            r = json.load(open(path))
+            if r["ids"] != ids:
+                continue
+            assert r["folds"] == folds.tolist(), f"{fn}: trained on other folds"
+            Z = np.array([r["models"][str(f)]["z"] for f in range(K)])  # fold model x item
+            Xf[k] = {f: Z[f][:, None] for f in range(K)}
+            oof = Z[folds, np.arange(len(ids))]
+            X[k] = oof[:, None]
+            p, yb, y = 1 / (1 + np.exp(-oof)), (1 - D["qc"]) * D["qs"] >= 0.5, (1 - D["qc"]) * D["qs"]
+            b = np.minimum((p * 10).astype(int), 9)
+            ece = sum(abs(p[b == j].mean() - y[b == j].mean()) * (b == j).mean() for j in range(10) if (b == j).any())
+            from sklearn.metrics import roc_auc_score
+            extra[k + "/cal"] = {"auc": float(roc_auc_score(yb, p)), "ece": float(ece)}
+        extra[k] = {"label": label, "family": "trained"}
+    return Xf, extra
 
 
 def table(res):

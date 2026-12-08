@@ -1,0 +1,431 @@
+{
+ "cascade": {
+  "n_strong_pass": 4351,
+  "net": 1.114227,
+  "regression": 0.0,
+  "saving": 0.16994,
+  "share": 0.719626
+ },
+ "n": 9095,
+ "pair": {
+  "cheap": "deepseek-v3.1-terminus",
+  "strong": "gpt-5"
+ },
+ "perfect_checker": {
+  "n_strong_pass": 4351,
+  "net": 1.031717,
+  "regression": 0.0,
+  "saving": 0.07415,
+  "share_escalated": 0.800599
+ },
+ "router": "sr",
+ "rows": {
+  "sr+karpo-4b": {
+   "checker_ece": 0.31986,
+   "checker_miss_rate_95": 0.440539,
+   "checker_miss_rate_99": 0.051608,
+   "escalates_all_99": false,
+   "family": "router + checker",
+   "grid": [
+    [
+     null,
+     null,
+     null,
+     null,
+     null,
+     null,
+     null,
+     null,
+     null,
+     null,
+     null,
+     null,
+     null,
+     null,
+     null,
+     null,
+     null,
+     null,
+     null,
+     null,
+     null,
+     null,
+     null,
+     null,
+     null,
+     null,
+     null,
+     null,
+     null,
+     null,
+     0.076764,
+     0.072397,
+     0.06872,
+     0.064583,
+     0.060676,
+     0.056769,
+     0.052402,
+     0.048954,
+     0.044128,
+     0.039991,
+     0.034015,
+     0.029648,
+     0.025052,
+     0.018616,
+     0.01425,
+     0.010572,
+     0.008504,
+     0.005516,
+     0.003218,
+     0.000689,
+     0.00023
+    ],
+    [
+     null,
+     null,
+     null,
+     null,
+     null,
+     null,
+     null,
+     null,
+     null,
+     null,
+     null,
+     null,
+     null,
+     null,
+     null,
+     null,
+     null,
+     null,
+     null,
+     null,
+     null,
+     null,
+     null,
+     null,
+     null,
+     null,
+     null,
+     null,
+     null,
+     null,
+     0.954953,
+     0.95909,
+     0.962308,
+     0.966215,
+     0.969662,
+     0.97288,
+     0.976557,
+     0.978626,
+     0.981843,
+     0.983222,
+     0.98621,
+     0.988738,
+     0.991037,
+     0.995403,
+     0.997932,
+     0.99954,
+     0.99954,
+     1.000919,
+     1.002298,
+     1.003677,
+     1.003677
+    ]
+   ],
+   "label": "Semantic Router + karpo 4B checker",
+   "n_cheap_fail_kept": 1337,
+   "targets": {
+    "0.001": {
+     "meets_target_share": 1.0,
+     "n_strong_pass": 4351,
+     "net": 1.0,
+     "net_ci90": [
+      1.0,
+      1.0
+     ],
+     "regression": 0.0,
+     "regression_ci90": [
+      0.0,
+      0.0
+     ],
+     "saving": -0.007024,
+     "saving_ci90": [
+      -0.007695,
+      -0.006114
+     ],
+     "share_escalated": 1.0,
+     "status": "not reached"
+    },
+    "0.01": {
+     "meets_target_share": 0.97,
+     "n_strong_pass": 4351,
+     "net": 1.001379,
+     "net_ci90": [
+      0.996259,
+      1.004476
+     ],
+     "regression": 0.004137,
+     "regression_ci90": [
+      0.000624,
+      0.009403
+     ],
+     "saving": 0.050508,
+     "saving_ci90": [
+      0.02282,
+      0.080312
+     ],
+     "share_escalated": 0.91018,
+     "status": "ok"
+    },
+    "0.05": {
+     "meets_target_share": 0.95,
+     "n_strong_pass": 4351,
+     "net": 0.98575,
+     "net_ci90": [
+      0.974767,
+      0.994959
+     ],
+     "regression": 0.036773,
+     "regression_ci90": [
+      0.024586,
+      0.049521
+     ],
+     "saving": 0.213379,
+     "saving_ci90": [
+      0.17118,
+      0.259108
+     ],
+     "share_escalated": 0.498204,
+     "status": "ok"
+    },
+    "0.1": {
+     "meets_target_share": 0.95,
+     "n_strong_pass": 4351,
+     "net": 0.950356,
+     "net_ci90": [
+      0.933807,
+      0.967414
+     ],
+     "regression": 0.081361,
+     "regression_ci90": [
+      0.063041,
+      0.099587
+     ],
+     "saving": 0.419587,
+     "saving_ci90": [
+      0.353787,
+      0.47274
+     ],
+     "share_escalated": 0.0,
+     "status": "ok"
+    }
+   }
+  },
+  "sr+otel-26b": {
+   "checker_ece": 0.367242,
+   "checker_miss_rate_95": 0.428571,
+   "checker_miss_rate_99": 0.065819,
+   "escalates_all_99": false,
+   "family": "router + checker",
+   "grid": [
+    [
+     null,
+     null,
+     null,
+     null,
+     null,
+     null,
+     null,
+     null,
+     null,
+     null,
+     null,
+     null,
+     null,
+     null,
+     null,
+     null,
+     null,
+     null,
+     null,
+     null,
+     null,
+     null,
+     null,
+     null,
+     null,
+     null,
+     null,
+     null,
+     null,
+     null,
+     0.076764,
+     0.074236,
+     0.070099,
+     0.065962,
+     0.061365,
+     0.056079,
+     0.052861,
+     0.049184,
+     0.044817,
+     0.04068,
+     0.036084,
+     0.031717,
+     0.02735,
+     0.023903,
+     0.020225,
+     0.016548,
+     0.01425,
+     0.010802,
+     0.006665,
+     0.003907,
+     0.001839
+    ],
+    [
+     null,
+     null,
+     null,
+     null,
+     null,
+     null,
+     null,
+     null,
+     null,
+     null,
+     null,
+     null,
+     null,
+     null,
+     null,
+     null,
+     null,
+     null,
+     null,
+     null,
+     null,
+     null,
+     null,
+     null,
+     null,
+     null,
+     null,
+     null,
+     null,
+     null,
+     0.954723,
+     0.956792,
+     0.960469,
+     0.964146,
+     0.968053,
+     0.97219,
+     0.974029,
+     0.976327,
+     0.979775,
+     0.982533,
+     0.98667,
+     0.989658,
+     0.992186,
+     0.994254,
+     0.996323,
+     0.998851,
+     1.00023,
+     1.002298,
+     1.003447,
+     1.003447,
+     1.003447
+    ]
+   ],
+   "label": "Semantic Router + OTel-Decision 26B checker",
+   "n_cheap_fail_kept": 1337,
+   "targets": {
+    "0.001": {
+     "meets_target_share": 1.0,
+     "n_strong_pass": 4351,
+     "net": 1.0,
+     "net_ci90": [
+      1.0,
+      1.0
+     ],
+     "regression": 0.0,
+     "regression_ci90": [
+      0.0,
+      0.0
+     ],
+     "saving": -0.007024,
+     "saving_ci90": [
+      -0.007695,
+      -0.006114
+     ],
+     "share_escalated": 1.0,
+     "status": "not reached"
+    },
+    "0.01": {
+     "meets_target_share": 0.965,
+     "n_strong_pass": 4351,
+     "net": 1.002068,
+     "net_ci90": [
+      0.996882,
+      1.004967
+     ],
+     "regression": 0.003447,
+     "regression_ci90": [
+      0.000629,
+      0.0089
+     ],
+     "saving": 0.018923,
+     "saving_ci90": [
+      -0.002877,
+      0.046553
+     ],
+     "share_escalated": 0.897605,
+     "status": "ok"
+    },
+    "0.05": {
+     "meets_target_share": 0.945,
+     "n_strong_pass": 4351,
+     "net": 0.985291,
+     "net_ci90": [
+      0.973387,
+      0.996182
+     ],
+     "regression": 0.037233,
+     "regression_ci90": [
+      0.02432,
+      0.050788
+     ],
+     "saving": 0.206077,
+     "saving_ci90": [
+      0.156436,
+      0.242366
+     ],
+     "share_escalated": 0.502994,
+     "status": "unresolved"
+    },
+    "0.1": {
+     "meets_target_share": 0.95,
+     "n_strong_pass": 4351,
+     "net": 0.950356,
+     "net_ci90": [
+      0.933807,
+      0.967414
+     ],
+     "regression": 0.081361,
+     "regression_ci90": [
+      0.063041,
+      0.099587
+     ],
+     "saving": 0.419587,
+     "saving_ci90": [
+      0.353787,
+      0.47274
+     ],
+     "share_escalated": 0.0,
+     "status": "ok"
+    }
+   }
+  }
+ },
+ "stage1_share_to_strong": 0.816383
+}

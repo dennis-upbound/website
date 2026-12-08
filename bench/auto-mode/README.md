@@ -6,11 +6,13 @@ It lives here while the post is in draft.
 
 - The public benchmark reruns from this folder with no other checkout:
   `fit.py` (test split), `cv.py` (nested cross-validation, the ranking),
-  `nines.py` (quality targets in nines), `threshold_transfer.py` and
+  `nines.py` (quality targets in nines), `cascade.py` (router plus checker),
+  `threshold_transfer.py` and
   `cpu_features.py` (prompt features, BGE, Semantic Router, bert-ft), with
   `config.yaml`, `splits.jsonl` (ids and prompt hashes), `data/` (labels, token
-  counts and prompts from LLMRouterBench) and `features/` (every router's stored
-  outputs). `results/` holds their outputs; `PAIR.md` and
+  counts and prompts from LLMRouterBench), `features/` (every router's stored
+  outputs, the karpo probe vectors and the trained Qwen3-0.6B's per-fold logits)
+  and `checker/` (each checker's P(correct) on the cheap model's answers). `results/` holds their outputs; `PAIR.md` and
   `PREREGISTRATION.md` record the pair and every change. `make verify` reruns
   them, checks byte-identical outputs and checks the post's numbers.
 - `recipes/` holds the ModelDeployments for the decision models: OTel and

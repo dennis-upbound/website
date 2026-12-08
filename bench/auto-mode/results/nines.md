@@ -54,6 +54,14 @@ Regression rate: of the items the strong model passes, the share the router fail
 | Random | 5.0% | 4.2% [1.2, 8.6] | 2.9% [0.6, 5.3] | 97.3% [95.2, 99.5] | 94% | unresolved |
 | Random | 1.0% | 0.0% [0.0, 0.0] | 0.0% [0.0, 0.0] | 100.0% [100.0, 100.0] | 100% | not reached |
 | Random | 0.1% | 0.0% [0.0, 0.0] | 0.0% [0.0, 0.0] | 100.0% [100.0, 100.0] | 100% | not resolvable |
+| karpo 4B, probe | 10.0% | 20.6% [12.0, 32.2] | 5.7% [3.2, 9.9] | 95.9% [91.2, 98.2] | 96% | ok |
+| karpo 4B, probe | 5.0% | 10.3% [3.1, 16.4] | 2.6% [0.5, 4.9] | 98.3% [95.9, 100.0] | 95% | ok |
+| karpo 4B, probe | 1.0% | 0.0% [0.0, 0.0] | 0.0% [0.0, 0.0] | 100.0% [100.0, 100.0] | 100% | not reached |
+| karpo 4B, probe | 0.1% | 0.0% [0.0, 0.0] | 0.0% [0.0, 0.0] | 100.0% [100.0, 100.0] | 100% | not resolvable |
+| Qwen3-0.6B, trained on outcomes | 10.0% | 12.9% [9.7, 21.1] | 5.5% [3.1, 10.6] | 96.9% [91.4, 99.5] | 90% | unresolved |
+| Qwen3-0.6B, trained on outcomes | 5.0% | 6.7% [3.5, 12.3] | 2.0% [0.5, 5.5] | 99.9% [96.3, 100.8] | 92% | unresolved |
+| Qwen3-0.6B, trained on outcomes | 1.0% | 0.0% [0.0, 0.0] | 0.0% [0.0, 0.0] | 100.0% [100.0, 100.0] | 100% | not reached |
+| Qwen3-0.6B, trained on outcomes | 0.1% | 0.0% [0.0, 0.0] | 0.0% [0.0, 0.0] | 100.0% [100.0, 100.0] | 100% | not resolvable |
 | Oracle | 10.0% | 60.9% | 0.0% | 104.8% | — | bound |
 | Oracle | 5.0% | 60.9% | 0.0% | 104.8% | — | bound |
 | Oracle | 1.0% | 60.9% | 0.0% | 104.8% | — | bound |
@@ -115,6 +123,10 @@ Regression rate: of the items the strong model passes, the share the router fail
 | Random | 5.0% | 8.7% [4.0, 20.6] | 2.4% [0.9, 5.3] | 98.1% [95.4, 99.3] | 92% | unresolved |
 | Random | 1.0% | 0.0% [0.0, 0.0] | 0.0% [0.0, 0.0] | 100.0% [100.0, 100.0] | 100% | not reached |
 | Random | 0.1% | 0.0% [0.0, 0.0] | 0.0% [0.0, 0.0] | 100.0% [100.0, 100.0] | 100% | not resolvable |
+| karpo 4B, probe | 10.0% | 32.6% [19.9, 50.1] | 7.2% [3.7, 10.8] | 93.8% [91.0, 97.3] | 90% | unresolved |
+| karpo 4B, probe | 5.0% | 15.2% [6.0, 25.2] | 3.2% [0.9, 5.6] | 97.4% [95.4, 99.8] | 92% | unresolved |
+| karpo 4B, probe | 1.0% | 0.0% [0.0, 0.0] | 0.0% [0.0, 0.0] | 100.0% [100.0, 100.0] | 100% | not reached |
+| karpo 4B, probe | 0.1% | 0.0% [0.0, 0.0] | 0.0% [0.0, 0.0] | 100.0% [100.0, 100.0] | 100% | not resolvable |
 | Oracle | 10.0% | 64.4% | 0.0% | 103.7% | — | bound |
 | Oracle | 5.0% | 64.4% | 0.0% | 103.7% | — | bound |
 | Oracle | 1.0% | 64.4% | 0.0% | 103.7% | — | bound |

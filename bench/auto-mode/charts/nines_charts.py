@@ -25,6 +25,7 @@ from plots import BAD, BG, GOOD, HEAD, INK, INK2, INK3, PCT, SMALL, TEXT, TITLE_
 SR_INK = "#9DB4C8"                # Semantic Router: light grey-blue, neither good nor bad
 # operating-point labels: (cost share, nines) in empty space; a thin leader runs to the dot when it isn't adjacent
 LABEL_AT = {"karpo-4b/nine": (0.56, 1.45), "sr": (0.62, 0.45), "random": (0.90, 0.55)}
+CHECKER_AT = (0.55, 10 ** -1.7)    # "router + checker" label, in data coordinates
 FLOOR = 1e-3                      # three nines; anything better is drawn at the floor
 SHOWN = ["karpo-4b/nine", "otel-26b/nine", "sr", "bge", "features", "dataset"]  # the post's routers
 TIPS = {}
@@ -56,8 +57,9 @@ def short_model(m):
     return m.replace("-Instruct", "")
 
 
-def pareto(run, out, name_):
-    """One message: karpo and Semantic Router against random, with each one's operating point at one nine."""
+def pareto(run, out, name_, checker=None):
+    """One message: karpo and Semantic Router against random, with each one's operating point at one nine; plus,
+    when the bench has it, the router + checker curve (results/checker.json), dashed."""
     grid = np.array(run["grid"])
     rows = run["rows"]
     clip = lambda a: np.clip(np.array(a, float), FLOOR, 1)
@@ -90,6 +92,15 @@ def pareto(run, out, name_):
         ax.annotate(f"{short} {pct(s['saving'])}", (x, y), xytext=(lx, 10 ** -ln_), textcoords="data",
                     fontsize=SMALL, color=INK, ha="center", va="center", zorder=6,
                     arrowprops=dict(arrowstyle="-", color=INK3, linewidth=0.8, shrinkA=4, shrinkB=4))
+    if checker and checker.get("rows"):
+        k, r = max(checker["rows"].items(), key=lambda kv: -np.nansum(np.array(kv[1]["grid"][0], float)))  # the lower curve
+        ln, = ax.step(grid, clip(r["grid"][0]), where="post", color=SR_INK, linewidth=2, linestyle=(0, (2, 2)), zorder=3)
+        tip(ln, f"{r['label']}: regression rate at each cost (escalating the answers the checker trusts least)")
+        g = np.array(r["grid"][0], float)
+        i = int(np.flatnonzero(np.nan_to_num(g, nan=1) <= 0.05)[0])  # where it first keeps 95%
+        ax.annotate("router + checker", (grid[i], max(g[i], FLOOR)), xytext=CHECKER_AT, textcoords="data", fontsize=SMALL,
+                    color=INK, ha="center", va="center", zorder=6,
+                    arrowprops=dict(arrowstyle="-", color=INK3, linewidth=0.8, shrinkA=4, shrinkB=4))
     for lab, a, off, ha in (("Always cheap", run["always_cheap"], (8, -10), "left"),
                             ("Oracle", rows["oracle"]["targets"]["0.1"], (10, -5), "left"),
                             ("Always strong", run["always_strong"], (-10, -14), "right")):
@@ -118,7 +129,7 @@ def pareto(run, out, name_):
                 w.writerow([name(k), c, r["grid"][0][i], band[0][i], band[1][i]])
 
 
-ROWS = ["karpo-4b/nine", "karpo-4b/probe", "karpo-4b/ft", "otel-26b/nine", "sr", "bge", "features", "dataset", "random"]
+ROWS = ["karpo-4b/nine", "karpo-4b/probe", "karpo-4b/ft", "qwen3-0.6b/ft", "otel-26b/nine", "sr", "bge", "features", "dataset", "random"]
 PAIRS = [("o", "1,598 items", -0.17), ("D", "9,095 items", 0.17)]  # marker, key label, row offset
 
 
@@ -154,7 +165,7 @@ def results(runs, out, name_):
             tip(dot, f"{name(k)}, {lab}: saving {pct(t['saving'])} ({pct(lo)} to {pct(hi)}), "
                      f"{'meets 90% kept' if ok else t['status']}")
             ax.text(hi + 0.012, i + dy, pct(t["saving"]), fontsize=SMALL - 1, color=INK2, va="center")
-    ax.set_yticks(range(n)); ax.set_yticklabels([name(k) for k in keys], color=INK, fontsize=TEXT)
+    ax.set_yticks(range(n)); ax.set_yticklabels([name(k).replace(", trained on", ",\ntrained on") for k in keys], color=INK, fontsize=TEXT)
     from matplotlib.lines import Line2D
     keyh = [Line2D([], [], marker=m, color="none", markerfacecolor=INK2, markeredgecolor=INK2, markersize=7) for m, _, _ in PAIRS]
     keyh += [Line2D([], [], marker="o", color="none", markerfacecolor=GOOD, markeredgecolor=GOOD, markersize=7),
@@ -165,9 +176,14 @@ def results(runs, out, name_):
     for run in runs:
         sr = run["rows"]["sr"]["targets"]["0.1"]["saving_ci90"]
         beats += [run["rows"][k]["targets"]["0.1"]["saving_ci90"][0] > sr[1] for k in ("karpo-4b/nine", "otel-26b/nine")]
-    title = ("Off the shelf, decision models don't beat Semantic Router" if not any(beats)
+    trained = [k for k in plots.TRAINED if any(k in run["rows"] for run in runs)]
+    tbeats = [run["rows"][k]["targets"]["0.1"]["saving_ci90"][0] > run["rows"]["sr"]["targets"]["0.1"]["saving_ci90"][1]
+              for run in runs for k in trained if k in run["rows"]]
+    title = ("Neither off-the-shelf nor trained decision models beat Semantic Router" if trained and not any(beats + tbeats)
+             else "Off the shelf, decision models don't beat Semantic Router" if not any(beats)
              else "Off the shelf, a decision model beats Semantic Router")
-    heading(fig, title, "Saving at 90% kept, with 90% intervals, on both benchmark pairs.", 1 - 0.2 / H)
+    heading(fig, title, "Saving at 90% kept, with 90% intervals, on both benchmark pairs.\n"
+            "Grey lines: the Oracle, the ceiling. It knows which items the cheap model passes.", 1 - 0.2 / H)
     save(fig, out, name_)
     with open(out / f"{name_}.csv", "w", newline="") as fh:
         w = csv.writer(fh)
@@ -189,7 +205,8 @@ def main():
     out.mkdir(parents=True, exist_ok=True)
     run = json.loads((b / "nines.json").read_text())["frozen pair"]
     big = b / "second-pair-n9095" / "nines.json"
-    pareto(run, out, "pareto")
+    chk = b / "checker.json"
+    pareto(run, out, "pareto", json.loads(chk.read_text()) if chk.exists() else None)
     results([run] + ([json.loads(big.read_text())["second pair"]] if big.exists() else []), out, "results")
     print("wrote pareto, results")
 

@@ -1,5 +1,7 @@
 router,pair,items,saving,saving_lo90,saving_hi90,regression,status
 karpo 4B,Qwen2.5-Coder-7B-Instruct to gpt-5-chat,1598,0.314798,0.190777,0.386314,0.068008,ok
+"karpo 4B, probe",Qwen2.5-Coder-7B-Instruct to gpt-5-chat,1598,0.205575,0.119976,0.321554,0.056513,ok
+"Qwen3-0.6B, trained on outcomes",Qwen2.5-Coder-7B-Instruct to gpt-5-chat,1598,0.12851,0.096776,0.211478,0.054598,unresolved
 OTel-Decision 26B,Qwen2.5-Coder-7B-Instruct to gpt-5-chat,1598,0.298151,0.187193,0.37981,0.066092,ok
 Semantic Router,Qwen2.5-Coder-7B-Instruct to gpt-5-chat,1598,0.257837,0.128312,0.327004,0.068966,unresolved
 BGE embedding,Qwen2.5-Coder-7B-Instruct to gpt-5-chat,1598,0.248142,0.136908,0.323389,0.068008,unresolved

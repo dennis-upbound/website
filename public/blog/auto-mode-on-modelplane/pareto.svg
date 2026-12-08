@@ -1804,6 +1804,34 @@ L 497.664 145.953104
 L 497.664 101.416367 
 " clip-path="url(#p89d435257a)" style="fill: none; stroke: #0aac23; stroke-width: 2; stroke-linecap: square"/>
    </g>
+   <g id="tip6"><title>Semantic Router + OTel-Decision 26B checker: regression rate at each cost (escalating the answers the checker trusts least)</title>
+    <path d="M 399.37536 276.347416 
+L 407.56608 276.347416 
+L 407.56608 275.04974 
+L 415.7568 275.04974 
+L 415.7568 270.896994 
+L 423.94752 270.896994 
+L 423.94752 267.881923 
+L 432.13824 267.881923 
+L 432.13824 262.024832 
+L 440.32896 262.024832 
+L 440.32896 258.272843 
+L 448.51968 258.272843 
+L 448.51968 253.057165 
+L 456.7104 253.057165 
+L 456.7104 243.085776 
+L 464.90112 243.085776 
+L 464.90112 233.672446 
+L 473.09184 233.672446 
+L 473.09184 219.125076 
+L 481.28256 219.125076 
+L 481.28256 200.757602 
+L 489.47328 200.757602 
+L 489.47328 158.07846 
+L 497.664 158.07846 
+L 497.664 101.416367 
+" clip-path="url(#p89d435257a)" style="fill: none; stroke-dasharray: 4,4; stroke-dashoffset: 0; stroke: #9db4c8; stroke-width: 2"/>
+   </g>
    <g id="text_14">
     <!-- Always cheap -->
     <g style="fill: #b0afcc" transform="translate(102.42953 387.473374) scale(0.105 -0.105)">
@@ -1957,7 +1985,7 @@ z
      <use xlink:href="#m35d165be37" x="368.742886" y="279.428578" style="fill: #0aac23; stroke: #001d2f; stroke-width: 1.5"/>
     </g>
    </g>
-   <g id="tip6"><title>Always cheap: cost 2%, regression 54.6%</title>
+   <g id="tip7"><title>Always cheap: cost 2%, regression 54.6%</title>
     <defs>
      <path id="m6c141f474d" d="M -0 4.472136 
 L 4.472136 0 
@@ -1970,12 +1998,12 @@ z
      <use xlink:href="#m6c141f474d" x="94.42953" y="367.301499" style="fill: #8b8aae; stroke: #001d2f; stroke-width: 1.2"/>
     </g>
    </g>
-   <g id="tip7"><title>Oracle: cost 39%, regression 0.0%</title>
+   <g id="tip8"><title>Oracle: cost 39%, regression 0.0%</title>
     <g>
      <use xlink:href="#m6c141f474d" x="248.327016" y="101.416367" style="fill: #8b8aae; stroke: #001d2f; stroke-width: 1.2"/>
     </g>
    </g>
-   <g id="tip8"><title>Always strong: cost 100%, regression 0.0%</title>
+   <g id="tip9"><title>Always strong: cost 100%, regression 0.0%</title>
     <g>
      <use xlink:href="#m6c141f474d" x="497.664" y="101.416367" style="fill: #8b8aae; stroke: #001d2f; stroke-width: 1.2"/>
     </g>
@@ -2223,8 +2251,51 @@ z
      <use xlink:href="#Inter-Regular-6d0" transform="translate(402.015625 0)"/>
     </g>
    </g>
+   <g id="patch_8">
+    <path d="M 346.11272 237.15973 
+Q 387.20508 249.037202 428.29744 260.914675 
+" style="fill: none; stroke: #8b8aae; stroke-width: 0.8; stroke-linecap: round"/>
+   </g>
+   <g id="text_20">
+    <!-- router + checker -->
+    <g style="fill: #ffffff" transform="translate(272.138152 231.516055) scale(0.105 -0.105)">
+     <defs>
+      <path id="Inter-Regular-5f2" d="M 1853 313 
+L 1853 1575 
+L 609 1575 
+L 609 2072 
+L 1853 2072 
+L 1853 3331 
+L 2381 3331 
+L 2381 2072 
+L 3625 2072 
+L 3625 1575 
+L 2381 1575 
+L 2381 313 
+L 1853 313 
+z
+" transform="scale(0.015625)"/>
+     </defs>
+     <use xlink:href="#Inter-Regular-354"/>
+     <use xlink:href="#Inter-Regular-316" transform="translate(35.984375 0)"/>
+     <use xlink:href="#Inter-Regular-393" transform="translate(95.953125 0)"/>
+     <use xlink:href="#Inter-Regular-379" transform="translate(155.078125 0)"/>
+     <use xlink:href="#Inter-Regular-266" transform="translate(186.828125 0)"/>
+     <use xlink:href="#Inter-Regular-354" transform="translate(245.125 0)"/>
+     <use xlink:href="#Inter-Regular-6f1" transform="translate(282.765625 0)"/>
+     <use xlink:href="#Inter-Regular-5f2" transform="translate(310.890625 0)"/>
+     <use xlink:href="#Inter-Regular-6f1" transform="translate(377.046875 0)"/>
+     <use xlink:href="#Inter-Regular-24a" transform="translate(405.171875 0)"/>
+     <use xlink:href="#Inter-Regular-29e" transform="translate(462.296875 0)"/>
+     <use xlink:href="#Inter-Regular-266" transform="translate(521.421875 0)"/>
+     <use xlink:href="#Inter-Regular-24a" transform="translate(579.71875 0)"/>
+     <use xlink:href="#Inter-Regular-2d7" transform="translate(636.84375 0)"/>
+     <use xlink:href="#Inter-Regular-266" transform="translate(689.484375 0)"/>
+     <use xlink:href="#Inter-Regular-354" transform="translate(747.78125 0)"/>
+    </g>
+   </g>
   </g>
-  <g id="text_20">
+  <g id="text_21">
    <!-- Decision models and Semantic Router save over 2x random at 90% kept -->
    <g style="fill: #ffffff" transform="translate(15.552 26.892) scale(0.135 -0.135)">
     <defs>
@@ -2911,7 +2982,7 @@ z
     <use xlink:href="#Outfit-Medium-6b" transform="translate(3109.203125 0)"/>
    </g>
   </g>
-  <g id="text_21">
+  <g id="text_22">
    <!-- No router keeps 99%. Up and to the left is better. -->
    <g style="fill: #b0afcc" transform="translate(15.552 48.907875) scale(0.105 -0.105)">
     <defs>

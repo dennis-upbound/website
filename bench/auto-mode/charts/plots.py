@@ -40,11 +40,15 @@ PCT = matplotlib.ticker.PercentFormatter(1.0, decimals=0)
 NAMES = {"karpo-4b": "karpo 4B", "otel-26b": "OTel-Decision 26B", "sr": "Semantic Router", "bge": "BGE embedding",
          "features": "Prompt features", "dataset": "Dataset only", "random": "Random", "oracle": "Oracle",
          "cascade": "Cascade, perfect verifier"}
+TRAINED = {"karpo-4b/probe": "karpo 4B, probe", "karpo-4b/ft": "karpo 4B, fine-tuned",
+           "qwen3-0.6b/ft": "Qwen3-0.6B, trained on outcomes"}  # trained rows (bench nines.py TRAINED)
 
 
 def name(k):
     """The post's name for a router id ("karpo-4b/nine", "sr +dataset", ...)."""
     plus = k.endswith(" +dataset")
+    if k in TRAINED:
+        return TRAINED[k]
     return NAMES[k.replace(" +dataset", "").split("/")[0]] + (" + dataset" if plus else "")
 
 

@@ -98,7 +98,8 @@ def table(res):
 
 
 STATUS = {"ok": "meets target", "unresolved": "unresolved", "not reached": "not reached", "not resolvable": "can't resolve"}
-SHOWN = ["karpo-4b/nine", "otel-26b/nine", "sr", "bge", "features", "dataset"]  # the post's routers
+SHOWN = ["karpo-4b/nine", "otel-26b/nine", "sr", "bge", "features", "dataset",
+         "karpo-4b/probe", "karpo-4b/ft", "qwen3-0.6b/ft"]  # the post's routers; trained rows when present
 
 
 def ci(v, lohi, d=0):
@@ -151,12 +152,39 @@ def ladder(pub):
             b = r["rows"][k]["targets"][t]
             best.append(cell(b) if b.get("status") in ("not reached", "not resolvable") else f"{plots.name(k)}, {cell(b)}")
         out.append("| " + " | ".join([label] + best + [cell(r["rows"][k]["targets"][t]) for k in ("random", "oracle") for r in runs]) + " |")
-    if all("cascade" in r["rows"] for r in runs):
+    if all("cascade" in r["rows"] for r in runs) and not pub.get("checker_scaled"):
         sv = [r["rows"]["cascade"]["targets"]["0.1"]["saving"] for r in runs]
         assert all(len({round(v["saving"], 6) for v in r["rows"]["cascade"]["targets"].values()}) == 1 for r in runs)
         out += ["", f"A cascade that tries the cheap model on every request, checks the answer with a perfect verifier and "
                 f"escalates on a failed check saves {' and '.join(f'{v:.0%}' for v in sv)} at every target, because it never "
                 f"regresses. We did not run it. It bounds what verification could buy."]
+    return "\n".join(out)
+
+
+def checker_table(pub):
+    """Router plus checker on the full-size pair: Semantic Router alone, with each checker, and the cascade that tries
+    cheap first with a perfect checker; then the checkers' calibration and misses."""
+    ch, nn = pub.get("checker_scaled"), pub.get("nines_scaled")
+    if not ch or not ch.get("rows"):
+        return ""
+    sr = nn["second pair"]["rows"]["sr"]["targets"]
+    cell = lambda s: (STATUS[s["status"]] if s.get("status") in ("not reached", "not resolvable") else
+                      f"{s['saving']:.0%}" + ("" if s.get("status") in (None, "ok") else f", {STATUS[s['status']]}"))
+    rows = sorted(ch["rows"].items())
+    who = lambda r: r["label"].split(" + ")[1].replace(" checker", "")
+    head = ["Target", "Semantic Router alone"] + [f"+ {who(r)} checker" for _, r in rows] + ["Cheap first, perfect checker"]
+    out = [f"On the full-size pair ({ch['n']:,} items), a checker reads each answer that Semantic Router leaves on the cheap "
+           "model and sends the request to the strong model when it doubts the answer. The last column tries the cheap model "
+           "on every request and escalates exactly its failures. It never regresses, so it saves the same at every target.", "",
+           "| " + " | ".join(head) + " |", "|" + "---|" * len(head)]
+    for t, label in (("0.1", "90% kept"), ("0.01", "99% kept"), ("0.001", "99.9% kept")):
+        out.append("| " + " | ".join([label, cell(sr[t])] + [cell(r["targets"][t]) for _, r in rows]
+                                     + [f"{ch['cascade']['saving']:.0%}"]) + " |")
+    ece = " and ".join(f"{r['checker_ece']:.2f} for {who(r)}" for _, r in rows)
+    miss = " and ".join(f"{r['checker_miss_rate_99']:.0%} ({who(r)})" for _, r in rows)
+    assert all(r["checker_ece"] > 0.1 for _, r in rows), "the calibration sentence says the checkers are not calibrated"
+    out += ["", f"Both checkers are poorly calibrated, with expected calibration error {ece}. At the 99%-kept threshold the "
+                f"checkers still accept {miss} of the cheap model's failures they see."]
     return "\n".join(out)
 
 
@@ -193,6 +221,9 @@ def main():
             pub["nines"] = json.loads((b / "nines.json").read_text())
         if (b / "second-pair-n9095" / "nines.json").exists():  # the second pair at full size (scale.py)
             pub["nines_scaled"] = json.loads((b / "second-pair-n9095" / "nines.json").read_text())
+        for key, f in (("checker", b / "checker.json"), ("checker_scaled", b / "second-pair-n9095" / "checker.json")):
+            if f.exists():  # router + checker (bench checker/cascade.py)
+                pub[key] = json.loads(f.read_text())
         pathlib.Path(a.public).write_text(json.dumps(pub, indent=1, sort_keys=True) + "\n")
     pub = plots.demo() if a.demo else json.load(open(a.public))
     if pub["meta"].get("illustrative") and "auto-mode-on-modelplane/index.mdx" in a.post:
@@ -205,11 +236,11 @@ def main():
     t = pathlib.Path(a.post).read_text()
     if pub.get("nines"):
         t = fill(t, "benchmark", benchmark(pub))
-        t = fill(t, "chart-curves", image("results", "Saving at 90% kept for each router on both benchmark pairs, 1,598 and 9,095 items, with 90% intervals, filled where the router meets the target, Random in red and the Oracle as a line per pair")
+        t = fill(t, "chart-curves", image("results", "Saving at 90% kept for each router on both benchmark pairs, 1,598 and 9,095 items, with 90% intervals, filled where the router meets the target, Random in red. A grey line per pair marks the Oracle, which knows which items the cheap model passes and sends only the rest to the strong model. It is the ceiling on saving.")
                  + "\n\n<details>\n<summary>Cost against quality curves</summary>\n\n"
                  + image("pareto", "Share of the strong model's passes kept, on a log scale, against cost for karpo 4B and Semantic Router with 90% bootstrap bands, and Random. Dots mark each line's point at 90% kept. Diamonds mark the reference points.")
                  + "\n\n</details>")
-        t = fill(t, "chart-saving", ladder(pub))
+        t = fill(t, "chart-saving", ladder(pub) + ("\n\n" + checker_table(pub) if pub.get("checker_scaled") else ""))
         t = fill(t, "table-public", nines_table(pub))
     else:
         t = fill(t, "benchmark", f"{m.get('n', m['n_test']):,} items. Cheap model: {m['cheap']}. Strong model: {m['strong']}.")

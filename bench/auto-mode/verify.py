@@ -4,8 +4,8 @@
 # ///
 """Check the post against the bench. `make verify` runs it.
 
-1. Rerun fit.py, cv.py, threshold_transfer.py and nines.py from this folder's code, config and
-   inputs (data/, features/) in a scratch copy, and require byte-identical outputs to results/.
+1. Rerun fit.py, cv.py, threshold_transfer.py, nines.py and cascade.py from this folder's code, config
+   and inputs (data/, features/, checker/) in a scratch copy, and require byte-identical outputs to results/.
    Render the nines charts twice and require complete, identical tables.
 2. Check every benchmark number the post states in prose against results/, and that every AUTO slot
    in the post is one fill.py or a hand edit fills and holds a result, not a placeholder.
@@ -22,7 +22,7 @@ POST = REPO / "content/blog/2026-12-07-auto-mode-on-modelplane/index.mdx"
 RES = HERE / "results"
 OUTPUTS = {"fit.py": ["results.json", "table.md"], "cv.py": ["cv.json", "cv.md"],
            "threshold_transfer.py": ["threshold-transfer.json", "threshold-transfer.md"],
-           "nines.py": ["nines.json", "nines.md"]}
+           "nines.py": ["nines.json", "nines.md"], "cascade.py": ["checker.json"]}
 fails, notes = [], []
 
 
@@ -38,7 +38,7 @@ def rerun():
     tmp = pathlib.Path(tempfile.mkdtemp())
     for f in ["config.yaml", "splits.jsonl", *OUTPUTS]:
         shutil.copy(HERE / f, tmp / f)
-    for d in ["data", "features"]:
+    for d in ["data", "features", "checker"]:
         shutil.copytree(HERE / d, tmp / d)
     (tmp / "results").mkdir()
     for script, files in OUTPUTS.items():
