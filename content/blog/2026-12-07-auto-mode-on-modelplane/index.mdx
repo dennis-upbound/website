@@ -98,8 +98,14 @@ cheap session over a frontier one (c), the cost of a session that escalates
 function is the expected cost, c + p·(e − c), and the frontier model is a row
 that costs exactly 1. So starting cheap pays only while the expected cost stays
 under 1. When an escalation costs the cheap attempt plus a full frontier run,
-that is p < 1 − c: a model at a third of the price can escalate up to two thirds
-of its sessions and still save.
+that is p < 1 − c.
+
+Take a headless CI run whose subagent sessions cost a third as much on the
+cheap model. If one subagent in ten escalates, they cost 43% of the frontier
+bill. At one in two they cost 83%. Past two in three, starting cheap costs more
+than starting on the frontier model, and the router starts them there. The rule
+doesn't apply to interactive sessions in v1, since the latency filter keeps them
+on the frontier model.
 
 Clients can bring their own cost function, an expression over the same rows.
 It only ranks rows already within the bound. The operator's policy for each objective is a floor: no
