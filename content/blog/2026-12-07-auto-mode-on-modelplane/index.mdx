@@ -505,13 +505,12 @@ Cost per request, the break-even request rate and the added latency: running.
 
 - **Leakage.** The decision models' training data is unpublished and may
   include these datasets.
-- **Stand-in pair.** The benchmark has bare requests, not subagent tasks. Its
+- **Stand-in pair.** The benchmark's
   cheap model passes just over a third as many items as gpt-5-chat, 24% to
   66%, a wider gap than we
   expect between MiMo and Opus.
 - **Short inputs.** CPU encoders see only a request's first 512 tokens.
-- **One pair.** Each router learns one model pair, so swapping a model means
-  refitting.
+- **One pair.** Swapping a model means refitting the router.
 
 ## Not built yet
 
@@ -539,11 +538,15 @@ Cost per request, the break-even request rate and the added latency: running.
 - [Arch-Router](https://arxiv.org/abs/2506.16655) maps requests to
   operator-written policies.
 - NVIDIA's
-  [LLM Router blueprint](https://developer.nvidia.com/blog/deploying-the-nvidia-ai-blueprint-for-cost-efficient-llm-routing/)
-  classified tasks and complexity, and is now part of NeMo Switchyard.
+  [LLM Router blueprint](https://developer.nvidia.com/blog/deploying-the-nvidia-ai-blueprint-for-cost-efficient-llm-routing/),
+  now in NeMo Switchyard, classified tasks and complexity.
 - [Conformal Arbitrage](https://arxiv.org/abs/2506.00911) and
   [routing to surrogates with safety guarantees](https://arxiv.org/abs/2603.14623)
   set a threshold that keeps bad outcomes under a budget.
+- Prior router benchmarks: [RouterBench](https://arxiv.org/abs/2403.12031),
+  [RouterArena](https://arxiv.org/abs/2510.00202) and a
+  [hybrid evaluation](https://arxiv.org/abs/2608.14641) of per-task against
+  per-session routing.
 
 ## Run it yourself
 
