@@ -17,7 +17,7 @@ draft: true
 {/* bench/auto-mode/charts/fill.py fills the benchmark slots from committed results. The headline, takes, e2e, agent and cost slots are written by hand from committed results. */}
 
 With auto mode, a caller sends `model: auto` and the platform picks a cheap
-model when it's good enough and a strong one when it isn't, as
+model when it's good enough and a frontier one when it isn't, as
 [Cursor](https://cursor.com/guides/model-routing),
 [OpenRouter](https://openrouter.ai/blog/announcements/model-router-benchmarks/),
 [Cloudflare](https://blog.cloudflare.com/auto-router/) and
@@ -27,7 +27,7 @@ of the tasks Opus solves.
 
 {/* AUTO:headline */}
 
-Keeping 90% of the tasks the strong model solves, our best routers get a little
+Keeping 90% of the tasks the frontier model solves, our best routers get a little
 over half of the possible saving. Random routing gets about a fifth. Off-the-shelf
 decision models do no better than a trained classifier, and training our own
 or stacking them adds only a little, so about a third of the saving is still out
@@ -44,7 +44,7 @@ saving, to 5%. SWE-bench Verified results are still coming in.
 
 ### Route `auto`
 
-We serve a cheap model and call a strong one, each a
+We serve a cheap model and call a frontier one, each a
 [ModelService](https://docs.modelplane.ai/models/model-service/) the
 [gateway routes](https://docs.modelplane.ai/models/routing/) by name. Our Claude
 Code sessions call both through its
@@ -260,9 +260,9 @@ only alongside, since tasks only MiMo solves would cancel out broken ones.
 Each router is fitted on requests where we know how both models did.
 
 - **Rank.** Requests are ranked by predicted regression risk per extra dollar:
-  the chance the cheap model fails where the strong one passes, over the strong
+  the chance the cheap model fails where the frontier one passes, over the frontier
   model's extra cost. Ranking by risk alone came close to random on cost,
-  because the strong model writes its longest answers where the cheap one
+  because the frontier model writes its longest answers where the cheap one
   fails.
 - **Threshold.** The cheapest whose 95% upper bound on regression rate, on
   validation data, meets the target
@@ -281,7 +281,7 @@ Each router is fitted on requests where we know how both models did.
 
 - **Random** sends a fixed share to the cheap model, tuned to the target. It's
   the floor, and [many routers do no better](https://arxiv.org/abs/2610.02762).
-- **Oracle** escalates only the requests the strong model passes and the cheap
+- **Oracle** escalates only the requests the frontier model passes and the cheap
   model fails. No real router can do better.
 
 Live, the proxy reruns a share of MiMo conversations on Opus and serves the
@@ -299,7 +299,7 @@ main pair's cheap model is the best-scoring open model in MiMo's price band
 whose answers the benchmark rarely cuts off.
 
 {/* AUTO:benchmark */}
-| Pair | Cheap model | Strong model | Items | Strong model passes |
+| Pair | Cheap model | Frontier model | Items | Frontier model passes |
 |---|---|---|---|---|
 | Main | Qwen2.5-Coder-7B-Instruct | gpt-5-chat | 1,598 | 1,044 |
 | Second, full-size | deepseek-v3.1-terminus | gpt-5 | 9,095 | 4,351 |
@@ -316,8 +316,8 @@ The quality targets leave out arenahard, whose labels are partial credit, which 
   fails, and agent traffic has no such label.
 - **Verdicts.** A router meets the target when the 90% interval on its held-out
   regression rate stays under it, and is unresolved when it crosses. Not
-  reached means only always strong met the target on validation, in every fold.
-- **Sample size.** With no breaks in n tasks the strong model solves, the 95%
+  reached means only always frontier met the target on validation, in every fold.
+- **Sample size.** With no breaks in n tasks the frontier model solves, the 95%
   upper bound on regression rate is about
   [3/n](https://en.wikipedia.org/wiki/Rule_of_three_(statistics)). So each
   extra nine needs 10× the tasks: 30 for 90% kept, 300 for 99% and 3,000 for
@@ -329,7 +329,7 @@ The quality targets leave out arenahard, whose labels are partial credit, which 
 <details>
 <summary>Cost against quality curves</summary>
 
-![Share of the strong model's passes kept, on a log scale, against cost for karpo 4B and Semantic Router with 90% bootstrap bands, and Random. Dots mark each line's point at 90% kept. Diamonds mark the reference points.](/blog/auto-mode-on-modelplane/pareto.svg)
+![Share of the frontier model's passes kept, on a log scale, against cost for karpo 4B and Semantic Router with 90% bootstrap bands, and Random. Dots mark each line's point at 90% kept. Diamonds mark the reference points.](/blog/auto-mode-on-modelplane/pareto.svg)
 
 </details>
 {/* /AUTO:chart-curves */}
@@ -350,7 +350,7 @@ An XGBoost model stacked on these signals saves 34% and 45% at 90% kept on the 1
 
 At 99% kept, a karpo 4B checker more than doubles Semantic Router's saving, to 5% from 2%. At 90% kept the saving doesn't change, and no router reaches 99.9%.
 
-On the full-size pair (9,095 items), the checker reads each answer that Semantic Router leaves on the cheap model and sends the request to the strong model when it doubts the answer. The last column tries the cheap model on every request and escalates exactly its failures, so it never regresses and saves the same at every target.
+On the full-size pair (9,095 items), the checker reads each answer that Semantic Router leaves on the cheap model and sends the request to the frontier model when it doubts the answer. The last column tries the cheap model on every request and escalates exactly its failures, so it never regresses and saves the same at every target.
 
 | Target | Semantic Router alone | + karpo 4B checker | + OTel-Decision 26B checker | Cheap first, perfect checker |
 |---|---|---|---|---|
@@ -365,7 +365,7 @@ Both checkers are poorly calibrated, with expected calibration error 0.32 for ka
 <details>
 <summary>More numbers, 1,598 items</summary>
 
-| Router | Regression rate (upper end of 90% interval) | Net quality vs strong (90% interval) | ROC AUC | Saving at 90% kept with the dataset added |
+| Router | Regression rate (upper end of 90% interval) | Net quality vs frontier (90% interval) | ROC AUC | Saving at 90% kept with the dataset added |
 |---|---|---|---|---|
 | Logistic stack | 7.4% (10.8%) | 94% (91% to 98%) |  |  |
 | XGBoost stack | 6.6% (9.9%) | 94% (91% to 97%) |  |  |
