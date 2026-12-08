@@ -208,10 +208,13 @@ that runs its own work, and tags its live sessions with it:
 ```yaml
 # auto-evals.yaml, in the tenant's namespace
 acme-ci:
-  package: acme_ci_eval             # the tenant's image: its dataset, its harness, its tests
-  task: acme_ci
-  match: x-auto-task                # live sessions carry x-auto-task: acme-ci/<sample id>
+  image: registry.acme.dev/acme-ci-eval:1.4   # an OCI image: the tenant's dataset, harness and tests
+  match: x-auto-task                          # live sessions carry x-auto-task: acme-ci/<sample id>
 ```
+
+The platform runs the image as a Kubernetes Job in the tenant's namespace. The
+Job gets the gateway URL, a model and sample IDs, and writes pass or fail per
+sample. The platform computes every bound from those labels.
 
 Certification then adds rows for that tenant, and a candidate starts cheap for
 it only while both the platform's row and the tenant's are within `maxLoss`. A
@@ -219,7 +222,7 @@ tenant eval can only tighten. An easy one buys nothing. The tenant sets its own
 `maxLoss` at or below the operator's and tightens it as its own rows narrow.
 The shadow check reruns its sessions under its own plugin, so drift is measured
 on its work. Its certification and shadow runs bill to it and run in its
-sandbox. v1 runs only platform plugins, and tenant evals come next.
+namespace. v1 runs only platform plugins, and tenant evals come next.
 
 ## Objectives
 
