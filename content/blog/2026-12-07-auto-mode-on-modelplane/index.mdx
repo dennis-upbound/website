@@ -84,7 +84,9 @@ The router sends the first user message, trimmed to its first 2,000 and last
 6,000 tokens, to a [decision model](/blog/decision-models-on-modelplane), here
 [OTel-2.0-Decision-26B](https://huggingface.co/farbodtavakkoli/OTel-2.0-Decision-26B-A4B-4bit)
 (OTel-Decision, unrelated to OpenTelemetry), asking whether it needs a frontier model or a small, fast one.
-If `frontier` gets 0.5 or more, the router picks Opus.
+If `frontier` gets 0.5 or more, the router picks Opus. That's the untrained
+demo setting. The SWE-bench `keep` settings use fitted thresholds, 0.84 and
+0.91.
 
 <details>
 <summary>The request the auto router sends</summary>
@@ -109,12 +111,8 @@ If `frontier` gets 0.5 or more, the router picks Opus.
 
 </details>
 
-One ModelService, `ml-team/decision`, serves every decision model. It holds the primary, a
-failover tier by ModelService priority and candidates at a small ModelService
-weight. Each model's adapter returns a yes/no probability per question, and the
-router uses the threshold of the model that answered. New decision models start
-in shadow, logged but unused, then move to a canary weight and promotion on their
-outcomes.
+Planned: one ModelService, `ml-team/decision`, serves every decision model,
+with failover, candidates and a shadow stage before each canary.
 
 ### Try it
 
@@ -224,11 +222,8 @@ Benchmarks count lost requests, but developers feel lost tasks.
 
 {/* AUTO:e2e-preliminary */}
 
-The main agent is always Opus, and only subagents are routed. On SWE-bench
-Verified so far (preliminary, 107 of 120 runs), `keep` at threshold 0.91 fails
-about 1 in 18 of the runs Opus solves, and solves about 1 in 27 of Opus's
-failures. Subagents on MiMo don't differ measurably in quality from Opus
-(paired p ≈ 0.5). The case rests on cost and time.
+The main agent is always Opus, and only subagents are routed, about one per run.
+Final regraded results are coming.
 
 {/* /AUTO:e2e-preliminary */}
 
@@ -244,7 +239,11 @@ on work Opus finishes in 2.
   a per-tenant budget that tightens the threshold, and each becomes a training
   label.
 
-Retrying the cheap model on a reasoning miss returns the same wrong answer.
+Retrying the cheap model rarely fixes a reasoning miss.
+
+{/* AUTO:retry-same */}
+{/* /AUTO:retry-same */}
+
 Every retry goes up to the frontier model and stays there. The exception is a
 transport error before any output, which gets one retry on the same model. A
 retried subagent needs session memory, or the router sends it cheap again.
@@ -299,6 +298,9 @@ We changed the model pair and the scoring after seeing test results, and the
 [preregistration](https://github.com/modelplaneai/website/tree/main/bench/auto-mode)
 records each change. Costs are list prices, with MiMo's stand-in at OpenRouter's
 price, not our GPU cost, and leave out cache reads and router and checker GPUs.
+LLMRouterBench counts each request alone, with no checks or retries, so it shows
+the worst case for misses. SWE-bench includes the Opus main loop, tests and
+retries.
 
 ### LLMRouterBench
 
@@ -379,10 +381,10 @@ Both checkers are poorly calibrated, with expected calibration error 0.32 for ka
 The lost tenth is hard to spot: on the full-size pair, every lost cheap answer
 is complete and plausible but wrong. HLE's expert questions and tau2's
 multi-step tool tasks account for two thirds of the loss, and SimpleQA, about half the
-benchmark, loses none. A checker catches 77 of 82 misses, but re-sending them
-costs most of the saving (87%). In auto mode the Opus main loop and the tests
-check subagent output, and [failure handling](#when-it-gets-it-wrong) covers
-unattended runs.
+benchmark, loses none. A checker, the benchmark's version of retrying a caught
+miss on the frontier model, catches 77 of 82 misses. Checking every answer costs
+most of the saving at 90% kept (87%), so the cheap checks are the ones an agent
+runs anyway: tests and the main loop.
 
 {/* AUTO:table-public */}
 <details>
@@ -445,6 +447,8 @@ Opus through Claude Code (Claude Code only, other harnesses untested).
   policy at two points on one dial: threshold 0.84 sends more to Opus, and
   threshold 0.91 is cheaper.
 - **Runs.** 60 tasks run twice (120 runs per arm), graded by their tests.
+- **Regrading.** Grading many containers in parallel under emulation produced
+  false failures, so every failure was regraded one container at a time.
 - **Noise floor.** Tasks Opus passes in one run and fails in the other set a
   floor under any measured regression rate.
 
