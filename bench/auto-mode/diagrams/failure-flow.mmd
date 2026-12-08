@@ -1,0 +1,6 @@
+flowchart TD
+  A[Route once per session] --> B[Serve every request]
+  B -- fails or stalls --> E[Escalate up, never down]
+  E --> B
+  B --> C[Check downstream]
+  C -- no check --> X[Unchecked work is the risk]

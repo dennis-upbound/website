@@ -10,7 +10,7 @@ uv run charts/concepts.py [--out DIR]     # default: results/
                (examples/answers.json), and the route each model picked in the smoke test (examples/smoke.json)
   waffle       the main pair's test requests (results/waffle.json, from the bench's waffle.py), each square 1% of
                what sending them all to the frontier model would cost, saved or still paid, three times: Random,
-               our best router and a perfect router at 90% kept
+               the best router and a perfect router at 90% kept
   lost         where the lost 10% sits by source benchmark on the 9,095-item pair, and what the checker catches
                (results/second-pair-n9095/lost.json, from the bench's lost.py)
 Each writes SVG, PNG and a CSV table view.
@@ -169,13 +169,13 @@ def waffle():
     a better router buys. Each square is 1% of what sending every test request to the frontier model would cost."""
     W_ = json.loads((HERE / "results" / "waffle.json").read_text())
     pair, P = W_["pair"], W_["panels"]
-    panels = [("random", "Random"), ("best", "Our best router"), ("perfect", "Perfect router")]
+    panels = [("random", "Random"), ("best", "Best router (XGBoost stack)"), ("perfect", "Perfect router")]
     side = 1.75  # inches per 10 x 10 panel
     fig, y, b0 = plots.page(1.6 + 3 * (side + 0.3) + 0.7,
-                        f"At the same loss, our best router saves about {round(P['best']['spend']['saving'] / P['random']['spend']['saving'])}"
+                        f"At the same loss, the best router saves about {round(P['best']['spend']['saving'] / P['random']['spend']['saving'])}"
                         "× what Random saves",
-                        "Each square is 1% of the bill for sending every test request to the frontier model. "
-                        "Random and our best router are tuned to keep 90% of the frontier model's wins.",
+                        "Share of the frontier-only bill saved. Each square is 1%. Random and the best router are "
+                        "tuned to keep 90% of the frontier model's wins.",
                         f"LLMRouterBench, {pair['cheap']} as the cheap model and {pair['strong']} as the frontier model, "
                         f"{W_['test_items']:,} test requests; routes from 5-fold cross-validation.")
     rows = []

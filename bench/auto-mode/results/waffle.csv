@@ -1,7 +1,7 @@
 panel,state,squares,saving,share_of_possible_saving,lost_tasks,frontier_model_passes
 Random,spend saved,11,0.108634,0.171746,13,207
 Random,spend still paid to the frontier model,89,0.108634,0.171746,13,207
-Our best router,spend saved,31,0.314435,0.497109,15,207
-Our best router,spend still paid to the frontier model,69,0.314435,0.497109,15,207
+Best router (XGBoost stack),spend saved,31,0.314435,0.497109,15,207
+Best router (XGBoost stack),spend still paid to the frontier model,69,0.314435,0.497109,15,207
 Perfect router,spend saved,63,0.632529,1.000000,0,207
 Perfect router,spend still paid to the frontier model,37,0.632529,1.000000,0,207

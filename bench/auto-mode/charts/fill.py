@@ -236,11 +236,9 @@ def results_alt(pub):
     mean = nines_charts.mean_shares(runs)
     best = max(mean, key=mean.get)
     rnd = sum(plots.shares(r, "random")[0] for r in runs) / len(runs)
-    return (f"Each router's saving at 90% kept, as a share of the bill for sending everything to the frontier model, "
-            f"on both benchmark pairs (1,598 and 9,095 requests), with 90% intervals and dashed lines where a perfect "
-            f"router would be. The best, {plots.name(best)}, saves {plots.most_of(mean[best])} what a perfect router "
-            f"saves, and random routing about {plots.fraction(rnd)} as much. Filled dots meet the target and hollow "
-            f"dots are unresolved.")
+    return (f"Each router's saving at 90% kept, as a share of the bill, on two benchmark pairs. The best, "
+            f"{plots.name(best)}, saves {plots.most_of(mean[best])} what a perfect router saves, and random routing "
+            f"about {plots.fraction(rnd)} as much.")
 
 
 def image(name, alt):

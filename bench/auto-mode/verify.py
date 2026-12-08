@@ -252,7 +252,7 @@ def concepts():
         panels = W["panels"]
         cells = {(r["panel"], r["state"]): r for r in csv.DictReader(open(RES / "waffle.csv"))}
         top = panels["perfect"]["spend"]["saving"]
-        for key, panel in (("random", "Random"), ("best", "Our best router"), ("perfect", "Perfect router")):
+        for key, panel in (("random", "Random"), ("best", "Best router (XGBoost stack)"), ("perfect", "Perfect router")):
             sp = panels[key]["spend"]
             saved = max(sp["saving"], 0.0)  # largest remainder of saved and paid spend, recomputed here
             q = {"saved": 100 * saved, "paid": 100 * (1 - saved)}
@@ -269,7 +269,7 @@ def concepts():
         pub = REPO / "public/blog/auto-mode-on-modelplane"
         check(s3[0] < s3[1] < s3[2] and panels["perfect"]["spend"]["lost"] == 0
               and all((pub / f"waffle.{x}").read_bytes() == (RES / f"waffle.{x}").read_bytes() for x in ("svg", "png")),
-              "waffle: spend saved rises from Random to our best router to the perfect router, which loses none; "
+              "waffle: spend saved rises from Random to the best router to the perfect router, which loses none; "
               "the copy in public/ is the one in results/")
     lost_check(d)
 
