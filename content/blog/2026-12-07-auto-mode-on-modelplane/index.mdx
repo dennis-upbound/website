@@ -86,20 +86,25 @@ headless:                     # CI, batch, long-horizon agents: nobody is waitin
 ```
 
 `maxLoss` is a 95% upper bound on the share of frontier-solved tasks auto mode
-fails. `interactive` also keeps the frontier model's latency, so until a cheap
-model certifies for it, interactive work stays on the frontier model.
+fails. The platform certifies each policy's dial, and a tenant can only make
+it stricter. `interactive` also keeps the frontier model's latency, so until a
+cheap model certifies for it, interactive work stays on the frontier model.
+`headless` is billed at a discount, so work nobody waits on costs less when
+it says so.
 
 ### Routing a session
 
-The router decides once per session and pins the choice, so later turns skip
-the decision. Each subagent is its own session with its own decision, so a
+An `interactive` session is decided once and pinned, because someone is
+waiting and a switch mid-session is a hidden retry. A `headless` session starts
+on the cheap model and escalates if it struggles, because nobody waits and a
+cheap first attempt costs only tokens. Each subagent is its own session with its own decision, so a
 search subagent can run cheap while the main loop stays on the frontier model.
 A pin only ever moves up. Modelplane's session affinity
 ([modelplane#722](https://github.com/modelplaneai/modelplane/issues/722))
 places each session where its prompt cache is, and the model pin follows the
 same session.
 
-![How auto mode routes a session: decide once, pin, serve, escalate up only.](/blog/auto-mode-on-modelplane/session-flow.svg)
+![How auto mode routes an interactive session: decide once, pin, serve, escalate up only.](/blog/auto-mode-on-modelplane/session-flow.svg)
 
 To decide, the router drops the candidates too slow for the policy, asks a
 decision model for each one's chance of passing, and lets the cost function
@@ -206,9 +211,9 @@ team-ci:
   match: x-auto-task
 ```
 
-- **Certification.** An offline job runs a plugin's samples under auto mode and
-  under the frontier model alone, and certifies each policy's thresholds per
-  tenant against `maxLoss`.
+- **Certification.** An offline job runs the platform's shared plugins under
+  auto mode and under the frontier model alone, and certifies each policy's
+  thresholds against `maxLoss`. A tenant's own plugins can only tighten them.
 - **Shadow check.** A sample of eval-tagged cheap sessions reruns on the
   frontier model, and the policy recertifies when its loss drifts. Untagged
   traffic is watched for drift.

@@ -19,7 +19,7 @@
 #            link targets removed), `find` the text or texts it comes from in `source`
 # Slots fill.py writes (filled_slots) trace through fill.py to results/ and are left out here.
 
-proto_rev: 9443d7b  # the prototype commit the post follows; a resync bumps it
+proto_rev: 2d2f936  # the prototype commit the post follows; a resync bumps it
 
 filled_slots: [benchmark, chart-curves, chart-saving, table-public, chart-asking]
 
@@ -136,6 +136,12 @@ omitted:  # design-doc sections the post leaves out on purpose: how it's built, 
 
 omitted_parts:  # parts of used sections the post leaves out on purpose (not checked; for reviewers)
   - "Modes and latency: the objective header rules, the frozen baseline, admission and the stress cases"
+  - "Configuration: minSaving and the other fields beyond the presets and maxLoss"
+  - "Modes and latency: headless pricing mechanics, the interactive quota per key, committed-load admission"
+  - "Sessions and affinity: the HMAC session key, pin expiry and re-decision points"
+  - "The steps: the cost formula, minSaving, escalation triggers, fail-safe and spend-cap mechanics"
+  - "Certification: scorer agreement, the threshold artifact's keys and recertification triggers"
+  - "How it learns: the decision model running always on as an observer, exploration and off-policy evaluation"
 
 names:
   - {post: "Claude Opus 5.5", source: "proto:e2e/PREREG.md", find: "(`claude-opus-5-5`)"}
