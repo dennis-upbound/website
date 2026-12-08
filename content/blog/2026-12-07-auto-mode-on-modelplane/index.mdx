@@ -68,10 +68,11 @@ opts in with a header, the gateway treats any request it recognizes as
 a subagent, a conversation without the Task tool inside a session, as `auto`,
 whatever model it names.
 
-The router picks a model on a conversation's first request and pins the
-conversation to it, keyed on how the conversation starts, the caller and the
-session id. A subagent sends its session's id but starts with its own system
-prompt and a smaller tool set, so it gets its own pin, model and prompt cache. Replicas agree on pins without shared state
+The unit of routing is a session. Each new conversation, main loop or
+subagent, goes to the cheapest model the policy accepts, stays pinned there and
+only escalates. Today only subagents are routed. The pin key is how the
+conversation starts, the caller and the session id, so a subagent, with its own
+system prompt and smaller tool set, gets its own pin. Replicas agree on pins without shared state
 because the decision model runs in vLLM's
 [batch invariance](https://docs.vllm.ai/en/stable/features/batch_invariance/)
 mode: 200 SWE-bench Verified tasks got the same answers scored alone and 32 at
@@ -196,7 +197,6 @@ Routing splits into layers that change independently.
 
 - **Estimators.** The decision models, behind one contract and listed in a
   [registry](https://github.com/modelplaneai/website/tree/main/bench/auto-mode/decision_models.yaml).
-  A new decision model changes estimates only.
 - **Calibrator.** The stack plus history turns their answers into a chance of
   success for each candidate model.
 - **Policy.** The router picks the candidate with the lowest expected cost. A
@@ -479,11 +479,9 @@ Cost per request, the break-even request rate and the added latency: running.
   subagent ignores it, so name the subagent type in prompts you control.
 - **Check `via`.** Each response records its model in `via`. Check that
   the cheap model served subagents before trusting savings.
-- **Pinning.** Switching models mid-conversation discards the prompt cache, and
-  most of an ongoing conversation's input is cache reads, which Opus bills at a
-  twentieth of the fresh price ($0.20 against $4 per million tokens). So auto
-  mode suits short subagents more than long sessions. Keeping a conversation on
-  the replica with its cache needs
+- **Pinning.** Switching models mid-conversation discards the prompt cache,
+  which Opus bills at a twentieth of the fresh price ($0.20 against $4 per
+  million tokens). Keeping a conversation on its cache's replica needs
   [session affinity](https://github.com/modelplaneai/modelplane/issues/693) in
   Modelplane.
 - **Fallbacks.** A conversation too long for MiMo goes to Opus, even midway. So
@@ -496,8 +494,7 @@ Cost per request, the break-even request rate and the added latency: running.
 - **Other harnesses.** Any harness that sets a base URL and model name can use
   `model: auto`. It saves most where the harness has a cheap role to route,
   like Aider's [weak and editor models](https://aider.chat/docs/config/options.html)
-  or OpenCode's [per-agent models](https://opencode.ai/docs/agents/). We've
-  measured only Claude Code.
+  or OpenCode's [per-agent models](https://opencode.ai/docs/agents/).
 
 ## Caveats
 
@@ -513,12 +510,14 @@ Cost per request, the break-even request rate and the added latency: running.
 
 ## Not built yet
 
-- Gateway-side subagent detection, opt-in by header.
+- Routing every new session, including the main loop.
+- Steering the harness to delegate more work into subagents, measured by their
+  share of tokens with the pass rate held.
+- Header opt-ins for subagent detection and for picking the policy.
 - The `ml-team/decision` ModelService, its adapters, shadow and canary.
 - The calibrator, and wiring the policy into the router: it's built and tested
   offline only.
 - The stuck guard, sticky escalation and the quality error budget.
-- Picking the policy by header or harness setting.
 - Session affinity in Modelplane.
 - The router in the fleet gateway, once the gateway can route decision models,
   with the fallback cap as an [Agent Router](https://theagentrouter.ai/) quota.
