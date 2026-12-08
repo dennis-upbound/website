@@ -50,6 +50,18 @@ Regression rate: of the items the strong model passes, the share the router fail
 | Prompt features + dataset | 5.0% | 10.8% [3.4, 17.3] | 2.8% [0.5, 4.8] | 97.5% [95.7, 99.5] | 96% | ok |
 | Prompt features + dataset | 1.0% | 0.0% [0.0, 0.0] | 0.0% [0.0, 0.0] | 100.0% [100.0, 100.0] | 100% | not reached |
 | Prompt features + dataset | 0.1% | 0.0% [0.0, 0.0] | 0.0% [0.0, 0.0] | 100.0% [100.0, 100.0] | 100% | not resolvable |
+| XGBoost stack | 10.0% | 33.3% [20.7, 42.1] | 5.8% [3.2, 10.0] | 95.3% [91.3, 97.2] | 94% | unresolved |
+| XGBoost stack | 5.0% | 17.2% [6.5, 23.6] | 2.5% [0.5, 4.5] | 97.7% [95.6, 99.5] | 96% | ok |
+| XGBoost stack | 1.0% | 0.0% [0.0, 0.0] | 0.0% [0.0, 0.0] | 100.0% [100.0, 100.0] | 100% | not reached |
+| XGBoost stack | 0.1% | 0.0% [0.0, 0.0] | 0.0% [0.0, 0.0] | 100.0% [100.0, 100.0] | 100% | not resolvable |
+| XGBoost stack, no decision models | 10.0% | 27.5% [16.0, 33.2] | 7.2% [3.6, 9.5] | 93.4% [91.5, 96.7] | 96% | ok |
+| XGBoost stack, no decision models | 5.0% | 9.4% [3.9, 17.6] | 1.9% [0.7, 4.2] | 98.2% [95.9, 99.4] | 98% | ok |
+| XGBoost stack, no decision models | 1.0% | 0.0% [0.0, 0.0] | 0.0% [0.0, 0.0] | 100.0% [100.0, 100.0] | 100% | not reached |
+| XGBoost stack, no decision models | 0.1% | 0.0% [0.0, 0.0] | 0.0% [0.0, 0.0] | 100.0% [100.0, 100.0] | 100% | not resolvable |
+| Logistic stack | 10.0% | 34.3% [19.1, 42.3] | 6.8% [3.2, 10.6] | 94.5% [91.2, 97.7] | 92% | unresolved |
+| Logistic stack | 5.0% | 14.3% [6.4, 24.9] | 1.9% [0.5, 5.3] | 98.7% [95.0, 99.7] | 92% | unresolved |
+| Logistic stack | 1.0% | 0.0% [0.0, 0.0] | 0.0% [0.0, 0.0] | 100.0% [100.0, 100.0] | 100% | not reached |
+| Logistic stack | 0.1% | 0.0% [0.0, 0.0] | 0.0% [0.0, 0.0] | 100.0% [100.0, 100.0] | 100% | not resolvable |
 | Random | 10.0% | 11.7% [5.5, 18.3] | 7.2% [3.2, 10.5] | 93.3% [90.2, 97.2] | 92% | unresolved |
 | Random | 5.0% | 4.2% [1.2, 8.6] | 2.9% [0.6, 5.3] | 97.3% [95.2, 99.5] | 94% | unresolved |
 | Random | 1.0% | 0.0% [0.0, 0.0] | 0.0% [0.0, 0.0] | 100.0% [100.0, 100.0] | 100% | not reached |
@@ -119,6 +131,18 @@ Regression rate: of the items the strong model passes, the share the router fail
 | Prompt features + dataset | 5.0% | 15.1% [2.9, 26.8] | 3.3% [0.7, 5.1] | 97.4% [95.5, 99.6] | 93% | unresolved |
 | Prompt features + dataset | 1.0% | 0.0% [0.0, 0.0] | 0.0% [0.0, 0.0] | 100.0% [100.0, 100.0] | 100% | not reached |
 | Prompt features + dataset | 0.1% | 0.0% [0.0, 0.0] | 0.0% [0.0, 0.0] | 100.0% [100.0, 100.0] | 100% | not resolvable |
+| XGBoost stack | 10.0% | 44.7% [27.3, 55.9] | 7.3% [3.8, 11.2] | 94.1% [90.0, 97.1] | 89% | unresolved |
+| XGBoost stack | 5.0% | 19.3% [7.3, 31.1] | 2.5% [0.7, 5.2] | 98.0% [95.3, 99.5] | 93% | unresolved |
+| XGBoost stack | 1.0% | 0.0% [0.0, 0.0] | 0.0% [0.0, 0.0] | 100.0% [100.0, 100.0] | 100% | not reached |
+| XGBoost stack | 0.1% | 0.0% [0.0, 0.0] | 0.0% [0.0, 0.0] | 100.0% [100.0, 100.0] | 100% | not resolvable |
+| XGBoost stack, no decision models | 10.0% | 40.4% [20.6, 49.1] | 8.1% [3.7, 10.9] | 93.4% [90.6, 97.2] | 93% | unresolved |
+| XGBoost stack, no decision models | 5.0% | 13.8% [4.3, 23.9] | 2.9% [0.9, 4.9] | 97.7% [95.8, 99.6] | 96% | ok |
+| XGBoost stack, no decision models | 1.0% | 0.0% [0.0, 0.0] | 0.0% [0.0, 0.0] | 100.0% [100.0, 100.0] | 100% | not reached |
+| XGBoost stack, no decision models | 0.1% | 0.0% [0.0, 0.0] | 0.0% [0.0, 0.0] | 100.0% [100.0, 100.0] | 100% | not resolvable |
+| Logistic stack | 10.0% | 48.3% [25.7, 57.8] | 8.2% [3.5, 10.4] | 93.0% [90.8, 97.4] | 91% | unresolved |
+| Logistic stack | 5.0% | 24.8% [7.3, 34.7] | 3.6% [0.7, 6.1] | 97.1% [94.8, 99.4] | 90% | unresolved |
+| Logistic stack | 1.0% | 0.0% [0.0, 0.0] | 0.0% [0.0, 0.0] | 100.0% [100.0, 100.0] | 100% | not reached |
+| Logistic stack | 0.1% | 0.0% [0.0, 0.0] | 0.0% [0.0, 0.0] | 100.0% [100.0, 100.0] | 100% | not resolvable |
 | Random | 10.0% | 31.2% [15.9, 40.7] | 7.5% [3.6, 10.0] | 94.1% [91.1, 97.3] | 95% | ok |
 | Random | 5.0% | 8.7% [4.0, 20.6] | 2.4% [0.9, 5.3] | 98.1% [95.4, 99.3] | 92% | unresolved |
 | Random | 1.0% | 0.0% [0.0, 0.0] | 0.0% [0.0, 0.0] | 100.0% [100.0, 100.0] | 100% | not reached |

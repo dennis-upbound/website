@@ -36,7 +36,7 @@ def rerun():
     """Rerun the bench from this folder's code and inputs in a scratch copy; outputs must match results/."""
     import shutil, tempfile
     tmp = pathlib.Path(tempfile.mkdtemp())
-    for f in ["config.yaml", "splits.jsonl", *OUTPUTS]:
+    for f in ["config.yaml", "splits.jsonl", "stack.py", *OUTPUTS]:
         shutil.copy(HERE / f, tmp / f)
     for d in ["data", "features", "checker"]:
         shutil.copytree(HERE / d, tmp / d)
@@ -94,10 +94,34 @@ def claims():
     for k, ms in tt.items():
         check(ms["quantile"]["directions"] == 20 and ("raw" in ms) == k.endswith("/nine"),
               f"threshold transfer for {k}: 20 cross-dataset directions, raw cut only for decision models")
+    stacked()
     for k, r in nines["rows"].items():
         for t, v in r["targets"].items():
             if "status" in v:
                 check(v["status"] != "ok" or v["n_strong_pass"] >= 3 / float(t), f"nines: {k} at {t} shows only what its sample resolves")
+
+
+def stacked():
+    """The stacked rows (bench stack.py): on both pairs, with ECE and XGBoost gain shares; the learning curve."""
+    runs = {"1,598": json.loads((RES / "nines.json").read_text())["frozen pair"]}
+    big = RES / "second-pair-n9095" / "nines.json"
+    if big.exists():
+        runs["9,095"] = json.loads(big.read_text())["second pair"]
+    for n, r in runs.items():
+        for k in ("stack/xgb", "stack/xgb-nodm", "stack/logreg"):
+            v = r["rows"].get(k, {})
+            imp = v.get("importance_gain")
+            check("ece" in v.get("model_calibration", {}) and all("status" in v["targets"][t] for t in ("0.1", "0.01"))
+                  and (k == "stack/logreg" or (imp and abs(sum(imp.values()) - 1) < 1e-3
+                                               and (k == "stack/xgb") == ("karpo" in imp and "otel" in imp))),
+                  f"stacked row {k} on {n} items: statuses, ECE and gain shares")
+    lc = RES / "second-pair-n9095" / "learning-curve.json"
+    if lc.exists() and big.exists():
+        c, sr = json.loads(lc.read_text()), runs["9,095"]["rows"]["sr"]["targets"]["0.1"]
+        fr = {k: sorted({p["frac"] for p in v["points"]}) for k, v in c["rows"].items()}
+        check(c["n"] == runs["9,095"]["n"] and all(f == [0.1, 0.25, 0.5, 1.0] for f in fr.values())
+              and c["sr"]["saving"] == sr["saving"] and (RES / "second-pair-n9095" / "learning-curve.svg").exists(),
+              "learning curve: 4 sizes per XGBoost row, Semantic Router reference from nines, chart present")
 
 
 FILLED = {"benchmark", "chart-curves", "chart-saving", "table-public", "chart-asking", "chart-agent", "table-agent"}  # fill.py

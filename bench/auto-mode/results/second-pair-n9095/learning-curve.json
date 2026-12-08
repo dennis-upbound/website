@@ -1,0 +1,328 @@
+{
+ "n": 9095,
+ "pair": {
+  "cheap": "deepseek-v3.1-terminus",
+  "strong": "gpt-5"
+ },
+ "rows": {
+  "stack/xgb": {
+   "label": "XGBoost stack",
+   "points": [
+    {
+     "fit_items": 549,
+     "frac": 0.1,
+     "regression": 0.083889,
+     "regression_ci90": [
+      0.077734,
+      0.090422
+     ],
+     "saving": 0.425767,
+     "saving_ci90": [
+      0.412656,
+      0.440317
+     ],
+     "seed": 0
+    },
+    {
+     "fit_items": 549,
+     "frac": 0.1,
+     "regression": 0.084119,
+     "regression_ci90": [
+      0.078172,
+      0.090522
+     ],
+     "saving": 0.428784,
+     "saving_ci90": [
+      0.415403,
+      0.443508
+     ],
+     "seed": 1
+    },
+    {
+     "fit_items": 549,
+     "frac": 0.1,
+     "regression": 0.075385,
+     "regression_ci90": [
+      0.06944,
+      0.081336
+     ],
+     "saving": 0.401081,
+     "saving_ci90": [
+      0.387291,
+      0.415286
+     ],
+     "seed": 2
+    },
+    {
+     "fit_items": 1366,
+     "frac": 0.25,
+     "regression": 0.079062,
+     "regression_ci90": [
+      0.073413,
+      0.085231
+     ],
+     "saving": 0.438184,
+     "saving_ci90": [
+      0.424745,
+      0.452622
+     ],
+     "seed": 0
+    },
+    {
+     "fit_items": 1366,
+     "frac": 0.25,
+     "regression": 0.083889,
+     "regression_ci90": [
+      0.077866,
+      0.090313
+     ],
+     "saving": 0.443288,
+     "saving_ci90": [
+      0.429687,
+      0.457016
+     ],
+     "seed": 1
+    },
+    {
+     "fit_items": 1366,
+     "frac": 0.25,
+     "regression": 0.076534,
+     "regression_ci90": [
+      0.070517,
+      0.082567
+     ],
+     "saving": 0.419525,
+     "saving_ci90": [
+      0.406182,
+      0.434377
+     ],
+     "seed": 2
+    },
+    {
+     "fit_items": 2728,
+     "frac": 0.5,
+     "regression": 0.08159,
+     "regression_ci90": [
+      0.075431,
+      0.087734
+     ],
+     "saving": 0.458708,
+     "saving_ci90": [
+      0.445668,
+      0.471929
+     ],
+     "seed": 0
+    },
+    {
+     "fit_items": 2728,
+     "frac": 0.5,
+     "regression": 0.075385,
+     "regression_ci90": [
+      0.069469,
+      0.081769
+     ],
+     "saving": 0.433521,
+     "saving_ci90": [
+      0.419616,
+      0.447477
+     ],
+     "seed": 1
+    },
+    {
+     "fit_items": 2728,
+     "frac": 0.5,
+     "regression": 0.077453,
+     "regression_ci90": [
+      0.071525,
+      0.083845
+     ],
+     "saving": 0.432347,
+     "saving_ci90": [
+      0.418894,
+      0.446643
+     ],
+     "seed": 2
+    },
+    {
+     "fit_items": 5454,
+     "frac": 1.0,
+     "regression": 0.078832,
+     "regression_ci90": [
+      0.072725,
+      0.085407
+     ],
+     "saving": 0.438092,
+     "saving_ci90": [
+      0.424567,
+      0.452297
+     ],
+     "seed": 0
+    }
+   ]
+  },
+  "stack/xgb-nodm": {
+   "label": "XGBoost stack, no decision models",
+   "points": [
+    {
+     "fit_items": 549,
+     "frac": 0.1,
+     "regression": 0.08205,
+     "regression_ci90": [
+      0.076158,
+      0.088279
+     ],
+     "saving": 0.396635,
+     "saving_ci90": [
+      0.38462,
+      0.411095
+     ],
+     "seed": 0
+    },
+    {
+     "fit_items": 549,
+     "frac": 0.1,
+     "regression": 0.086647,
+     "regression_ci90": [
+      0.080561,
+      0.09286
+     ],
+     "saving": 0.399166,
+     "saving_ci90": [
+      0.386553,
+      0.412687
+     ],
+     "seed": 1
+    },
+    {
+     "fit_items": 549,
+     "frac": 0.1,
+     "regression": 0.079752,
+     "regression_ci90": [
+      0.074018,
+      0.0858
+     ],
+     "saving": 0.380433,
+     "saving_ci90": [
+      0.367829,
+      0.394494
+     ],
+     "seed": 2
+    },
+    {
+     "fit_items": 1366,
+     "frac": 0.25,
+     "regression": 0.08159,
+     "regression_ci90": [
+      0.075504,
+      0.087778
+     ],
+     "saving": 0.417769,
+     "saving_ci90": [
+      0.404096,
+      0.431645
+     ],
+     "seed": 0
+    },
+    {
+     "fit_items": 1366,
+     "frac": 0.25,
+     "regression": 0.085038,
+     "regression_ci90": [
+      0.078681,
+      0.09116
+     ],
+     "saving": 0.406242,
+     "saving_ci90": [
+      0.392572,
+      0.420269
+     ],
+     "seed": 1
+    },
+    {
+     "fit_items": 1366,
+     "frac": 0.25,
+     "regression": 0.076994,
+     "regression_ci90": [
+      0.071099,
+      0.082764
+     ],
+     "saving": 0.377398,
+     "saving_ci90": [
+      0.364948,
+      0.391059
+     ],
+     "seed": 2
+    },
+    {
+     "fit_items": 2728,
+     "frac": 0.5,
+     "regression": 0.082969,
+     "regression_ci90": [
+      0.077112,
+      0.089333
+     ],
+     "saving": 0.435962,
+     "saving_ci90": [
+      0.422722,
+      0.450374
+     ],
+     "seed": 0
+    },
+    {
+     "fit_items": 2728,
+     "frac": 0.5,
+     "regression": 0.08228,
+     "regression_ci90": [
+      0.076634,
+      0.088892
+     ],
+     "saving": 0.41367,
+     "saving_ci90": [
+      0.400703,
+      0.427767
+     ],
+     "seed": 1
+    },
+    {
+     "fit_items": 2728,
+     "frac": 0.5,
+     "regression": 0.076994,
+     "regression_ci90": [
+      0.071194,
+      0.083258
+     ],
+     "saving": 0.395378,
+     "saving_ci90": [
+      0.382693,
+      0.409882
+     ],
+     "seed": 2
+    },
+    {
+     "fit_items": 5454,
+     "frac": 1.0,
+     "regression": 0.079752,
+     "regression_ci90": [
+      0.073896,
+      0.08578
+     ],
+     "saving": 0.418121,
+     "saving_ci90": [
+      0.40555,
+      0.432306
+     ],
+     "seed": 0
+    }
+   ]
+  }
+ },
+ "sr": {
+  "label": "Semantic Router",
+  "saving": 0.419587,
+  "saving_ci90": [
+   0.353787,
+   0.47274
+  ]
+ },
+ "target": 0.1
+}

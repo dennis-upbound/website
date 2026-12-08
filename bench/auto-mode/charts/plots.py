@@ -41,7 +41,9 @@ NAMES = {"karpo-4b": "karpo 4B", "otel-26b": "OTel-Decision 26B", "sr": "Semanti
          "features": "Prompt features", "dataset": "Dataset only", "random": "Random", "oracle": "Oracle",
          "cascade": "Cascade, perfect verifier"}
 TRAINED = {"karpo-4b/probe": "karpo 4B, probe", "karpo-4b/ft": "karpo 4B, fine-tuned",
-           "qwen3-0.6b/ft": "Qwen3-0.6B, trained on outcomes"}  # trained rows (bench nines.py TRAINED)
+           "qwen3-0.6b/ft": "Qwen3-0.6B, trained on outcomes",  # trained rows (bench nines.py TRAINED)
+           "stack/xgb": "XGBoost stack", "stack/xgb-nodm": "XGBoost stack, no decision models",
+           "stack/logreg": "Logistic stack"}  # stacked rows (bench stack.py ROWS)
 
 
 def name(k):

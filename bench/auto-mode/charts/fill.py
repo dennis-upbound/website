@@ -99,7 +99,8 @@ def table(res):
 
 STATUS = {"ok": "meets target", "unresolved": "unresolved", "not reached": "not reached", "not resolvable": "can't resolve"}
 SHOWN = ["karpo-4b/nine", "otel-26b/nine", "sr", "bge", "features", "dataset",
-         "karpo-4b/probe", "karpo-4b/ft", "qwen3-0.6b/ft"]  # the post's routers; trained rows when present
+         "karpo-4b/probe", "karpo-4b/ft", "qwen3-0.6b/ft",
+         "stack/xgb", "stack/xgb-nodm", "stack/logreg"]  # the post's routers; trained and stacked rows when present
 
 
 def ci(v, lohi, d=0):
@@ -149,7 +150,8 @@ def ladder(pub):
     for t, label in (("0.1", "90% kept"), ("0.01", "99% kept"), ("0.001", "99.9% kept")):
         best = []
         for r in runs:
-            k = max((k for k in SHOWN if k in r["rows"]), key=lambda k: r["rows"][k]["targets"][t]["saving"])
+            k = max((k for k in SHOWN if k in r["rows"] and not k.startswith("stack/")),  # stacks: stacked()
+                    key=lambda k: r["rows"][k]["targets"][t]["saving"])
             b = r["rows"][k]["targets"][t]
             best.append(cell(b) if b.get("status") in ("not reached", "not resolvable") else f"{plots.name(k)}, {cell(b)}")
         out.append("| " + " | ".join([label] + best + [cell(r["rows"][k]["targets"][t]) for k in ("random", "oracle") for r in runs]) + " |")
@@ -160,6 +162,19 @@ def ladder(pub):
                 f"escalates on a failed check saves {' and '.join(f'{v:.0%}' for v in sv)} at every target, because it never "
                 f"regresses. We did not run it. It bounds what verification could buy."]
     return "\n".join(out)
+
+
+def stacked(pub):
+    """One sentence: the XGBoost stack against Semantic Router alone and against itself without the decision models,
+    at 90% kept on both pairs. Holds only while the stack's interval overlaps Semantic Router's on both."""
+    runs = [pub["nines"]["frozen pair"], pub["nines_scaled"]["second pair"]]
+    s = lambda k: [r["rows"][k]["targets"]["0.1"] for r in runs]
+    xgb, sr, nodm = s("stack/xgb"), s("sr"), s("stack/xgb-nodm")
+    assert all(a["saving_ci90"][0] <= b["saving_ci90"][1] and b["saving_ci90"][0] <= a["saving_ci90"][1] for a, b in zip(xgb, sr))
+    p = lambda v: " and ".join(f"{x['saving']:.0%}" for x in v)
+    return (f"An XGBoost model stacked on these signals saves {p(xgb)} at 90% kept on the {runs[0]['n']:,} and "
+            f"{runs[1]['n']:,} items, against {p(sr)} for Semantic Router alone and {p(nodm)} without the decision "
+            f"models, and its intervals overlap Semantic Router's.")
 
 
 def checker_table(pub):
@@ -250,7 +265,8 @@ def main():
                  + "\n\n<details>\n<summary>Cost against quality curves</summary>\n\n"
                  + image("pareto", "Share of the strong model's passes kept, on a log scale, against cost for karpo 4B and Semantic Router with 90% bootstrap bands, and Random. Dots mark each line's point at 90% kept. Diamonds mark the reference points.")
                  + "\n\n</details>")
-        t = fill(t, "chart-saving", ladder(pub) + ("\n\n" + checker_table(pub) if pub.get("checker_scaled") else ""))
+        t = fill(t, "chart-saving", ladder(pub) + ("\n\n" + stacked(pub) if "stack/xgb" in pub["nines"]["frozen pair"]["rows"] else "")
+                 + ("\n\n" + checker_table(pub) if pub.get("checker_scaled") else ""))
         t = fill(t, "table-public", nines_table(pub))
     else:
         t = fill(t, "benchmark", f"{m.get('n', m['n_test']):,} items. Cheap model: {m['cheap']}. Strong model: {m['strong']}.")

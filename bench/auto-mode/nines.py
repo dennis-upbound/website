@@ -1,6 +1,6 @@
 # /// script
 # requires-python = ">=3.11"
-# dependencies = ["pyyaml", "numpy", "scipy", "scikit-learn"]
+# dependencies = ["pyyaml", "numpy", "scipy", "scikit-learn", "xgboost==3.1.2"]
 # ///
 """Quality targets in nines, offline from stored features (exploratory; docs/experiments.md "Quality targets").
 
@@ -29,6 +29,7 @@ import numpy as np
 from scipy.stats import beta
 
 import fit
+import stack
 from cv import INNER_VAL, K, PREREG, REFIT_DRAWS, SECOND_PAIR, describe, strat
 from fit import CFG, HERE, order, rnd
 
@@ -112,13 +113,21 @@ def hull(curves):
     return np.where(np.isnan(v), np.nan, np.fmin.accumulate(np.nan_to_num(v, nan=np.inf)))
 
 
-def fit_cut(x, D, fit_idx, score_idx, seed):
-    """Fit on fit_idx with an inner split; return scores on score_idx and the routed mask per target."""
+def inner_split(D, fit_idx, seed):
+    """The 75/25 split of an outer-train part: (fit part, validation part) as masks."""
     n = len(D["ids"])
     inner = strat(fit_idx, D, np.random.default_rng(seed), round(1 / INNER_VAL)) == 0
     tr, va = np.zeros(n, bool), np.zeros(n, bool)
     tr[fit_idx[~inner]], va[fit_idx[inner]] = True, True
-    sc = fit.fit_scores(x, D, tr, va)[0] if x is not None else np.random.default_rng(seed).random(n)
+    return tr, va
+
+
+def fit_cut(x, D, fit_idx, score_idx, seed):
+    """Fit on fit_idx with an inner split; return scores on score_idx and the routed mask per target."""
+    n = len(D["ids"])
+    tr, va = inner_split(D, fit_idx, seed)
+    sc = (np.random.default_rng(seed).random(n) if x is None else stack.scores(*x[1:], D, tr, va)[0]
+          if isinstance(x, tuple) else fit.fit_scores(x, D, tr, va)[0])
     c = cuts(sc, np.flatnonzero(va), D)
     return sc, {t: (sc >= thr, all_strong) for t, (thr, all_strong) in c.items()}
 
@@ -154,9 +163,13 @@ def run_one(opts):
     X["dataset"] = np.array([[d == u for u in sorted(set(D["dataset"]))] for d in D["dataset"]], float)
     for k in [k for k in PREREG if k in X]:  # exploratory: each router with the dataset one-hot added
         X[k + " +dataset"] = np.hstack([X[k], X["dataset"]])
+    P = stack.parts(D, X)
+    for k, (kind, dm, _) in stack.ROWS.items() if P else ():  # stacked rows (PREREG 2026-12-07)
+        X[k] = ("stack", kind, dm, P)
     X["random"] = None  # a random score through the same cut
     folds = strat(np.arange(n), D, np.random.default_rng(CFG["seed"]), K)
     Xf, extra = trained(D, folds, X)
+    extra.update({k: {"label": v[2], "family": "stack"} for k, v in stack.ROWS.items() if k in X})
     rows = {}
     for k, x in X.items():
         sc, routed, flags = np.zeros(n), {t: np.zeros(n, bool) for t in TARGETS}, {t: 0 for t in TARGETS}
@@ -190,11 +203,22 @@ def run_one(opts):
                            "unresolved" if v["regression_ci90"][0] <= t < v["regression_ci90"][1] else "ok")
         g = np.array([dr[k]["grid"][0] for dr in draws]), np.array([dr[k]["grid"][1] for dr in draws])
         rows[k]["grid_band"] = [np.nanpercentile(a, [5, 95], axis=0).tolist() for a in g]
-    base = [k for k in X if k != "random" and not k.endswith("+dataset") and k not in TRAINED]  # the preregistered frontier
+    base = [k for k in X if k != "random" and not k.endswith("+dataset") and k not in TRAINED and k not in stack.ROWS]  # the preregistered frontier
     fr = np.array([hull([dr[k]["grid"][0] for k in base]) for dr in draws])
     frontier_pt = hull([rows[k]["grid"][0] for k in base])
     for k in Xf:
         rows[k]["model_calibration"] = extra[k + "/cal"]  # the model's own P vs the label, outer test folds
+    for k in [k for k in stack.ROWS if k in X]:  # calibrated P on the outer test folds, gain per signal
+        p, imp = np.zeros(n), {}
+        for f in range(K):
+            te = folds == f
+            _, pf, g = stack.scores(*X[k][1:], D, *inner_split(D, np.flatnonzero(~te), CFG["seed"] + 1 + f))
+            p[te] = pf[te]
+            for nm, v in (g or {}).items():
+                imp[nm] = imp.get(nm, 0.0) + v / K
+        rows[k]["model_calibration"] = {"ece": stack.ece(p, (1 - D["qc"]) * D["qs"])}
+        if imp:
+            rows[k]["importance_gain"] = {nm: v / sum(imp.values()) for nm, v in imp.items()}
     return {"n": n, "pair": opts.get("pair", CFG["pair"]), "excluded": list(opts["exclude"]),
             "n_strong_pass": int((D["qs"] == 1).sum()), "rows": rows, "grid": GRID.tolist(),
             "frontier": {"regression": frontier_pt.tolist(), "band": np.nanpercentile(fr, [5, 95], axis=0).tolist()},
