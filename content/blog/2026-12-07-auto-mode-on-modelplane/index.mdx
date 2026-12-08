@@ -113,14 +113,8 @@ One ModelService, `ml-team/decision`, serves every decision model. It holds the 
 failover tier by ModelService priority and candidates at a small ModelService
 weight. Each model's adapter returns a yes/no probability per question, and the
 router uses the threshold of the model that answered. New decision models start
-in shadow, called in parallel and logged but unused. On their outcomes they move
-to a canary weight, then to promotion.
-
-Until the gateway can route decision models
-([modelplane#720](https://github.com/modelplaneai/modelplane/issues/720)), which
-needs vLLM's
-[System One API](https://github.com/vllm-project/vllm/blob/main/docs/models/structured_decisions_models.md)
-as an endpoint schema, the proxy calls the decision model directly.
+in shadow, logged but unused, then move to a canary weight and promotion on their
+outcomes.
 
 ### Try it
 
@@ -181,9 +175,9 @@ region), write SQL for each region's top 3 customers by total spend in 2026.
 | OTel-Decision 26B | 308ms | 783ms |
 | karpo 4B | 408ms | 989ms |
 
-We also wired in OpenAI's gpt-6-luna through its hosted
-[Decisions API](https://developers.openai.com/api/docs/guides/decisions), but
-its 50 requests a day are too few to benchmark.
+OpenAI's gpt-6-luna, through its hosted
+[Decisions API](https://developers.openai.com/api/docs/guides/decisions), allows
+50 requests a day, too few to benchmark.
 
 {/* AUTO:takes */}
 
@@ -244,19 +238,28 @@ on work Opus finishes in 2.
 - **Stuck guard.** Each MiMo-pinned conversation gets a budget of wall
   time, turns and error streaks, set from Opus's p90 on the same work. On
   overrun the conversation moves to Opus in place.
-- **Sticky escalation.** Once a conversation escalates, through the
-  guard, a failed check or a user's redo, it stays on Opus for the rest of the
-  session.
-- **Quality error budget.** Escalations, redos and failed checks count
-  against a budget per tenant. Over budget, the router tightens its threshold,
-  and each event becomes a training label.
+- **Sticky escalation.** Once a conversation escalates, by the guard, a
+  failed check or a redo, it stays on Opus.
+- **Quality error budget.** Escalations, redos and failed checks count against
+  a per-tenant budget that tightens the threshold, and each becomes a training
+  label.
+
+Retrying the cheap model on a reasoning miss returns the same wrong answer.
+Every retry goes up to the frontier model and stays there. The exception is a
+transport error before any output, which gets one retry on the same model. A
+retried subagent needs session memory, or the router sends it cheap again.
+Detection sets what a miss costs: a frontier retry plus the wait when something
+catches it, and the real risk when nothing does. Today, router timeouts fall
+back to the frontier model under a spend cap, and conversations that outgrow the
+cheap model move up permanently. Rate limits (429 and 529) get backoff.
+
+{/* AUTO:failure-flow: flowchart figure goes here. */}
 
 An opt-in header or a harness setting picks the policy.
 
-- **`latency`.** Interactive work with someone waiting: a conservative
-  threshold, `via` on every answer and redo on Opus in one step.
-- **`throughput`.** Batch and async work, checked at the end. Long-horizon
-  agents use it unless someone is watching.
+- **`latency`.** A conservative threshold, `via` on every answer and one-step
+  redo on Opus.
+- **`throughput`.** Long-horizon agents use it unless someone is watching.
 
 ## Setting a quality target
 
@@ -378,9 +381,8 @@ is complete and plausible but wrong. HLE's expert questions and tau2's
 multi-step tool tasks account for two thirds of the loss, and SimpleQA, about half the
 benchmark, loses none. A checker catches 77 of 82 misses, but re-sending them
 costs most of the saving (87%). In auto mode the Opus main loop and the tests
-check subagent output, so the risky case is an unattended run that nothing checks,
-which the `throughput` policy's checkpoints and the
-[escalation items](#when-it-gets-it-wrong) cover.
+check subagent output, and [failure handling](#when-it-gets-it-wrong) covers
+unattended runs.
 
 {/* AUTO:table-public */}
 <details>
@@ -483,22 +485,18 @@ Cost per request, the break-even request rate and the added latency: running.
   so general-purpose [subagents](https://code.claude.com/docs/en/sub-agents)
   route and the main conversation stays on Opus. Claude Code's built-in Explore
   subagent ignores it, so name the subagent type in prompts you control.
-- **Check `via`.** Each response records its model in `via`. Check that
-  the cheap model served subagents before trusting savings.
+- **Check `via`.** Check the model each response records in `via` before
+  trusting savings.
 - **Pinning.** Switching models mid-conversation discards the prompt cache,
-  which Opus bills at a twentieth of the fresh price ($0.20 against $4 per
-  million tokens). Keeping a conversation on its cache's replica needs
+  which Opus bills at a twentieth of the fresh price. Keeping a conversation on its cache's replica needs
   [session affinity](https://github.com/modelplaneai/modelplane/issues/693) in
   Modelplane.
-- **Fallbacks.** A conversation too long for MiMo goes to Opus, even midway. So
-  does one the router doesn't answer in 5 seconds, up to an hourly Opus spend
-  cap per proxy replica, then MiMo.
 - **Verification.** With a checker, a regression happens only when routing
   misses and the checker also misses. A Claude Code
   [`SubagentStop` hook](https://code.claude.com/docs/en/hooks) can run the check
   and, on a fail, escalate the conversation.
 - **Other harnesses.** Any harness that sets a base URL and model name can use
-  `model: auto`, saving most where it has a cheap role, like Aider's [weak and editor models](https://aider.chat/docs/config/options.html)
+  `model: auto`, like Aider's [weak and editor models](https://aider.chat/docs/config/options.html)
   or OpenCode's [per-agent models](https://opencode.ai/docs/agents/).
 
 ## Caveats
@@ -522,10 +520,15 @@ Cost per request, the break-even request rate and the added latency: running.
 - The calibrator, and wiring the policy into the router: it's built and tested
   offline only.
 - The stuck guard, sticky escalation and the quality error budget.
+- Retries that go up with session memory, and a failure cost set by detection.
 - Session affinity in Modelplane.
-- The router in the fleet gateway, once the gateway can route decision models,
+- The router in the fleet gateway, once the gateway routes decision models
+  ([modelplane#720](https://github.com/modelplaneai/modelplane/issues/720)) by
+  vLLM's
+  [System One API](https://github.com/vllm-project/vllm/blob/main/docs/models/structured_decisions_models.md),
   with the fallback cap as an [Agent Router](https://theagentrouter.ai/) quota.
-- Refitting the router on our own traffic and the Opus reruns.
+  Until then the proxy calls decision models directly.
+- Refitting the router on our own traffic.
 - Running SWE-bench under `latency` and `throughput`.
 
 ## Related work
