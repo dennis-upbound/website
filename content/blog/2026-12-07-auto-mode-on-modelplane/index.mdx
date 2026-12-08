@@ -428,14 +428,14 @@ directly.
 
 We run Claude Code on [SWE-bench Verified](https://www.swebench.com/) tasks as
 [Inspect](https://inspect.aisi.org.uk/) evals, with the main conversation on
-Opus through Claude Code.
+Opus through Claude Code (Claude Code only, other harnesses untested).
 
 - **Arms.** Subagents on Opus, on MiMo, or on `model: auto` under the `keep`
   policy at two points on one dial: threshold 0.84 sends more to Opus, and
   threshold 0.91 is cheaper.
-- **Runs.** 60 tasks run twice, 120 runs per arm, graded by each task's tests.
-- **Noise floor.** The share of tasks Opus passes in one run and fails in the
-  other is a floor under any measured regression rate.
+- **Runs.** 60 tasks run twice (120 runs per arm), graded by their tests.
+- **Noise floor.** Tasks Opus passes in one run and fails in the other set a
+  floor under any measured regression rate.
 
 {/* AUTO:table-e2e */}
 
@@ -446,7 +446,7 @@ Running.
 ### Our agent traffic
 
 We reran gradable subagent tasks from our agents in fresh worktrees, three times
-on MiMo and once on Opus. Each router is tested only on kinds of task it wasn't
+on MiMo and once on Opus. Each router is tested on kinds of task it wasn't
 fitted on.
 
 {/* AUTO:chart-agent */}
