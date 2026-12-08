@@ -1,6 +1,6 @@
 ---
 title: "Auto Mode on Modelplane, Part 2: Interactive Agents"
-description: "When someone is waiting, auto mode has to pick a model before the request runs. The best router we tested saves a little over half what a perfect router saves, and little at strict targets, so interactive work stays on the frontier model for now."
+description: "When someone is waiting, auto mode has to pick a model before the request runs. The best router we tested saves a little over half what a perfect router saves and little at strict targets. Interactive work stays on the frontier model for now."
 date: "2026-12-14"
 authors:
   - name: "Dennis Ramdass"
@@ -13,21 +13,33 @@ tags: ["inference", "models", "benchmarks", "agents", "routing"]
 draft: true
 ---
 
-{/* bench/auto-mode/charts/fill.py fills the LLMRouterBench slots from committed results. The sim slot is written by hand. */}
+{/* bench/auto-mode/charts/fill.py fills the LLMRouterBench slots from committed results. */}
 
-In [Building auto mode on Modelplane](/blog/auto-mode-on-modelplane), v1 of
-auto mode picks by a cost function over one certified table. Headless sessions
-start on a cheap model when that is cheaper in expectation and move to the
-frontier model when they struggle, and the platform certifies that auto mode
-loses no more than a dial, `maxLoss`, allows. In our SWE-bench pilot, sending
-every subagent to the cheap model cost 28% less, and a decision model didn't
-add to it. Here we look at what a learned router can add, and at how we tested
-the design before building it.
+[Part 1](/blog/auto-mode-on-modelplane) covered headless agents. Nobody waits
+on them, so auto mode starts a session on the cheap model and moves it to the
+frontier model when it fails, while the expected cost, c + p·(e − c), stays
+under the frontier model's. A certified dial, `maxLoss`, bounds the loss. In
+our SWE-bench pilot, sending every subagent to the cheap model cost 28% less,
+and a decision model didn't add to it.
 
-The cost function and what's eligible decide more of the saving than the
-decision model does. A decision model would enter as one more candidate, cheap
-above a calibrated score, certified like the others and ranked by the same
-cost function under the same dial.
+Interactive agents are harder. Someone is waiting, so auto mode can't try the
+cheap model first and escalate when it fails. It has to pick a model before the
+request runs, which is a router's job. Here we look at how well routers do that
+job, and why v1 keeps interactive work on the frontier model for now.
+
+## Why interactive is harder
+
+A developer feels turn time, about 4 s for a 500-token answer from Opus and 20 s
+from MiMo. So the `interactive` policy has a latency filter: a candidate's p90
+time to first token and per-stream decode speed must be no worse than the
+frontier model's. Today's cheap model doesn't pass, so v1 saves nothing on
+interactive work.
+
+Passing the filter isn't enough. A router still has to decide, before any answer
+exists, which requests the cheap model can serve without losing a task the
+frontier model would pass. A decision model would enter as one more candidate,
+cheap above a calibrated score, certified like the others and ranked by the
+same [cost function](/blog/auto-mode-on-modelplane) under the same dial.
 
 ## Decision models as estimators
 
@@ -89,7 +101,7 @@ region), write SQL for each region's top 3 customers by total spend in 2026.
 
 </details>
 
-## LLMRouterBench: how good the estimators are
+## LLMRouterBench: what routers can do
 
 We changed the model pair and the scoring after seeing test results, and the
 [preregistration](https://github.com/modelplaneai/website/tree/main/bench/auto-mode)
@@ -239,12 +251,21 @@ means refitting the router.
 
 </details>
 
-## The cost function matters more
+## Interactive stays on the frontier model
+
+The best router saves 31% of the bill against random's 11% at 90% kept. At 99%
+kept the best we found, a router with a checker, saves 5%, and none meets the
+99.9% target. The stricter the target, the less a router saves, and interactive work
+takes a stricter dial than headless, `maxLoss: 0.05` against `0.10`. With
+savings this thin and a cheap model too slow for the latency filter, v1 keeps
+interactive work on the frontier model. The rest of the saving comes from
+the cost function and what's eligible, not the router:
 
 - **Certification holds the bound whatever picks the model.** A better
   decision model only moves more traffic to the cheap model at the same
   `maxLoss`, and a weaker one moves less without breaking the bound.
-- **Escalation sets the break-even.** Starting cheap pays only while the
+- **Escalation sets the break-even** ([Part 1](/blog/auto-mode-on-modelplane)).
+  Starting cheap pays only while the
   expected cost, cheap attempts plus escalations, stays under the frontier
   model's. A cheap model that escalates too often saves nothing however well
   it's routed.
@@ -271,42 +292,15 @@ Each learned part stays out of v1 until the evidence calls for it:
 - **Training on our own outcomes**, once enough whole-session labels are
   logged.
 
-## Simulating and proving the design
+## What interactive needs
 
-{/* AUTO:sim */}
-
-We simulated the design to see where it breaks, with the real routing code
-deciding. The numbers in this list are simulated from assumed traffic and pool
-sizes, and we measured none of them.
-
-- **Starting cheap needs a room check.** Sending every headless session to the
-  cheap pool fills its prompt cache, so every turn re-reads its context and a
-  headless session takes 131 minutes against 6 on the frontier model. Checking
-  the pool's room first keeps headless sessions at 13 to 16 minutes at any load,
-  for 20 to 25% more cost per passing task.
-- **The room check has to look ahead.** At peak load, admitting on the pool's
-  current memory use left the pools past eviction for 25 and 6 of 240 minutes.
-  Admitting on projected use, which counts what running sessions will still
-  grow into, kept them under for all of it. It cost cheap starts, which fell
-  from 89% to 71% of sessions, and money, from 48% to 59% of the frontier bill,
-  and the preferred pool still changed about 17 times an hour.
-- **Client cost functions stay inside the bound.** Clients with greedy,
-  cautious and changing cost functions shared two cheap pools. Each policy's
-  loss stayed under its `maxLoss`, and no running session moved when its client
-  switched policy.
-- **Pinning pays because of the prompt cache.** Switching models on every
-  turn's score cost about 12% of frontier spend in cache re-writes, before any
-  quality loss from switching.
-
-{/* /AUTO:sim */}
-
-The rules a bound depends on are small enough to prove, so we checked
-simplified forms of them in Lean 4. The proofs cover the break-even rule for
-starting cheap and the floor no policy can loosen. They also show that a tighter
-dial never makes a pick cheaper, that any cost function picks within the bound,
-and that testing rows in a fixed order caps the error across the whole table at
-one row's level. The memory check and the latency filter have no proofs, so we
-simulated them.
+Before auto mode saves on interactive work, it needs a cheap model fast enough
+for the latency filter and a better-calibrated checker. Per-stream decode speed,
+not replica count, decides whether the cheap model passes the filter. Faster
+GPUs, a different parallel layout or speculative decoding raise it, and the
+filter then admits the cheap model with no policy change. The checkers we tried
+are poorly calibrated and still accept some of the cheap model's failures at 99%
+kept, which a strict interactive dial can't afford.
 
 ## Related work
 

@@ -9,16 +9,23 @@ filled_slots: [benchmark, chart-curves, chart-saving, table-public, chart-asking
 sections:
   - post: intro
     sources:
+      - {file: "proto:docs/superpowers/specs/2026-12-08-auto-mode-goals-design.md", section: "Routing a session"}
       - {file: "proto:docs/superpowers/specs/2026-12-08-auto-mode-goals-design.md", section: "v1 out of the box"}
       - {file: "proto:docs/superpowers/specs/2026-12-08-auto-mode-goals-design.md", section: "Early experiments"}
       - {file: "proto:docs/superpowers/specs/2026-12-08-auto-mode-goals-design.md", section: "Intent"}
+  - post: Why interactive is harder
+    sources:
+      - {file: "proto:docs/superpowers/specs/2026-12-08-auto-mode-goals-design.md", section: "Modes and latency"}
+      - {file: "proto:docs/superpowers/specs/2026-12-08-auto-mode-goals-design.md", section: "Goals"}
+      - {file: "proto:docs/superpowers/specs/2026-12-08-auto-mode-goals-design.md", section: "v1 out of the box"}
+      - {file: "proto:docs/superpowers/specs/2026-12-08-auto-mode-goals-design.md", section: "Later, and what brings it in"}
   - post: Decision models as estimators
     sources:
       - {file: "proto:docs/superpowers/specs/2026-12-08-auto-mode-goals-design.md", section: "v1 out of the box"}
       - {file: "bench:proxy/proxy.py"}
       - {file: "bench:examples/smoke.json"}
       - {file: "bench:examples/answers.json"}
-  - post: "LLMRouterBench: how good the estimators are"
+  - post: "LLMRouterBench: what routers can do"
     sources:
       - {file: "proto:docs/superpowers/specs/2026-12-08-auto-mode-goals-design.md", section: "Early experiments"}
       - {file: "bench:PREREGISTRATION.md"}
@@ -28,8 +35,11 @@ sections:
       - {file: "bench:results/second-pair-n9095/lost.json"}
       - {file: "bench:results/waffle.json"}
       - {file: "bench:results/cv.md"}
-  - post: The cost function matters more
+  - post: Interactive stays on the frontier model
     sources:
+      - {file: "bench:results/second-pair-n9095/checker.json"}
+      - {file: "bench:PREREGISTRATION.md"}
+      - {file: "proto:docs/superpowers/specs/2026-12-08-auto-mode-goals-design.md", section: "Goals"}
       - {file: "proto:docs/superpowers/specs/2026-12-08-auto-mode-goals-design.md", section: "Later, and what brings it in"}
       - {file: "proto:docs/superpowers/specs/2026-12-08-auto-mode-goals-design.md", section: "Early experiments"}
       - {file: "proto:docs/superpowers/specs/2026-12-08-auto-mode-goals-design.md", section: "Certification and the shadow check"}
@@ -40,14 +50,10 @@ sections:
   - post: Later, and what brings it in
     sources:
       - {file: "proto:docs/superpowers/specs/2026-12-08-auto-mode-goals-design.md", section: "Later, and what brings it in"}
-  - post: Simulating and proving the design
+  - post: What interactive needs
     sources:
-      - {file: "proto:docs/research/2026-12-08-router-sim.md"}
-      - {file: "proto:automode/sim/out/cost-functions/summary.md"}
-      - {file: "proto:proofs/AutoModeProofs/Router.lean"}
-      - {file: "proto:docs/superpowers/specs/2026-12-08-auto-mode-goals-design.md", section: "Routing a session"}
-      - {file: "proto:docs/superpowers/specs/2026-12-08-auto-mode-goals-design.md", section: "Policies and cost functions"}
-      - {file: "proto:docs/superpowers/specs/2026-12-08-auto-mode-goals-design.md", section: "References"}
+      - {file: "proto:docs/superpowers/specs/2026-12-08-auto-mode-goals-design.md", section: "Modes and latency"}
+      - {file: "bench:results/second-pair-n9095/checker.json"}
   - post: Related work
     sources:
       - {file: "proto:docs/superpowers/specs/2026-12-08-auto-mode-goals-design.md", section: "References"}
@@ -60,6 +66,7 @@ omitted_parts:  # parts of used sections the post leaves out on purpose (not che
 
 names:
   - {post: "Opus", source: "proto:e2e/PREREG.md", find: "(`claude-opus-5-5`)"}
+  - {post: "Part 1", source: "bench:../../content/blog/2026-12-07-auto-mode-on-modelplane/index.mdx", find: "Auto Mode on Modelplane, Part 1"}
 
 numbers:
   - post: "Our target is 90% kept, meaning auto mode still solves 90% of"
@@ -103,25 +110,24 @@ numbers:
   - post: "only 23 to 29% of tokens"
     source: "proto:docs/superpowers/specs/2026-12-08-auto-mode-goals-design.md"
     find: "Subagents hold only 23 to 29% of tokens"
-  # AUTO:sim, written by hand from the simulator note and runs (every number simulated)
-  - post: "a headless session takes 131 minutes against 6 on the frontier model"
-    source: "proto:docs/research/2026-12-08-router-sim.md"
-    find: ["and a headless session takes 131 minutes", "| Frontier only | 1.313 | 0 | 6.7 / 10.2 s | 6 min |"]
-  - post: "at 13 to 16 minutes at any load, for 20 to 25% more cost per passing task"
-    source: "proto:docs/research/2026-12-08-router-sim.md"
-    find: "wall time 13–16 min at any load, for 20–25% more $/pass"
-  - post: "past eviction for 25 and 6 of 240 minutes"
+  - post: "about 4 s for a 500-token answer from"  # split around Opus, a traced name removed first
     source: "proto:docs/superpowers/specs/2026-12-08-auto-mode-goals-design.md"
-    find: "for 25 and 6 of 240 minutes"
-  - post: "from 89% to 71% of sessions, and money, from 48% to 59% of the frontier bill, and the preferred pool still changed about 17 times an hour"
+    find: "about 4 s for a 500-token answer from Opus and 20 s from MiMo"
+  - post: "and 20 s from MiMo"
     source: "proto:docs/superpowers/specs/2026-12-08-auto-mode-goals-design.md"
-    find: ["0.89 of sessions fell to 0.71", "0.48 of the frontier bill rose to 0.59", "about 17 times an hour"]
-  - post: "two cheap pools"
-    source: "proto:automode/sim/out/cost-functions/summary.md"
-    find: "share two cheap pools"
-  - post: "about 12% of frontier spend in cache re-writes"
-    source: "proto:docs/research/2026-12-08-router-sim.md"
-    find: "$64 of cache re-writes, 12% of frontier spend"
-  - post: "in Lean 4"
+    find: "about 4 s for a 500-token answer from Opus and 20 s from MiMo"
+  - post: "The best router saves 31% of the bill against random's 11%"
     source: "proto:docs/superpowers/specs/2026-12-08-auto-mode-goals-design.md"
-    find: "Lean 4 proofs of simplified forms of the break-even rule"
+    find: "bar [11, 31, 63]"
+  - post: "the best we found, a router with a checker, saves 5%"
+    source: "bench:results/second-pair-n9095/checker.json"
+    find: '"saving_net_of_checker": 0.04991'
+  - post: "at 90% kept. At 99% kept"
+    source: "bench:PREREGISTRATION.md"
+    find: "Targets are 10%, 5%, 1% and 0.1%"
+  - post: "none meets the 99.9% target"
+    source: "bench:PREREGISTRATION.md"
+    find: "Targets are 10%, 5%, 1% and 0.1%"
+  - post: "still accept some of the cheap model's failures at 99% kept"
+    source: "bench:results/second-pair-n9095/checker.json"
+    find: '"checker_miss_rate_99": 0.051608'

@@ -14,7 +14,7 @@ tags: ["inference", "models", "benchmarks", "agents", "routing"]
 draft: true
 ---
 
-{/* The headline, attempt-3 and retry-same slots are written by hand from committed results. */}
+{/* The headline, attempt-3, retry-same and sim slots are written by hand from committed results. */}
 
 With auto mode, a caller sends `model: auto` and the platform picks a cheap
 model when it's good enough and a frontier one when it isn't, as
@@ -24,10 +24,13 @@ model when it's good enough and a frontier one when it isn't, as
 [LiteLLM](https://docs.litellm.ai/blog/auto-router-cost-quality-benchmark) do.
 We built auto mode for Modelplane, with
 [MiMo-V2.6-Flash](https://huggingface.co/XiaomiMiMo/MiMo-V2.6-Flash-MOPD) as
-the cheap model and Claude Opus 5.5 as the frontier model. Its goals:
+the cheap model and Claude Opus 5.5 as the frontier model.
 
-- **Interactive work keeps frontier latency.** Each turn's p90 time to first
-  token and per-stream decode speed are no worse than the frontier model's.
+This part covers headless agents: CI runs, batch jobs and long-horizon agents
+that nobody waits on. So a session can start on the cheap model and move to the frontier model when it fails, if that pays in
+expectation. [Part 2](/blog/auto-mode-routers) covers interactive agents, where
+someone is. The goals for headless work:
+
 - **Headless work is cheap.** It runs at low priority, queued behind
   interactive work. Only cost and completion matter.
 - **Loss stays under a dial.** Loss is the share of tasks the frontier model
@@ -41,8 +44,7 @@ the cheap model and Claude Opus 5.5 as the frontier model. Its goals:
 Auto mode picks by a cost function: the cheapest certified way to serve a
 session, within bounds on loss and latency. The platform certifies candidates
 once, and every cost function chooses among them. A new policy doesn't need new
-runs. v1 gets headless work right first, since nobody waits on it and most of
-the saving is there.
+runs. v1 gets headless work right first, since most of the saving is there.
 
 {/* /AUTO:headline */}
 
@@ -54,14 +56,11 @@ SWE-bench attempt 3, MiMo subagents with recovery against Opus alone: running.
 
 ## What building it taught us
 
-We first tested request routers on a benchmark of single questions, including
-decision models, small models that estimate whether a request needs the
-frontier model. The best router saved a little over half what a perfect router
-saves, and knowing only which dataset a request came from did as well as the
-decision models. Then we ran Claude Code on SWE-bench Verified. Sending every
+We first tested request routers on a benchmark of single questions, and Part 2
+has the results. Then we ran Claude Code on SWE-bench Verified. Sending every
 subagent to MiMo cost 28% less than Opus with no measurable loss, and a
-decision model didn't improve on that.
-So v1 leaves the decision model out of the loop and puts its effort into the
+decision model, a small model that estimates whether a request needs the
+frontier model, didn't improve on that. So v1 leaves the decision model out of the loop and puts its effort into the
 cost function, recovery and the check on both.
 
 ## v1 out of the box
@@ -103,9 +102,7 @@ that is p < 1 − c.
 Take a headless CI run whose subagent sessions cost a third as much on the
 cheap model. If one subagent in ten escalates, they cost 43% of the frontier
 bill. At one in two they cost 83%. Past two in three, starting cheap costs more
-than starting on the frontier model, and the router starts them there. The rule
-doesn't apply to interactive sessions in v1, since the latency filter keeps them
-on the frontier model.
+than starting on the frontier model, and the router starts them there.
 
 Clients can bring their own cost function, an expression over the same rows.
 It only ranks rows already within the bound. The operator's policy for each objective is a floor: no
@@ -186,23 +183,51 @@ harness is the first, and v1 runs only the platform's plugins.
   the fixed eval, which can't see drift. For untagged sessions, escalation rates act as drift alarms.
 - **Scorers.** v1 uses tests only, since a model-graded scorer biases loss.
 
-## Modes and latency
+## Objectives
 
-Each layer of how a request is handled has one owner:
+`interactive` and `headless` are InferenceObjectives, which set how long a
+request can wait in the queue. The API key sets the objective, and a header can
+lower it to `headless`. `headless` is billed
+at a discount, so work nobody waits on costs less when it says so. Interactive
+work stays on the frontier model until a cheap model passes the latency filter,
+and [Part 2](/blog/auto-mode-routers) covers why.
 
-| Layer | What it answers | Set by |
-|---|---|---|
-| InferenceObjective | How long can this request wait in the queue? | The API key, lowered by a header |
-| Auto-mode policy | Which models may serve it, at what loss? | The operator's floor per objective, and client policies within it |
-| Serving profile | How fast is each model right now? | Measured by the platform |
+## Simulating and proving the design
 
-`headless` is billed at a discount, so work nobody waits on costs less when it says so.
+{/* AUTO:sim */}
 
-A developer feels turn time, about 4 s for a 500-token answer from Opus and 20 s
-from MiMo. Per-stream decode speed, not replica count, decides whether the
-cheap model passes the latency filter. Faster GPUs, a different parallel layout or speculative
-decoding raise it, and the filter then admits the cheap model with no policy
-change. Until then, `interactive` keeps work on the frontier model.
+Before building v1, we simulated the headless design to see where it breaks,
+with the real routing code deciding. The numbers in this list are simulated from
+assumed traffic and pool sizes, and we measured none of them.
+
+- **Starting cheap needs a room check.** Sending every headless session to the
+  cheap pool fills its prompt cache, so every turn re-reads its context and a
+  headless session takes 131 minutes against 6 on the frontier model. Checking
+  the pool's room first keeps headless sessions at 13 to 16 minutes at any load,
+  for 20 to 25% more cost per passing task.
+- **The room check has to look ahead.** At peak load, admitting on the pool's
+  current memory use left the pools past eviction for 25 and 6 of 240 minutes.
+  Admitting on projected use, which counts what running sessions will still
+  grow into, kept them under for all of it. It cost cheap starts, which fell
+  from 89% to 71% of sessions, and money, from 48% to 59% of the frontier bill,
+  and the preferred pool still changed about 17 times an hour.
+- **Client cost functions stay inside the bound.** Clients with greedy,
+  cautious and changing cost functions shared two cheap pools. Each policy's
+  loss stayed under its `maxLoss`, and no running session moved when its client
+  switched policy.
+- **Pinning pays because of the prompt cache.** Switching models on every
+  turn's score cost about 12% of frontier spend in cache re-writes, before any
+  quality loss from switching.
+
+{/* /AUTO:sim */}
+
+The rules a bound depends on are small enough to prove, so we checked
+simplified forms of them in Lean 4. The proofs cover the break-even rule for
+starting cheap and the floor no policy can loosen. They also show that a tighter
+dial never makes a pick cheaper, that any cost function picks within the bound,
+and that testing rows in a fixed order caps the error across the whole table at
+one row's level. The memory check and the latency filter have no proofs, so we
+simulated them.
 
 ## SWE-bench results
 
@@ -263,6 +288,5 @@ time when the evidence calls for it, each measured against the same dial.
 holds the auto router, recipes, questions, smoke test, Inspect tasks,
 preregistration and chart code.
 
-[What a router can and can't learn](/blog/auto-mode-routers) follows with the
-decision models we tested, a simulation of this design and the math we checked
-by machine.
+[Part 2](/blog/auto-mode-routers) covers interactive agents and what the
+routers we tested can and can't do.

@@ -68,11 +68,18 @@ sections:
       - {file: "proto:docs/superpowers/specs/2026-12-08-auto-mode-goals-design.md", section: "Certification and the shadow check"}
       - {file: "proto:docs/superpowers/specs/2026-12-08-auto-mode-goals-design.md", section: "Routing a session"}
       - {file: "proto:docs/superpowers/specs/2026-12-08-auto-mode-goals-design.md", section: "Risks"}
-  - post: Modes and latency
+  - post: Objectives
     sources:
       - {file: "proto:docs/superpowers/specs/2026-12-08-auto-mode-goals-design.md", section: "Modes and latency"}
-      - {file: "proto:docs/superpowers/specs/2026-12-08-auto-mode-goals-design.md", section: "Early experiments"}
       - {file: "proto:docs/superpowers/specs/2026-12-08-auto-mode-goals-design.md", section: "Goals"}
+  - post: Simulating and proving the design
+    sources:
+      - {file: "proto:docs/research/2026-12-08-router-sim.md"}
+      - {file: "proto:automode/sim/out/cost-functions/summary.md"}
+      - {file: "proto:proofs/AutoModeProofs/Router.lean"}
+      - {file: "proto:docs/superpowers/specs/2026-12-08-auto-mode-goals-design.md", section: "Routing a session"}
+      - {file: "proto:docs/superpowers/specs/2026-12-08-auto-mode-goals-design.md", section: "Policies and cost functions"}
+      - {file: "proto:docs/superpowers/specs/2026-12-08-auto-mode-goals-design.md", section: "References"}
   - post: SWE-bench results
     sources:
       - {file: "proto:docs/superpowers/specs/2026-12-08-auto-mode-goals-design.md", section: "Early experiments"}
@@ -98,8 +105,6 @@ blocks:
     subset: true  # the presets and maxLoss only
 
 tables:
-  - header: "| Layer | What it answers | Set by |"
-    source: "proto:docs/superpowers/specs/2026-12-08-auto-mode-goals-design.md"
   - header: "| Subagents on | Pass | $ total | Subagent conversations to Opus | Wall median / p90 |"
     source: "proto:docs/superpowers/specs/2026-12-08-auto-mode-goals-design.md"
 
@@ -111,15 +116,14 @@ covered: ["proto:docs/superpowers/specs/2026-12-08-auto-mode-goals-design.md"]
 
 omitted:  # design-doc sections this post leaves out on purpose
   - Left to the builder
-  - References             # the routers post's related work
 
 omitted_parts:  # parts of used sections the post leaves out on purpose (not checked; for reviewers)
   - "v1 out of the box: the policy file's slo and objective fields, and the harness setup"
   - "Policies and cost functions: the expression language, row field names and selection headers"
   - "Certification and the shadow check: the eval plugin file (it names headers)"
-  - "Modes and latency: the objective header rules, the frozen baseline and its hysteresis, the simulated discount"
+  - "Modes and latency: the layer table, the objective header rules, the latency filter (in the routers post), the frozen baseline and its hysteresis, the simulated discount"
   - "Where it runs: ext_proc mechanics and the core module"
-  - "Routing a session: the KV metrics, levels and hysteresis width behind the room check, the simulated KV numbers (in the routers post), the spend cap and frontier back-off"
+  - "Routing a session: the KV metrics, levels and hysteresis width behind the room check, the KV numbers simulated in the design doc, the spend cap and frontier back-off"
   - "Sessions and affinity: the keyed session hash, the pin store and pin expiry"
   - "Failure flow: error codes and retry rules; the post's diagram keeps the three phases"
   - "Certification and the shadow check: the bound's method and the threshold artifact's keys"
@@ -132,6 +136,7 @@ names:
   - {post: "RTX PRO 6000", source: "proto:e2e/ATTEMPT3.md", find: "gpu: rtx-pro-6000"}
   - {post: "SWE-bench attempt 3", source: "proto:e2e/ATTEMPT3.md", find: "# SWE-bench attempt 3"}
   - {post: "Attempt 3", source: "proto:e2e/ATTEMPT3.md", find: "# SWE-bench attempt 3"}
+  - {post: "Part 2", source: "bench:../../content/blog/2026-12-14-auto-mode-routers/index.mdx", find: "Auto Mode on Modelplane, Part 2"}
 
 numbers:
   - {post: "43%", source: "proto:docs/superpowers/specs/2026-12-08-auto-mode-goals-design.md", find: "costs 43% of the frontier bill"}
@@ -151,9 +156,6 @@ numbers:
   - post: "7 of the 22 runs auto mode lost against Opus hit the 30-minute limit with a MiMo subagent looping, at about 15× Opus's time. Only 2 finished"
     source: "proto:e2e/results/attempt2/report.md"
     find: ["7 of the 22 losses hit the 30-minute limit with a MiMo subagent looping: visible, at about 15×", "2 were silent"]
-  - post: "about 4 s for a 500-token answer from Opus and 20 s from MiMo"
-    source: "proto:docs/superpowers/specs/2026-12-08-auto-mode-goals-design.md"
-    find: "about 4 s for a 500-token answer from Opus and 20 s from MiMo"
   - post: "on 100 tasks run twice and extending to 200. A setup passes when a 95% upper bound on its loss is at most 0.10,"
     source: "proto:e2e/ATTEMPT3.md"
     find: ["first 100 tasks × 2 epochs", "200-task", "one-sided 95% upper bound", "bound is at most 0.10"]
@@ -172,3 +174,25 @@ numbers:
   - post: "cost 28% less than Opus"
     source: "proto:docs/superpowers/specs/2026-12-08-auto-mode-goals-design.md"
     find: "cost 28% less"
+  # AUTO:sim, written by hand from the simulator note and runs (every number simulated)
+  - post: "a headless session takes 131 minutes against 6 on the frontier model"
+    source: "proto:docs/research/2026-12-08-router-sim.md"
+    find: ["and a headless session takes 131 minutes", "| Frontier only | 1.313 | 0 | 6.7 / 10.2 s | 6 min |"]
+  - post: "at 13 to 16 minutes at any load, for 20 to 25% more cost per passing task"
+    source: "proto:docs/research/2026-12-08-router-sim.md"
+    find: "wall time 13–16 min at any load, for 20–25% more $/pass"
+  - post: "past eviction for 25 and 6 of 240 minutes"
+    source: "proto:docs/superpowers/specs/2026-12-08-auto-mode-goals-design.md"
+    find: "for 25 and 6 of 240 minutes"
+  - post: "from 89% to 71% of sessions, and money, from 48% to 59% of the frontier bill, and the preferred pool still changed about 17 times an hour"
+    source: "proto:docs/superpowers/specs/2026-12-08-auto-mode-goals-design.md"
+    find: ["0.89 of sessions fell to 0.71", "0.48 of the frontier bill rose to 0.59", "about 17 times an hour"]
+  - post: "two cheap pools"
+    source: "proto:automode/sim/out/cost-functions/summary.md"
+    find: "share two cheap pools"
+  - post: "about 12% of frontier spend in cache re-writes"
+    source: "proto:docs/research/2026-12-08-router-sim.md"
+    find: "$64 of cache re-writes, 12% of frontier spend"
+  - post: "in Lean 4"
+    source: "proto:docs/superpowers/specs/2026-12-08-auto-mode-goals-design.md"
+    find: "Lean 4 proofs of simplified forms of the break-even rule"
