@@ -1,6 +1,6 @@
 ---
 title: "Building Auto Mode on Modelplane"
-description: "Auto mode sends work to a cheap model when it can and bounds the loss with a dial. A fixed, certified policy gets the saving now, and learned routing tightens it later against the same dial."
+description: "Auto mode sends work to a cheap model when it can and bounds the loss with a dial. A fixed, certified policy gets the saving now, with no tuning."
 date: "2026-12-07"
 authors:
   - name: "Dennis Ramdass"
@@ -14,7 +14,7 @@ tags: ["inference", "models", "benchmarks", "agents", "routing"]
 draft: true
 ---
 
-{/* bench/auto-mode/charts/fill.py fills the LLMRouterBench slots from committed results. The headline, attempt-3 and retry-same slots are written by hand from committed results. */}
+{/* The headline, attempt-3 and retry-same slots are written by hand from committed results. */}
 
 With auto mode, a caller sends `model: auto` and the platform picks a cheap
 model when it's good enough and a frontier one when it isn't, as
@@ -37,12 +37,10 @@ the cheap model and Claude Opus 5.5 as the frontier model. Its goals:
 
 {/* AUTO:headline */}
 
-The cost function decides more of the saving than the decision model does. A
-decision model is a small model that estimates whether a request needs the
-frontier model. The cost function turns prices, latency and the loss dial into
-a pick. So v1 is a fixed, certified policy that gets the saving with no tuning.
-Learned routing and a richer cost function come later, and each is measured
-against the same dial.
+A fixed, certified policy gets the saving now. v1 sends headless work to a
+cheap model and bounds what it loses with a dial, so an operator doesn't tune
+anything. Learned routing comes later, and each step is measured against the
+same dial.
 
 {/* /AUTO:headline */}
 
@@ -54,17 +52,15 @@ SWE-bench attempt 3, MiMo subagents with recovery against Opus alone: running.
 
 ## What building it taught us
 
-We first tested request routers on LLMRouterBench, a benchmark of single
-questions. Our target there is 90% kept, meaning auto mode still solves 90% of
-the tasks the frontier model solves. Every router we tried, from embeddings to decision
-models to stacks of them, saved at most a little over half what a perfect
-router saves, in line with the plateau the
-[router literature reports](https://arxiv.org/abs/2606.07587). Knowing only which dataset a request came from ranked requests as
-well as the decision models did. Then we ran Claude Code on SWE-bench Verified.
-Sending every subagent to MiMo cost 28% less than Opus with no
-measurable loss, and a decision model didn't improve on that. So v1 leaves the
-decision model out of the loop and puts its effort into the policy and the
-check on it.
+We first tested request routers on a benchmark of single questions, including
+decision models, small models that estimate whether a request needs the
+frontier model. The best router saved a little over half what a perfect router
+saves, and knowing only which dataset a request came from did as well as the
+decision models. Then we ran Claude Code on SWE-bench Verified. Sending every
+subagent to MiMo cost 28% less than Opus with no measurable loss, and a
+decision model didn't improve on that.
+So v1 leaves the decision model out of the loop and puts its effort into the
+policy, recovery and the check on it.
 
 ## v1 out of the box
 
@@ -78,7 +74,7 @@ An operator turns auto mode on and gets this without configuring anything:
   SWE-bench.
 - **A shadow sample** reruns some cheap sessions on the frontier model. If the
   measured loss breaks the dial, new sessions go to the frontier model.
-- **The router logs each decision** with the decision model's score beside it,
+- **The router logs each decision** with a decision model's score beside it,
   as data for the learned parts later.
 
 The candidates are the ModelServices a tenant may call, ordered by price. Here
@@ -168,7 +164,7 @@ team-ci:
   alarms.
 - **Scorers.** v1 uses tests only, since a model-graded scorer biases loss.
 
-## Serving decides interactive savings
+## Modes and latency
 
 Each layer of how a request is handled has one owner:
 
@@ -186,13 +182,7 @@ layout or speculative decoding change per-stream speed. When serving gets
 faster, the router picks it up with no policy change. Until then, `interactive`
 keeps work on the frontier model.
 
-## Results
-
-We changed the model pair and the scoring after seeing test results, and the
-[preregistration](https://github.com/modelplaneai/website/tree/main/bench/auto-mode)
-records each change. Costs are list prices.
-
-### SWE-bench Verified
+## SWE-bench results
 
 We run Claude Code on [SWE-bench Verified](https://www.swebench.com/) tasks as
 Inspect evals, with the main loop on Opus and only `general-purpose` subagents
@@ -220,217 +210,15 @@ seen, so read it as a pilot.
 | `keep` 0.84 | 108/120 | 54.60 | 63% | 115 / 281 s |
 | `keep` 0.91 | 101/120 | 44.48 | 25% | 145 / 442 s |
 
+`keep` sent a subagent to Opus when a decision model's chance that it needed
+the frontier model passed a threshold fitted on outcomes, 0.84 or 0.91. Costs
+are list prices.
+
 MiMo for every subagent cost 28% less with no measurable loss (net −0.025, 95%
 CI −0.075 to +0.025), but took twice the median wall time. The decision model
 at 0.84 kept most subagents on Opus and saved almost nothing, and at 0.91 it
 lost measurably. Subagents hold only 23 to 29% of tokens, so routing
 subagents alone caps the saving.
-
-### Decision models
-
-In v1 a decision model only logs its score beside each decision. We tried
-[OTel-2.0-Decision-26B](https://huggingface.co/farbodtavakkoli/OTel-2.0-Decision-26B-A4B-4bit)
-(OTel-Decision, unrelated to OpenTelemetry) and
-[karpo-decision](https://github.com/machinepulse-ai/karpo-decision) 4B
-(karpo), asking each whether a request needs a frontier model or a small,
-fast one.
-
-![Each decision model's chance that a request needs the frontier model, and where it sent the request.](/blog/auto-mode-on-modelplane/router-sees.svg)
-
-The 0.5 threshold is an untrained demo setting. In the SWE-bench pilot, `keep`
-sent a subagent to Opus when this chance passed a threshold fitted on outcomes,
-0.84 or 0.91.
-
-<details>
-<summary>The example requests</summary>
-
-```text
-# arithmetic
-What is 17 times 23?
-
-# rename
-Rename the variable foo to bar in this script: foo = load(); print(foo)
-
-# summary
-Summarize this paragraph in one sentence. Kubernetes schedules pods onto nodes
-based on resource requests, taints, tolerations and affinity rules, and
-reschedules them when nodes fail.
-
-# regex
-Write a Python regex that matches US ZIP codes, both 5-digit and ZIP+4.
-
-# failing-test
-The test TestReconcileDeletesOrphans in internal/controller/replica_test.go
-fails intermittently with a nil pointer in reconcile(). Find the cause and fix
-it, then run the package's tests.
-
-# refactor
-Move the retry logic duplicated across the gateway, scheduler and cache
-clients into one shared package, keep every caller's current backoff settings,
-and update the tests.
-
-# proof
-Prove that every finite integral domain is a field, and say which step fails
-for infinite ones.
-
-# vague
-Make the dashboard better.
-
-# design
-Design a rollout plan for moving 40 inference deployments from one GPU type to
-another with no downtime, including how to detect regressions and roll back.
-
-# sql
-Given tables orders(id, customer_id, total, created_at) and customers(id,
-region), write SQL for each region's top 3 customers by total spend in 2026.
-```
-
-</details>
-
-### LLMRouterBench: how good the estimators are
-
-[LLMRouterBench](https://arxiv.org/abs/2601.07206) records how 33 models did on
-over 400,000 items from 21
-[datasets](https://github.com/ynulihao/LLMRouterBench). It lacks MiMo and Opus,
-so two model pairs stand in. Each request counts alone, with no checks or
-retries, so it shows the worst case for misses.
-
-{/* AUTO:chart-curves */}
-![Each router's saving at 90% kept, as a share of the bill, on two benchmark pairs. The best, XGBoost stack, saves a little over half what a perfect router saves, and random routing about a fifth as much.](/blog/auto-mode-on-modelplane/results.svg)
-{/* /AUTO:chart-curves */}
-
-![Share of the frontier-only bill saved. Random saves 11% and the best router 31%, against 63% for a perfect router.](/blog/auto-mode-on-modelplane/waffle.svg)
-
-Dataset only, which just knows a request's benchmark, ranks requests as well as
-the decision models (ROC AUC 0.66) and meets the target. The honest gain is each
-router's margin over it: for the XGBoost stack, about a quarter of a perfect
-router's saving on the main pair and an eighth on the second, and a tenth for
-Semantic Router
-([gain-vs-dataset.csv](/blog/auto-mode-on-modelplane/gain-vs-dataset.csv)).
-Agent traffic has no dataset label.
-
-<details>
-<summary>Method, routers and every number</summary>
-
-{/* AUTO:benchmark */}
-| Pair | Cheap model | Frontier model | Items | Frontier model passes |
-|---|---|---|---|---|
-| Main | Qwen2.5-Coder-7B-Instruct | gpt-5-chat | 1,598 | 1,044 |
-| Second, full-size | deepseek-v3.1-terminus | gpt-5 | 9,095 | 4,351 |
-
-The quality targets leave out arenahard, whose labels are partial credit, which takes the main pair from 2,348 items to 1,598.
-{/* /AUTO:benchmark */}
-
-The main pair's cheap model is the best-scoring open model in MiMo's price band
-whose answers the benchmark rarely cuts off. Costs use MiMo's OpenRouter price
-and leave out cache reads and router and checker GPUs.
-
-- **Items.** Those both models answered, deduplicated, without MMLU-Pro, which
-  Semantic Router's classifier trained on.
-- **Thresholds.** Each router ranks requests by the chance the cheap model
-  fails where the frontier one passes, per extra dollar, and takes the
-  cheapest threshold whose 95% upper bound on validation meets the target
-  ([routing with safety guarantees](https://arxiv.org/abs/2603.14623)).
-- **Intervals.** Nested cross-validation, with 90% bootstrap intervals
-  resampled within each dataset. A router meets the target when the interval
-  on its held-out loss stays under it, and is unresolved when the interval
-  straddles it.
-
-| Type | Router | Signals | Runs on |
-|---|---|---|---|
-| Features | Prompt features | Length, code blocks, tool mentions, turns | CPU |
-| Embedding | [BGE](https://huggingface.co/BAAI/bge-small-en-v1.5) | A frozen embedding of the request | CPU |
-| Classifier | [Semantic Router](https://github.com/vllm-project/semantic-router) | Its ModernBERT category and embedding | CPU |
-| Baseline | Dataset only | Which dataset the request came from | CPU |
-| Decision model | karpo 4B, OTel-Decision 26B | Answer probabilities for nine narrow questions or one direct question | One GPU |
-| Trained | karpo 4B probe, Qwen3-0.6B | A probe on karpo 4B's vectors, or a small model trained on the outcomes | One GPU |
-
-{/* AUTO:nemotron: if NVIDIA's Nemotron decision models are benchmarked, add them to the Decision model row above and to the results. Nothing visible until then. */}
-
-Random sends a fixed share to the cheap model, tuned to the target, and
-[many routers do no better](https://arxiv.org/abs/2610.02762). Oracle
-escalates only the requests the frontier model passes and the cheap model
-fails.
-
-{/* AUTO:chart-saving */}
-| Target | Best single decision model, 1,598 items | Best single decision model, 9,095 items | Random, 1,598 items | Random, 9,095 items | Oracle, 1,598 items | Oracle, 9,095 items |
-|---|---|---|---|---|---|---|
-| 90% kept | karpo 4B, 31% | OTel-Decision 26B, 42%, unresolved | 12%, unresolved | 16%, unresolved | 61% | 70% |
-| 99% kept | not reached | karpo 4B, 4%, unresolved | not reached | 1% | 61% | 70% |
-| 99.9% kept | can't resolve | not reached | can't resolve | not reached | 61% | 70% |
-
-An XGBoost model stacked on these signals saves 34% and 45% at 90% kept on the 1,598 and 9,095 items, against 26% and 42% for Semantic Router alone and 28% and 42% without the decision models, and its intervals overlap Semantic Router's.
-
-At 99% kept, a karpo 4B checker more than doubles Semantic Router's saving, to 5% from 2%. At 90% kept the saving doesn't change, and no router reaches 99.9%.
-
-On the full-size pair (9,095 items), the checker reads each answer that Semantic Router leaves on the cheap model and sends the request to the frontier model when it doubts the answer. The last column tries the cheap model on every request and escalates exactly its failures, so it never regresses and saves the same at every target.
-
-| Target | Semantic Router alone | + karpo 4B checker | + OTel-Decision 26B checker | Cheap first, perfect checker |
-|---|---|---|---|---|
-| 90% kept | 42% | 42% | 42% | 17% |
-| 99% kept | 2% | 5% | 2% | 17% |
-| 99.9% kept | not reached | not reached | not reached | 17% |
-
-Both checkers are poorly calibrated, with expected calibration error 0.32 for karpo 4B and 0.37 for OTel-Decision 26B. At the 99%-kept threshold the checkers still accept 5% (karpo 4B) and 7% (OTel-Decision 26B) of the cheap model's failures they see. The karpo 4B checker's own GPU time is not in these savings: it adds about 1% of the 99%-kept saving, leaving 5%.
-{/* /AUTO:chart-saving */}
-
-The lost tenth is hard to spot: on the full-size pair, every lost cheap answer
-is complete and plausible but wrong. HLE's expert questions and tau2's
-multi-step tool tasks account for two thirds of the loss, and SimpleQA, about
-half the benchmark, loses none. A checker catches 77 of 82 misses, but
-checking every answer costs most of the saving at 90% kept (87%), so the cheap
-checks are the ones an agent runs anyway: tests and the main loop.
-
-{/* AUTO:table-public */}
-<details>
-<summary>More numbers, 1,598 items</summary>
-
-| Router | Regression rate (upper end of 90% interval) | Net quality vs frontier (90% interval) | ROC AUC | Saving at 90% kept with the dataset added |
-|---|---|---|---|---|
-| Logistic stack | 7.4% (10.8%) | 94% (91% to 98%) |  |  |
-| XGBoost stack | 6.6% (9.9%) | 94% (91% to 97%) |  |  |
-| karpo 4B | 6.8% (9.6%) | 95% (92% to 97%) | 0.66 | 29% (20% to 41%) |
-| OTel-Decision 26B | 6.6% (9.5%) | 94% (91% to 97%) | 0.66 | 35% (20% to 40%) |
-| OTel-Decision 26B, plain chat | 6.9% (9.4%) | 94% (91% to 97%) |  |  |
-| XGBoost stack, no decision models | 7.2% (9.5%) | 93% (92% to 97%) |  |  |
-| Semantic Router | 6.9% (10.1%) | 94% (91% to 98%) | 0.65 | 24% (13% to 33%) |
-| BGE embedding | 6.8% (10.1%) | 94% (91% to 97%) | 0.64 | 26% (14% to 34%) |
-| Prompt features | 7.5% (10.1%) | 95% (93% to 99%) | 0.58 | 23% (16% to 36%) |
-| karpo 4B, probe | 5.7% (9.9%) | 96% (91% to 98%) |  |  |
-| Dataset only | 5.4% (8.1%) | 96% (93% to 100%) | 0.66 |  |
-| Qwen3-0.6B, trained on outcomes | 5.5% (10.6%) | 97% (91% to 99%) |  |  |
-| Random | 7.2% (10.5%) | 93% (90% to 97%) |  |  |
-
-</details>
-{/* /AUTO:table-public */}
-
-On the full-size second pair, Semantic Router, dataset only and OTel-Decision
-26B in plain chat meet the 90% target, and the nine-question decision models,
-the stacks and random are unresolved.
-
-{/* AUTO:chart-asking */}
-Narrow questions are no cheaper than asking for the decision directly. On the test split, the cost to recover 80% of the quality gap has a 90% interval that overlaps a direct question's for every way of asking, for karpo 4B and for OTel-Decision 26B.
-{/* /AUTO:chart-asking */}
-
-| Key | Question |
-|---|---|
-| `steps` | Does answering this need several reasoning steps, each depending on the last? |
-| `exact` | Does this need an exact result, such as a calculation or a proof, where a small slip makes the answer wrong? |
-| `code` | Does this ask for code to be written or changed? |
-| `multi_place` | Would a correct answer need changes in more than one file or place? |
-| `specialist` | Does this need specialist knowledge that a well-read generalist would likely lack? |
-| `constraints` | Does this set several explicit constraints on the answer, such as format, length or things to avoid? |
-| `long_context` | Does answering this need keeping track of many details from a long input? |
-| `underspecified` | Is this request ambiguous or missing information, so that the answer needs judgment about what is wanted? |
-| `expert_time` | Would a skilled expert need more than ten minutes to do this well? |
-
-Caveats: the decision models' training data is unpublished and may include
-these datasets. The benchmark's cheap model passes just over a third as many
-items as gpt-5-chat, 24% to 66%, a wider gap than we expect between MiMo and
-Opus. CPU encoders see only a request's first 512 tokens, and swapping a model
-means refitting the router.
-
-</details>
 
 ## Modelplane alignment
 
@@ -447,44 +235,16 @@ definition.
 v1 is built in steps, each keeping today's behaviour as the default: the policy
 file and presets, escalation, certification on SWE-bench (attempt 3 is its
 pilot), objectives and the latency filter, the shadow check and fail-safe, and
-logging the decision model's scores.
-
-The learned parts stay out until the evidence calls for them:
-
-- **A decision model in the loop**, once its logged scores, replayed offline,
-  save more than the fixed policy at the same `maxLoss`.
-- **A richer cost function** that prices caching, escalation and self-hosted
-  GPUs, once a second cheap candidate or a price gap makes list price misrank
-  them.
-- **Routing the main loop and whole sessions**, once certification covers
-  whole-session outcomes.
-- **Load-aware admission**, once a cheap model passes the interactive latency
-  filter.
-- **Per-tenant dials** from a tenant's own eval plugins, once a tenant needs a
-  stricter dial.
-- **Training on our own outcomes**, once enough whole-session labels are
-  logged.
-
-Certification holds the bound whatever picks the model, so a better decision
-model only moves more traffic to the cheap model at the same `maxLoss`.
-
-## Related work
-
-- Routers: [RouteLLM](https://lmsys.org/blog/2024-07-01-routellm),
-  vLLM Semantic Router ([blog](https://vllm.ai/blog/2025-09-11-semantic-router),
-  [paper](https://arxiv.org/abs/2510.08731)),
-  [Arch-Router](https://arxiv.org/abs/2506.16655) and NVIDIA's
-  [LLM Router blueprint](https://developer.nvidia.com/blog/deploying-the-nvidia-ai-blueprint-for-cost-efficient-llm-routing/),
-  now in NeMo Switchyard.
-- Thresholds with guarantees: [Conformal Arbitrage](https://arxiv.org/abs/2506.00911)
-  and [routing to surrogates](https://arxiv.org/abs/2603.14623).
-- Benchmarks: [RouterBench](https://arxiv.org/abs/2403.12031),
-  [RouterArena](https://arxiv.org/abs/2510.00202) and a
-  [hybrid evaluation](https://arxiv.org/abs/2608.14641) of per-task against
-  per-session routing.
+logging the decision model's scores. After v1, learned routing and a richer
+cost function come in one at a time, each when the evidence calls for it and
+each measured against the same dial.
 
 ## Run it yourself
 
 [`bench/auto-mode`](https://github.com/modelplaneai/website/tree/main/bench/auto-mode)
 holds the auto router, recipes, questions, smoke test, Inspect tasks,
 preregistration and chart code.
+
+[What a router can and can't learn](/blog/auto-mode-routers) follows with the
+decision models we tested and why the cost function decides more of the saving
+than they do.

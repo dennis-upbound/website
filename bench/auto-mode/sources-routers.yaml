@@ -1,0 +1,96 @@
+# Where the second auto mode post, on routers, comes from. Same format as sources.yaml; sources.py checks both.
+# The no-secret-sauce rule holds here too: the Later items are named at concept level only.
+
+post: content/blog/2026-12-14-auto-mode-routers/index.mdx
+proto_rev: a2a9129  # the prototype commit the post follows; a resync bumps it
+
+filled_slots: [benchmark, chart-curves, chart-saving, table-public, chart-asking]
+
+sections:
+  - post: intro
+    sources:
+      - {file: "proto:docs/superpowers/specs/2026-12-08-auto-mode-goals-design.md", section: "v1 out of the box"}
+      - {file: "proto:docs/superpowers/specs/2026-12-08-auto-mode-goals-design.md", section: "Early experiments"}
+      - {file: "proto:docs/superpowers/specs/2026-12-08-auto-mode-goals-design.md", section: "Intent"}
+  - post: Decision models as estimators
+    sources:
+      - {file: "proto:docs/superpowers/specs/2026-12-08-auto-mode-goals-design.md", section: "v1 out of the box"}
+      - {file: "bench:proxy/proxy.py"}
+      - {file: "bench:examples/smoke.json"}
+      - {file: "bench:examples/answers.json"}
+  - post: "LLMRouterBench: how good the estimators are"
+    sources:
+      - {file: "proto:docs/superpowers/specs/2026-12-08-auto-mode-goals-design.md", section: "Early experiments"}
+      - {file: "bench:PREREGISTRATION.md"}
+      - {file: "bench:PAIR.md"}
+      - {file: "bench:results/nines.json"}
+      - {file: "bench:results/second-pair-n9095/nines.json"}
+      - {file: "bench:results/second-pair-n9095/lost.json"}
+      - {file: "bench:results/waffle.json"}
+      - {file: "bench:results/cv.md"}
+  - post: The cost function matters more
+    sources:
+      - {file: "proto:docs/superpowers/specs/2026-12-08-auto-mode-goals-design.md", section: "Later, and what brings it in"}
+      - {file: "proto:docs/superpowers/specs/2026-12-08-auto-mode-goals-design.md", section: "Early experiments"}
+      - {file: "proto:docs/superpowers/specs/2026-12-08-auto-mode-goals-design.md", section: "Certification and the shadow check"}
+      - {file: "proto:docs/superpowers/specs/2026-12-08-auto-mode-goals-design.md", section: "Modes and latency"}
+      - {file: "proto:docs/superpowers/specs/2026-12-08-auto-mode-goals-design.md", section: "Approaches"}
+  - post: Later, and what brings it in
+    sources:
+      - {file: "proto:docs/superpowers/specs/2026-12-08-auto-mode-goals-design.md", section: "Later, and what brings it in"}
+      - {file: "proto:docs/research/2026-12-08-router-stress-test.md"}
+  - post: Related work
+    sources:
+      - {file: "proto:docs/superpowers/specs/2026-12-08-auto-mode-goals-design.md", section: "References"}
+  - post: Run it yourself
+    sources:
+      - {file: "bench:README.md"}
+
+omitted_parts:  # parts of used sections the post leaves out on purpose (not checked; for reviewers)
+  - "Later, and what brings it in: the calibrator, cost terms and minSaving, exploration and propensities, trajectory escalation, the CEL override, re-deciding sessions, batch APIs"
+
+names:
+  - {post: "Opus", source: "proto:e2e/PREREG.md", find: "(`claude-opus-5-5`)"}
+
+numbers:
+  - post: "Our target is 90% kept, meaning auto mode still solves 90% of"
+    source: "bench:PREREGISTRATION.md"
+    find: "Targets are 10%, 5%, 1% and 0.1%"
+  - post: "The 0.5 threshold is an untrained demo setting."
+    source: "bench:proxy/proxy.py"
+    find: 'THRESHOLD = float(E("THRESHOLD", "0.5"))'
+  - post: "records how 33 models did on over 400,000 items from 21"
+    source: "url:https://arxiv.org/abs/2601.07206"
+  - post: "Random saves 11% and the best router 31%, against 63% for a perfect router."
+    source: "proto:docs/superpowers/specs/2026-12-08-auto-mode-goals-design.md"
+    find: "bar [11, 31, 63]"
+  - post: "(ROC AUC 0.66)"
+    source: "bench:results/cv.md"
+    find: "| 0.665 |"
+  - post: "with 90% bootstrap intervals"
+    source: "bench:PREREGISTRATION.md"
+    find: "the 90% refit-bootstrap interval crosses the target"
+  - post: "whose 95% upper bound on validation"
+    source: "bench:PREREGISTRATION.md"
+    find: "(Clopper-Pearson) 95% upper bound on validation"
+  - post: "A checker catches 77 of 82 misses"
+    source: "bench:results/second-pair-n9095/lost.json"
+    find: ['"lost": 82', '"lost_caught": 77']
+  - post: "costs most of the saving at 90% kept (87%)"
+    source: "bench:results/second-pair-n9095/lost.json"
+    find: '"escalation_cost_share_of_saving": 0.873604'
+  - post: "meet the 90% target"
+    source: "bench:PREREGISTRATION.md"
+    find: "Targets are 10%, 5%, 1% and 0.1%"
+  - post: "24% to 66%"
+    source: "bench:results/cv.md"
+    find: "Always-cheap quality 0.243, always-strong 0.665"
+  - post: "first 512 tokens"
+    source: "bench:PAIR.md"
+    find: "truncates at 512 tokens"
+  - post: "In our SWE-bench pilot that policy saved 28%"
+    source: "proto:docs/superpowers/specs/2026-12-08-auto-mode-goals-design.md"
+    find: "and saved 28%"
+  - post: "only 23 to 29% of tokens"
+    source: "proto:docs/superpowers/specs/2026-12-08-auto-mode-goals-design.md"
+    find: "Subagents hold only 23 to 29% of tokens"

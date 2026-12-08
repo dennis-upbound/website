@@ -11,7 +11,9 @@ FROZEN_DIR = $(ROUTING_DIR)/scale-n2348
 SCALED_DIR = $(ROUTING_DIR)/scale2
 # keep the laptop cool: 2 OpenMP/BLAS threads, and BENCH_WORKERS (default 2) processes
 export OMP_NUM_THREADS = 2
-POST = ../../content/blog/2026-12-07-auto-mode-on-modelplane/index.mdx
+# POST is the routers post, which fill.py fills; POSTS are both auto mode posts
+POST = ../../content/blog/2026-12-14-auto-mode-routers/index.mdx
+POSTS = ../../content/blog/2026-12-07-auto-mode-on-modelplane/index.mdx $(POST)
 CODE = decision_models.yaml features.py fit.py cv.py nines.py stack.py waffle.py lost.py policy_bench.py threshold_transfer.py cpu_features.py splits.jsonl PAIR.md
 DATA = items.jsonl release-Qwen2.5-Coder-7B-Instruct-gpt-5-chat.jsonl release-deepseek-v3.1-terminus-gpt-5.jsonl prompts.jsonl
 # cpu routers, then every registry entry
@@ -39,8 +41,8 @@ sources:
 
 verify: probes
 	CHAMPAGNE_DIR="$(CHAMPAGNE_DIR)" uv run -q verify.py
-	@# Vale's config skips .mdx, so lint a .md copy of the post
-	t=$$(mktemp -d) && cp $(POST) $$t/post.md && vale --config $(HOME)/.config/vale-ai-tells/.vale.ini $$t/post.md
+	@# Vale's config skips .mdx, so lint a .md copy of each post
+	t=$$(mktemp -d) && for p in $(POSTS); do cp $$p $$t/$$(basename $$(dirname $$p)).md; done && vale --config $(HOME)/.config/vale-ai-tells/.vale.ini $$t/*.md
 
 policy:
 	@test -n "$(NAME)" || (echo "set NAME to a policies.yaml entry" && exit 1)

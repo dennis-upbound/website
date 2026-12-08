@@ -2,7 +2,8 @@
 # requires-python = ">=3.11"
 # dependencies = ["pyyaml"]
 # ///
-"""The post follows its sources (sources.yaml): each section maps to the files it is written from, the YAML
+"""Each auto mode post follows its sources (sources.yaml for the first post, sources-routers.yaml for the
+second; each names its post): each section maps to the files it is written from, the YAML
 blocks are copies (or, marked subset, line-for-line excerpts) of the blocks in those files, every number traces
 to a line in a source, and every source section is either used or listed as left out on purpose. The post's
 diagrams are its own abstract versions (3 to 6 boxes) of the source's, rendered from diagrams/.
@@ -20,10 +21,19 @@ import os, pathlib, re, sys
 import yaml
 
 HERE = pathlib.Path(__file__).resolve().parent
-POST = HERE.parent.parent / "content/blog/2026-12-07-auto-mode-on-modelplane/index.mdx"
 PROTO = pathlib.Path(os.environ.get("AUTO_PROTOTYPE_DIR", "~/work/modelplane-auto-router-prototype")).expanduser()
-S = yaml.safe_load((HERE / "sources.yaml").read_text())
-FILLED = S["filled_slots"]  # fill.py writes these from results/, so their numbers trace through it
+YAMLS = [HERE / "sources.yaml", HERE / "sources-routers.yaml"]  # one per post
+S, POST, FILLED = {}, None, []
+
+
+def use(f):
+    """Point the checks at one post's sources file."""
+    global S, POST, FILLED
+    S = yaml.safe_load(f.read_text())
+    for k in ("filled_slots", "sections", "blocks", "tables", "diagrams", "covered", "omitted", "names", "numbers"):
+        S.setdefault(k, [])
+    POST = HERE.parent.parent / S["post"]
+    FILLED = S["filled_slots"]  # fill.py writes these from results/, so their numbers trace through it
 flat = lambda s: " ".join(s.split())
 
 
@@ -84,7 +94,7 @@ def mermaid(d):
 
 
 DIAGRAMS = HERE / "diagrams"
-ASSETS = POST.parents[3] / "public/blog/auto-mode-on-modelplane"
+ASSETS = HERE.parent.parent / "public/blog/auto-mode-on-modelplane"  # both posts' images
 
 
 def write():
@@ -134,6 +144,12 @@ def numbers(text):
 
 
 def run(check, notes):
+    for f in YAMLS:
+        use(f)
+        run_one(lambda ok, what: check(ok, f"{S['post'].split('/')[2]}: {what}"), notes)
+
+
+def run_one(check, notes):
     post = POST.read_text()
     if not PROTO.exists():
         notes.append(f"sources: prototype not found at {PROTO}; set AUTO_PROTOTYPE_DIR to check the proto: sources")
@@ -198,7 +214,9 @@ def run(check, notes):
 
 if __name__ == "__main__":
     if "--write" in sys.argv:
-        write()
+        for f in YAMLS:
+            use(f)
+            write()
     fails, notes = [], []
 
     def check(ok, what):

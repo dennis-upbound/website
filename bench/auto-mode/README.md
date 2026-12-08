@@ -1,8 +1,9 @@
 # Auto mode bench
 
-Code behind the post
-[Auto Mode on Modelplane](https://modelplane.ai/blog/auto-mode-on-modelplane).
-It lives here while the post is in draft.
+Code behind the posts
+[Building Auto Mode on Modelplane](https://modelplane.ai/blog/auto-mode-on-modelplane) and
+[What a Router Can and Can't Learn](https://modelplane.ai/blog/auto-mode-routers).
+It lives here while the posts are in draft.
 
 - The public benchmark reruns from this folder with no other checkout:
   `fit.py` (test split), `cv.py` (nested cross-validation, the ranking),
@@ -25,7 +26,7 @@ It lives here while the post is in draft.
 
   ```bash
   uv run charts/fill.py --public results.json \
-    --post content/blog/2026-12-07-auto-mode-on-modelplane/index.mdx \
+    --post content/blog/2026-12-14-auto-mode-routers/index.mdx \
     --assets public/blog/auto-mode-on-modelplane
   ```
 

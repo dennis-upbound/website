@@ -7,8 +7,8 @@
 1. Rerun fit.py, cv.py, threshold_transfer.py, nines.py and cascade.py from this folder's code, config
    and inputs (data/, features/, checker/) in a scratch copy, and require byte-identical outputs to results/.
    Render the nines charts twice and require complete, identical tables.
-2. Check every benchmark number the post states in prose against results/, and that every AUTO slot
-   in the post is one fill.py or a hand edit fills and holds a result, not a placeholder.
+2. Check every benchmark number the routers post states in prose against results/, and that every AUTO slot
+   in either post is one fill.py or a hand edit fills and holds a result, not a placeholder.
    Rerun projection/project.py from projection/data/ and require a byte-identical results/projection.json.
 3. Privacy: with CHAMPAGNE_DIR set (our private agent-traffic data), require that no prompt or output
    from it appears anywhere in this website repo.
@@ -18,7 +18,8 @@ import json, os, pathlib, re, subprocess, sys
 
 HERE = pathlib.Path(__file__).parent
 REPO = HERE.parent.parent
-POST = REPO / "content/blog/2026-12-07-auto-mode-on-modelplane/index.mdx"
+POST = REPO / "content/blog/2026-12-14-auto-mode-routers/index.mdx"  # the routers post holds the bench numbers
+POSTS = [REPO / "content/blog/2026-12-07-auto-mode-on-modelplane/index.mdx", POST]
 RES = HERE / "results"
 import yaml
 REGISTRY = yaml.safe_load((HERE / "decision_models.yaml").read_text())["models"]  # the decision models
@@ -142,12 +143,12 @@ def stacked():
 
 
 FILLED = {"benchmark", "chart-curves", "chart-saving", "table-public", "chart-asking", "chart-agent", "table-agent"}  # fill.py
-BY_HAND = {"headline", "headline-attempt3", "e2e-attempt3", "retry-same", "nemotron"}  # written by hand from committed results
+BY_HAND = {"headline", "headline-attempt3", "e2e-attempt3", "retry-same", "nemotron", "sim"}  # written by hand from committed results
 
 
 def slots():
     """Every AUTO slot must be one something fills, and none may still be empty or a placeholder."""
-    post = POST.read_text()
+    post = "".join(p.read_text() for p in POSTS)
     for name, body in re.findall(r"\{/\* AUTO:([\w-]+) \*/\}(.*?)\{/\* /AUTO:\1 \*/\}", post, re.S):
         check(name in FILLED | BY_HAND, f"slot {name} is filled by fill.py or by hand")
         text = body.strip()

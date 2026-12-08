@@ -270,7 +270,7 @@ def main():
                 pub[key] = json.loads(f.read_text())
         pathlib.Path(a.public).write_text(json.dumps(pub, indent=1, sort_keys=True) + "\n")
     pub = plots.demo() if a.demo else json.load(open(a.public))
-    if pub["meta"].get("illustrative") and "auto-mode-on-modelplane/index.mdx" in a.post:
+    if pub["meta"].get("illustrative") and "content/blog/" in str(pathlib.Path(a.post).resolve()):
         sys.exit("refusing to put illustrative data in the real post")
     args = ["--demo"] if a.demo else ["--public", a.public] + (["--champagne", a.champagne] if a.champagne else [])
     subprocess.run([sys.executable, str(pathlib.Path(__file__).with_name("plots.py")), *args, "--out", a.assets], check=True)
