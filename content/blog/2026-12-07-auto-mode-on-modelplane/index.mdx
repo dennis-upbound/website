@@ -61,10 +61,10 @@ It belongs in the
 like vLLM Semantic Router. For now it's a
 [small proxy](https://github.com/modelplaneai/website/tree/main/bench/auto-mode/proxy).
 
-Auto mode doesn't rely on the harness honouring a model setting. When a caller
-opts in with a header, the gateway treats any request it recognizes as a
-subagent, a conversation without the Task tool inside a session, as `auto`,
-whatever model it names. This detection is planned and not in the proxy yet.
+Planned: auto mode doesn't rely on the harness honouring a model setting. When
+a caller opts in with a header, the gateway treats any request it recognizes as
+a subagent, a conversation without the Task tool inside a session, as `auto`,
+whatever model it names.
 
 The router picks a model on a conversation's first request and pins the
 conversation to it, keyed on how the conversation starts, the caller and the
@@ -107,7 +107,13 @@ If `frontier` gets 0.5 or more, the router picks Opus.
 
 </details>
 
-For the proof request, `frontier` gets 1.00.
+Planned: one [ModelService](https://docs.modelplane.ai/models/model-service/),
+`ml-team/decision`, serves every decision model. It holds the primary, a
+failover tier by ModelService priority and candidates at a small ModelService
+weight. Each model's adapter returns a yes/no probability per question, and the
+router uses the threshold of the model that answered. New decision models start
+in shadow, called in parallel and logged but unused. On their outcomes they move
+to a canary weight, then to promotion.
 
 Until the gateway can route decision models
 ([modelplane#720](https://github.com/modelplaneai/modelplane/issues/720)), which
@@ -403,13 +409,14 @@ Cost per request, the break-even request rate and the added latency: running.
   twentieth of the fresh price ($0.20 against $4 per million tokens). Auto mode saves on output and each
   turn's fresh input, so it suits short subagents more than long sessions. Keeping a conversation on the replica holding its cache needs
   [session affinity](https://github.com/modelplaneai/modelplane/issues/693),
-  which Modelplane is designing.
+  which is planned in Modelplane.
 - **Fallbacks.** A conversation too long for MiMo goes to Opus, even midway. So
   does one the router doesn't answer in 5 seconds, up to an hourly Opus spend
   cap per proxy replica, then MiMo.
 - **Billing.** Sending auto mode's Opus traffic to `ml-team/opus-sub` bills each
-  developer's own Claude subscription, once the gateway's key moves to its own
-  [header](https://github.com/modelplaneai/modelplane/issues/596).
+  developer's own Claude subscription once the planned move of the gateway's key
+  to its own [header](https://github.com/modelplaneai/modelplane/issues/596)
+  lands.
 - **Verification.** With a checker, a regression happens only when routing
   misses and the checker also misses. Decision models can judge whether a failure is
   cheap to catch, whether a retry is safe and whether the task succeeded, with
