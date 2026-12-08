@@ -4,7 +4,7 @@
     python cost.py logs/host/sub-opus.jsonl --proxy-logs 'logs/host-*.jsonl'    (host_swe.py rows)
 
 A run's proxy records are those with its x-run-id inside the sample's start and end time. The main
-conversation is the first one with tools; other conversations with tools are subagents; tool-less
+conversation is the one with the most tools; conversations with fewer tools are subagents; tool-less
 requests are small-fast calls. Latency per run: `seconds` (wall clock), `decision_ms` (router calls,
 the auto overhead), and per subagent its first request's `ttft_ms` and its `seconds` from first byte in
 to last byte out; `mimo_tok_s` is MiMo's decode speed checked before the run (host rows only). `usd` is the run's total, `sub_usd` its subagents' part, and
@@ -69,8 +69,10 @@ def run(sample, arm: str, main: str, recs: list[dict]) -> dict:
     mine = [r for r in window if r.get("run_id") == rid]
     reqs = [r for r in mine if r["kind"] == "request" and r["path"] == "/v1/messages"]
     tooled = [r for r in reqs if r["tools"]]
-    main_conv = tooled[0]["conv"] if tooled else None
-    subs = {r["conv"] for r in tooled if r["conv"] != main_conv}
+    # Claude Code can split its main conversation over more than one key; subagents get fewer tools than main
+    most = max((r["tools"] for r in tooled), default=0)
+    main_conv = next((r["conv"] for r in tooled if r["tools"] == most), None)
+    subs = {r["conv"] for r in tooled if r["tools"] < most}
     decisions = defaultdict(int)
     for r in mine:
         if r["kind"] == "decision": decisions[r["conv"]] += 1

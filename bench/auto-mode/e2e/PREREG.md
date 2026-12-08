@@ -80,3 +80,14 @@ margin: 0.10
   `rule-auto-high.json` sha256 `3634fc5e3f3863f42fe5feddd81abd55d963674c9527ab7b2c34b45f3238285f`.
   This replaces the auto-rule bullet above (traffic-train fit, `cutoffs.py`); the traffic rule and its
   test stay for later. Both arms run on the host harness with the hint and Opus on the caller's login.
+
+- **2026-12-08: the first full host attempt is void; all four arms rerun with a sharper hint.** In it the
+  subagents ran on Opus in every arm: Opus answered the hint with the built-in Explore agent, which on
+  Claude Code 2.1.339 ignores `CLAUDE_CODE_SUBAGENT_MODEL` (1 of 120 `sub-mimo` runs reached MiMo, and the
+  auto proxies logged no decision). `cost.py` had also counted a second key of the main conversation as
+  a subagent, so the earlier "6 of 6 runs spawned a subagent" check was wrong. A one-task check with the
+  hint naming `subagent_type general-purpose` sent the subagent to MiMo. The hint is now, in every arm:
+  "Before anything else, use the Task tool with subagent_type general-purpose to spawn a subagent that
+  finds the code relevant to this issue. Run the tests before you finish." `cost.py` now takes the
+  conversation with the most tools as main and those with fewer as subagents. Attempt 1's rows are kept
+  in `logs/host/attempt1/` and not reported. Rules, tasks, epochs and analysis are unchanged.

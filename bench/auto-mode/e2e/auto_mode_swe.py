@@ -42,7 +42,9 @@ TOKEN_FILE = Path(os.environ.get("E2E_OAUTH_TOKEN_FILE", "~/.config/auto-mode-sw
 assert OPUS_VIA in ("key", "caller"), "E2E_OPUS_VIA is key or caller"
 if OPUS_VIA == "caller" and not TOKEN_FILE.is_file(): sys.exit(f"E2E_OPUS_VIA=caller needs {TOKEN_FILE}")
 # Plumbing only (-T hint=true): it forces subagent use, so the real run leaves it off.
-HINT = "Before anything else, use the Task tool to spawn a subagent that finds the code relevant to this issue. Run the tests before you finish."
+# subagent_type general-purpose: the built-in Explore agent ignores CLAUDE_CODE_SUBAGENT_MODEL (PREREG, Changes)
+HINT = ("Before anything else, use the Task tool with subagent_type general-purpose to spawn a subagent that finds "
+        "the code relevant to this issue. Run the tests before you finish.")
 PATH = "/opt/cc/bin:/opt/miniconda3/envs/testbed/bin:/opt/miniconda3/bin:/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin"
 
 

@@ -120,7 +120,8 @@ def run_one(inst: dict, arm: str, epoch: int) -> dict | None:
     run_id = f"host/{iid}/{epoch}/{arm}"
     row = {"run_id": run_id, "id": iid, "arm": arm, "main": MAIN, "epoch": epoch, "score": None,
            "opus_via": "caller", "started_at": datetime.now(timezone.utc).isoformat(), "error": None,
-           "mimo_tok_s": round(SPEED["tok_s"], 1)}  # MiMo's speed at the last check before this run: load
+           "mimo_tok_s": round(SPEED["tok_s"], 1),  # MiMo's speed at the last check before this run: load
+           "fleet_note": os.environ.get("HOST_FLEET_NOTE")}  # a fleet change in effect for this run, if any
     t0 = time.time()
     if arm == "gold": patch = inst["patch"]
     elif arm == "empty": patch = ""
