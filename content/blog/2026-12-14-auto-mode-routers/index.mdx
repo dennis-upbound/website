@@ -294,13 +294,20 @@ Each learned part stays out of v1 until the evidence calls for it:
 
 ## What interactive needs
 
-Before auto mode saves on interactive work, it needs a cheap model fast enough
-for the latency filter and a better-calibrated checker. Per-stream decode speed,
-not replica count, decides whether the cheap model passes the filter. Faster
-GPUs, a different parallel layout or speculative decoding raise it, and the
-filter then admits the cheap model with no policy change. The checkers we tried
-are poorly calibrated and still accept some of the cheap model's failures at 99%
-kept, which a strict interactive dial can't afford.
+Interactive work moves off the frontier model when a cheap candidate meets each
+of these targets. The filter and the dial then admit it with no policy change.
+
+| Target | Needed | Today |
+|---|---|---|
+| Turn time, 500-token answer | about 4 s, as Opus | about 20 s on MiMo |
+| Per-stream decode speed | Opus's p90 | MiMo needs about five times its own |
+| Loss, certified | under `maxLoss: 0.05` | routers reach 90% kept with a 31% saving, 99% kept with 5% |
+| Checker | accepts almost none of the cheap model's failures | 5% (karpo 4B) and 7% (OTel-Decision 26B) at 99% kept |
+
+Per-stream decode speed, not replica count, sets the first two rows. Faster
+GPUs, a different parallel layout or speculative decoding raise it. The last two
+rows need better labels and a better-calibrated checker more than a bigger
+classifier.
 
 ## Related work
 

@@ -2,7 +2,7 @@
 # The no-secret-sauce rule holds here too: the Later items are named at concept level only.
 
 post: content/blog/2026-12-14-auto-mode-routers/index.mdx
-proto_rev: ad9635c  # the prototype commit the post follows; a resync bumps it
+proto_rev: 983f4cf  # the prototype commit the post follows; a resync bumps it
 
 filled_slots: [benchmark, chart-curves, chart-saving, table-public, chart-asking]
 
@@ -128,6 +128,18 @@ numbers:
   - post: "none meets the 99.9% target"
     source: "bench:PREREGISTRATION.md"
     find: "Targets are 10%, 5%, 1% and 0.1%"
-  - post: "still accept some of the cheap model's failures at 99% kept"
+  - post: "Turn time, 500-token answer"
+    source: "proto:docs/superpowers/specs/2026-12-08-auto-mode-goals-design.md"
+    find: "about 4 s for a 500-token answer from Opus and 20 s from MiMo"
+  - post: "about 4 s, as"
+    source: "proto:docs/superpowers/specs/2026-12-08-auto-mode-goals-design.md"
+    find: "about 4 s for a 500-token answer from Opus and 20 s from MiMo"
+  - post: "about 20 s on MiMo"
+    source: "proto:docs/superpowers/specs/2026-12-08-auto-mode-goals-design.md"
+    find: "about 4 s for a 500-token answer from Opus and 20 s from MiMo"
+  - post: "routers reach 90% kept with a 31% saving, 99% kept with 5%"
+    source: "bench:results/second-pair-n9095/checker.json"
+    find: '"saving_net_of_checker": 0.04991'
+  - post: "5% (karpo 4B) and 7% (OTel-Decision 26B) at 99% kept"
     source: "bench:results/second-pair-n9095/checker.json"
     find: '"checker_miss_rate_99": 0.051608'
