@@ -21,7 +21,7 @@
 # Slots fill.py writes (filled_slots) trace through fill.py to results/ and are left out here.
 
 post: content/blog/2026-12-07-auto-mode-on-modelplane/index.mdx
-proto_rev: 5c9cab6  # the prototype commit the post follows; a resync bumps it
+proto_rev: ad9635c  # the prototype commit the post follows; a resync bumps it
 
 filled_slots: []  # the bench slots are in the routers post
 
@@ -134,6 +134,8 @@ names:
   - {post: "Attempt 3", source: "proto:e2e/ATTEMPT3.md", find: "# SWE-bench attempt 3"}
 
 numbers:
+  - {post: "43%", source: "proto:docs/superpowers/specs/2026-12-08-auto-mode-goals-design.md", find: "costs 43% of the frontier bill"}
+  - {post: "83%", source: "proto:docs/superpowers/specs/2026-12-08-auto-mode-goals-design.md", find: "one in two 83%"}
   - post: "Their loss stays under a of 0.10, certified on SWE-bench."
     source: "proto:docs/superpowers/specs/2026-12-08-auto-mode-goals-design.md"
     find: "under `maxLoss: 0.10`, certified on SWE-bench"
@@ -166,7 +168,7 @@ numbers:
     find: "MiMo for every subagent cost 28% less with no measurable loss (net −0.025, 95% CI −0.075 to +0.025)"
   - post: "The decision model at 0.84 kept most subagents on Opus and saved almost nothing, and at 0.91 it lost measurably. Subagents hold only 23 to 29% of tokens"
     source: "proto:docs/superpowers/specs/2026-12-08-auto-mode-goals-design.md"
-    find: ["The decision model at 0.84 kept most subagents on Opus and saved almost nothing. At 0.91 it lost measurably.", "Subagents hold only 23 to 29% of tokens"]
+    find: ["The decision model at 0.84 saved almost nothing, and at 0.91 it lost measurably.", "Subagents hold only 23 to 29% of tokens"]
   - post: "cost 28% less than Opus"
     source: "proto:docs/superpowers/specs/2026-12-08-auto-mode-goals-design.md"
     find: "cost 28% less"
