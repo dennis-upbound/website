@@ -277,9 +277,23 @@ the cost function and what's eligible, not the router:
   little over half what a perfect router saves, in line with the plateau the
   [router literature reports](https://arxiv.org/abs/2606.07587).
 
+## Tightening the dial and learning the router
+
+`maxLoss` starts loose and tightens with evidence. Every decision is
+logged with the decision model's score beside it, and every recertification adds
+samples, which narrows the bounds. The operator then lowers an objective's dial
+to the tightest value its candidates still certify under with a saving, and
+never raises it without a new certification. A learned router enters the same
+way: its logged scores are replayed offline, and it becomes one more certified
+candidate once it prices below the fixed policy at the same `maxLoss`. Each step
+can only tighten the bound or cheapen the pick within it.
+
 ## Later, and what brings it in
 
 Each learned part stays out of v1 until the evidence calls for it:
+
+- **Tightening `maxLoss`**, once recertification on more samples narrows the
+  bounds.
 
 - **A decision model in the loop**, once its logged scores, replayed offline,
   save more than the fixed policy at the same `maxLoss`.

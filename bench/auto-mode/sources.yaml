@@ -21,7 +21,7 @@
 # Slots fill.py writes (filled_slots) trace through fill.py to results/ and are left out here.
 
 post: content/blog/2026-12-07-auto-mode-on-modelplane/index.mdx
-proto_rev: 983f4cf  # the prototype commit the post follows; a resync bumps it
+proto_rev: 4a7bfbe  # the prototype commit the post follows; a resync bumps it
 
 filled_slots: []  # the bench slots are in the routers post
 

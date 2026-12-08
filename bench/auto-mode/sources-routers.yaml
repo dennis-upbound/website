@@ -2,7 +2,7 @@
 # The no-secret-sauce rule holds here too: the Later items are named at concept level only.
 
 post: content/blog/2026-12-14-auto-mode-routers/index.mdx
-proto_rev: 983f4cf  # the prototype commit the post follows; a resync bumps it
+proto_rev: 4a7bfbe  # the prototype commit the post follows; a resync bumps it
 
 filled_slots: [benchmark, chart-curves, chart-saving, table-public, chart-asking]
 
@@ -47,6 +47,10 @@ sections:
       - {file: "proto:docs/superpowers/specs/2026-12-08-auto-mode-goals-design.md", section: "Approaches"}
       - {file: "proto:docs/superpowers/specs/2026-12-08-auto-mode-goals-design.md", section: "Routing a session"}
       - {file: "proto:e2e/ATTEMPT3.md", section: "Arms"}
+  - post: Tightening the dial and learning the router
+    sources:
+      - {file: "proto:docs/superpowers/specs/2026-12-08-auto-mode-goals-design.md", section: "Later, and what brings it in"}
+      - {file: "proto:docs/superpowers/specs/2026-12-08-auto-mode-goals-design.md", section: "Certification and the shadow check"}
   - post: Later, and what brings it in
     sources:
       - {file: "proto:docs/superpowers/specs/2026-12-08-auto-mode-goals-design.md", section: "Later, and what brings it in"}
