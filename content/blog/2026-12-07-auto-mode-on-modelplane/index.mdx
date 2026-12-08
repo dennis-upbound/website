@@ -196,11 +196,30 @@ tenant gives the test fewer pairs and its drift takes longer to show. Its
 drift alarms still report in the meantime.
 
 Recertifying against the fixed eval never clears the fail-safe, since that eval
-can't see drift. The bound is stated as certified on SWE-bench. A tenant whose
-work looks nothing like it needs its own eval plugin, which waits for tenant
-bounds.
+can't see drift. v1's scorers are tests only, since a model-graded scorer biases
+loss.
 
-- **Scorers.** v1 uses tests only, since a model-graded scorer biases loss.
+### Bring your own eval
+
+The bound above is certified on SWE-bench, and a tenant's work may look nothing
+like it. So a tenant controls its dial with its own eval. It registers a plugin
+that runs its own work, and tags its live sessions with it:
+
+```yaml
+# auto-evals.yaml, in the tenant's namespace
+acme-ci:
+  package: acme_ci_eval             # the tenant's image: its dataset, its harness, its tests
+  task: acme_ci
+  match: x-auto-task                # live sessions carry x-auto-task: acme-ci/<sample id>
+```
+
+Certification then adds rows for that tenant, and a candidate starts cheap for
+it only while both the platform's row and the tenant's are within `maxLoss`. A
+tenant eval can only tighten. An easy one buys nothing. The tenant sets its own
+`maxLoss` at or below the operator's and tightens it as its own rows narrow.
+The shadow check reruns its sessions under its own plugin, so drift is measured
+on its work. Its certification and shadow runs bill to it and run in its
+sandbox. v1 runs only platform plugins, and tenant evals come next.
 
 ## Objectives
 
