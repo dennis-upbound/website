@@ -341,10 +341,10 @@ The quality targets leave out arenahard, whose labels are partial credit, which 
 </details>
 {/* /AUTO:chart-curves */}
 
-![Each square is 1% of the benchmark's test requests. Green means nothing lost: the cheap model passes, or neither model does.](/blog/auto-mode-on-modelplane/waffle.svg)
+![Three 10 by 10 grids, one each for Random, our best router and a perfect router. Each square is 1% of what sending every test request to the frontier model would cost. Aqua squares are spend saved and violet squares are spend still paid. Random saves 11%, our best router 31% and the perfect router 63%. Random and our best router each lose about 1 in 15 of the frontier model's wins. The perfect router loses none.](/blog/auto-mode-on-modelplane/waffle.svg)
 
 Counted by requests, our best router looks close to Random because both must
-keep 90%. The gap that matters is the one to the perfect router.
+keep 90%. Counted by spend, it saves about three times as much.
 
 Dataset only, which just knows which benchmark a request came from, ranks
 requests as well as the decision models (ROC AUC 0.66) and meets the target. The

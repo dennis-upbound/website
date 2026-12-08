@@ -9,7 +9,8 @@ uv run charts/concepts.py [--out DIR]     # default: results/
   router-sees  the ten example requests (examples/examples.yaml) against each decision model's yes/no answers
                (examples/answers.json), and the route each model picked in the smoke test (examples/smoke.json)
   waffle       the main pair's test requests (results/waffle.json, from the bench's waffle.py), each square 1% of
-               them, three times: where Random, our best router and a perfect router send them at 90% kept
+               what sending them all to the frontier model would cost, saved or still paid, three times: Random,
+               our best router and a perfect router at 90% kept
   lost         where the lost 10% sits by source benchmark on the 9,095-item pair, and what the checker catches
                (results/second-pair-n9095/lost.json, from the bench's lost.py)
 Each writes SVG, PNG and a CSV table view.
@@ -148,65 +149,70 @@ def in_words(p):
     return f"about {a} in {b}"
 
 
-STATES = ("cheap", "lost", "frontier")  # waffle.json keeps the bench's state names: "strong" is the frontier model
-STATE_KEY = {"cheap": "cheap", "lost": "lost", "frontier": "strong"}
-STATE_NAME = {"cheap": "cheap model, nothing lost", "lost": "cheap model, a task lost", "frontier": "frontier model"}
+SPEND = ("saved", "paid")  # waffle.json's spend squares: always-frontier spend saved by the cheap model, or still paid
+SPEND_NAME = {"saved": "spend saved", "paid": "spend still paid to the frontier model"}
 
 
 def square(ax, cx, cy, st):
-    col = {"cheap": SOLVED, "lost": LOST, "frontier": FRONTIER}[st]
-    ax.add_patch(plt.Rectangle((cx - 0.41, cy - 0.41), 0.82, 0.82, facecolor=col, linewidth=0))
-    if st == "lost":  # the second channel: a cross on every lost square
-        ax.plot([cx - 0.25, cx + 0.25], [cy - 0.25, cy + 0.25], color=BG, linewidth=1.4)
-        ax.plot([cx - 0.25, cx + 0.25], [cy + 0.25, cy - 0.25], color=BG, linewidth=1.4)
+    ax.add_patch(plt.Rectangle((cx - 0.41, cy - 0.41), 0.82, 0.82, facecolor={"saved": SOLVED, "paid": FRONTIER}[st],
+                               linewidth=0))
+
+
+def lost_words(sp):
+    """The lost tasks over the frontier model's passes, as "about 1 in N", or none."""
+    return "loses none of the frontier model's wins" if not sp["lost"] else \
+        f"loses {in_words(sp['lost'] / sp['strong_pass'])} of the frontier model's wins"
 
 
 def waffle():
+    """Spend, not requests: at a fixed kept share every router loses about the same count, so a count can't show what
+    a better router buys. Each square is 1% of what sending every test request to the frontier model would cost."""
     W_ = json.loads((HERE / "results" / "waffle.json").read_text())
-    pair = W_["pair"]
+    pair, P = W_["pair"], W_["panels"]
     panels = [("random", "Random"), ("best", "Our best router"), ("perfect", "Perfect router")]
     side = 1.75  # inches per 10 x 10 panel
-    fig, y, b0 = plots.page(1.6 + 3 * (side + 0.3) + 0.7, "A perfect router sends far more requests to the cheap model, "
-                        "and loses none",
-                        "Where each router sends the test requests, keeping 90% of what the frontier model solves. "
-                        "Each square is 1%.",
+    fig, y, b0 = plots.page(1.6 + 3 * (side + 0.3) + 0.7,
+                        f"Our best router saves {fraction(P['best']['spend']['share_of_possible'])} of what a perfect "
+                        f"router saves, Random {fraction(P['random']['spend']['share_of_possible'])}",
+                        "Each square is 1% of what sending every test request to the frontier model would cost. "
+                        "Each router keeps 90% of what the frontier model solves.",
                         f"LLMRouterBench, {pair['cheap']} as the cheap model and {pair['strong']} as the frontier model, "
                         f"{W_['test_items']:,} test requests; routes from 5-fold cross-validation.")
     rows = []
     for j, (r, label) in enumerate(panels):
-        sq, c = {st: W_["panels"][r]["squares"][STATE_KEY[st]] for st in STATES}, \
-                {st: W_["panels"][r]["counts"][STATE_KEY[st]] for st in STATES}
+        sp = P[r]["spend"]
+        sq = sp["squares"]
         assert sum(sq.values()) == 100
         top = y - j * (side + 0.3)
         ax = at(fig, 0.25, top - side, side, side)
         ax.set_xlim(-0.5, 9.5); ax.set_ylim(9.5, -0.5); ax.set_aspect("equal"); ax.axis("off")
-        for i, st in enumerate(st for st in STATES for _ in range(sq[st])):
+        for i, st in enumerate(st for st in SPEND for _ in range(sq[st])):
             square(ax, i % 10, i // 10, st)
-        n = sum(c.values())
         tx = at(fig, 0.25 + side + 0.25, top - side, MW - side - 0.7, side)
         tx.axis("off"); tx.set_xlim(0, 1); tx.set_ylim(0, 1)
         tx.text(0, 0.98, label, fontsize=MTEXT, color=INK, va="top", fontweight="semibold")
-        tx.text(0, 0.8, f"sends {in_words((c['cheap'] + c['lost']) / n)} to the\ncheap model, loses "
-                f"{in_words(c['lost'] / n)}", fontsize=MSMALL, color=INK2, va="top", linespacing=1.3)
-        if j == 0:  # the states, named once beside the first panel
-            for k, st in enumerate(STATES):
-                yy = 0.38 - k * 0.17
-                tx.add_patch(plt.Rectangle((0, yy - 0.045), 0.05, 0.09, facecolor={"cheap": SOLVED, "lost": LOST,
-                             "frontier": FRONTIER}[st], linewidth=0))
-                tx.text(0.08, yy, STATE_NAME[st], fontsize=MSMALL, color=INK2, va="center")
-        if r == "best" and sq["lost"]:  # one callout: the lost squares are the lost 10%
-            i = sq["cheap"] + sq["lost"] - 1
-            tx.annotate("lost: the frontier model\nsolves these, the cheap\nmodel fails them",
-                        xy=(i % 10 + 0.4, i // 10), xycoords=ax.transData, xytext=(0, 0.42), textcoords=tx.transAxes,
-                        ha="left", va="top", fontsize=MSMALL, color=INK, linespacing=1.25,
-                        arrowprops=dict(arrowstyle="-", color=INK2, lw=0.8, shrinkA=3, shrinkB=2))
-        rows += [[label, STATE_NAME[st], sq[st], c[st]] for st in STATES]
+        whole = "all of the possible saving" if r == "perfect" else \
+            f"{fraction(sp['share_of_possible'])} of the possible saving"
+        tx.text(0, 0.8, f"saves {sq['saved']}% of the bill,\n{whole}", fontsize=MSMALL, color=INK2, va="top",
+                linespacing=1.3)
+        tx.text(0.02, 0.47, lost_words(sp).replace(" of the frontier", "\nof the frontier"), fontsize=MSMALL - 1,
+                color=INK, va="top", linespacing=1.25,
+                bbox=dict(boxstyle="round,pad=0.35", facecolor="none", edgecolor=LOST, linewidth=0.8))
+        if j == 0:  # the two states, named once beside the first panel
+            for k, st in enumerate(SPEND):
+                yy = 0.13 - k * 0.13
+                tx.add_patch(plt.Rectangle((0, yy - 0.04), 0.05, 0.08, facecolor={"saved": SOLVED, "paid": FRONTIER}[st],
+                             linewidth=0))
+                tx.text(0.08, yy, SPEND_NAME[st], fontsize=MSMALL - 1, color=INK2, va="center")
+        rows += [[label, SPEND_NAME[st], sq[st], f"{sp['saving']:.6f}", f"{sp['share_of_possible']:.6f}", sp["lost"],
+                  sp["strong_pass"]] for st in SPEND]
     plots.save(fig, OUT, "waffle", tight=False)
     with open(OUT / "waffle.csv", "w", newline="") as fh:
         w = csv.writer(fh)
-        w.writerow(["panel", "state", "squares", "requests"])
+        w.writerow(["panel", "state", "squares", "saving", "share_of_possible_saving", "lost_tasks",
+                    "frontier_model_passes"])
         w.writerows(rows)
-    return {r: W_["panels"][r]["squares"] for r, _ in panels}
+    return {r: P[r]["spend"]["squares"] for r, _ in panels}
 
 
 def lost():

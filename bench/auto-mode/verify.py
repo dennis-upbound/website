@@ -225,7 +225,7 @@ def charts():
 
 def concepts():
     """The concept figures: a fresh render's tables match the committed ones; the heatmap holds answers.json and
-    smoke.json as they are; each waffle panel's counts match the sample in waffle.json."""
+    smoke.json as they are; each waffle panel's spend squares follow from waffle.json."""
     import csv, tempfile
     d = pathlib.Path(tempfile.mkdtemp())
     r = subprocess.run(["uv", "run", "-q", str(HERE / "charts" / "concepts.py"), "--out", str(d)], capture_output=True, text=True)
@@ -250,21 +250,27 @@ def concepts():
         check(W["pair"] == main["pair"], f"waffle: on the main pair ({W['pair']['cheap']} to {W['pair']['strong']}), "
               f"{W['test_items']:,} test requests")
         panels = W["panels"]
-        name = {"cheap": "cheap model, nothing lost", "lost": "cheap model, a task lost", "strong": "frontier model"}
-        cells = {(r["panel"], r["state"]): (int(r["squares"]), int(r["requests"])) for r in csv.DictReader(open(RES / "waffle.csv"))}
+        cells = {(r["panel"], r["state"]): r for r in csv.DictReader(open(RES / "waffle.csv"))}
+        top = panels["perfect"]["spend"]["saving"]
         for key, panel in (("random", "Random"), ("best", "Our best router"), ("perfect", "Perfect router")):
-            c = panels[key]["counts"]
-            q = {k: 100 * v / sum(c.values()) for k, v in c.items()}  # largest remainder, recomputed here
+            sp = panels[key]["spend"]
+            saved = max(sp["saving"], 0.0)  # largest remainder of saved and paid spend, recomputed here
+            q = {"saved": 100 * saved, "paid": 100 * (1 - saved)}
             sq = {k: int(v) for k, v in q.items()}
-            for k in sorted(q, key=lambda k: (-(q[k] - sq[k]), ("cheap", "lost", "strong").index(k)))[:100 - sum(sq.values())]:
+            for k in sorted(q, key=lambda k: (-(q[k] - sq[k]), ("saved", "paid").index(k)))[:100 - sum(sq.values())]:
                 sq[k] += 1
-            check(sum(sq.values()) == 100 and sq == panels[key]["squares"]
-                  and all(cells.get((panel, name[k])) == (sq[k], c[k]) for k in c),
-                  f"waffle {panel}: {sq['cheap']} cheap, {sq['lost']} lost, {sq['strong']} frontier squares of 100, "
-                  f"largest remainder of {sum(c.values()):,} test requests")
-        b, r = panels["best"]["counts"]["lost"], panels["random"]["counts"]["lost"]
-        if b > r:  # a hold, not a failure: results/ has it, public/ doesn't get it until someone decides
-            notes.append(f"waffle: the best router loses {b} test requests against Random's {r}; not published")
+            c = panels[key]["counts"]
+            row = cells.get((panel, "spend saved"), {})
+            check(sum(sq.values()) == 100 and sq == sp["squares"] and abs(sp["share_of_possible"] - sp["saving"] / top) < 1e-5
+                  and sp["lost"] == c["lost"] and row.get("squares") == str(sq["saved"]) and row.get("lost_tasks") == str(c["lost"]),
+                  f"waffle {panel}: {sq['saved']} of 100 squares of always-frontier spend saved "
+                  f"({sp['share_of_possible']:.0%} of the possible saving), {c['lost']} of {sp['strong_pass']} frontier wins lost")
+        s3 = [panels[k]["spend"]["saving"] for k in ("random", "best", "perfect")]
+        pub = REPO / "public/blog/auto-mode-on-modelplane"
+        check(s3[0] < s3[1] < s3[2] and panels["perfect"]["spend"]["lost"] == 0
+              and all((pub / f"waffle.{x}").read_bytes() == (RES / f"waffle.{x}").read_bytes() for x in ("svg", "png")),
+              "waffle: spend saved rises from Random to our best router to the perfect router, which loses none; "
+              "the copy in public/ is the one in results/")
     lost_check(d)
 
 

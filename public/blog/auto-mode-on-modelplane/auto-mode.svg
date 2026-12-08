@@ -1,9 +1,10 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1250 740" font-family="Inter, -apple-system, 'Segoe UI', Helvetica, Arial, sans-serif">
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1250 780" font-family="Inter, -apple-system, 'Segoe UI', Helvetica, Arial, sans-serif">
   <defs>
     <marker id="a-grey" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0.5 L10,5 L0,9.5 z" fill="#B0AFCC"/></marker>
     <marker id="a-purple" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0.5 L10,5 L0,9.5 z" fill="#AD7BFC"/></marker>
     <marker id="a-green" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0.5 L10,5 L0,9.5 z" fill="#35D0BA"/></marker>
     <marker id="a-coral" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0.5 L10,5 L0,9.5 z" fill="#F3807B"/></marker>
+    <marker id="a-white" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0.5 L10,5 L0,9.5 z" fill="#FFFFFF"/></marker>
     <style>
       .title { fill:#ffffff; font-size:18px; font-weight:600; }
       .sub   { fill:#B0AFCC; font-size:13.5px; }
@@ -11,12 +12,13 @@
       .mono  { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size:13px; }
       .step  { fill:#001D2F; font-size:12.5px; font-weight:700; }
       .note  { fill:#B0AFCC; font-size:13.5px; }
+      .stage { fill:#ffffff; font-weight:600; }
       .fine  { fill:#8B8AAE; font-size:13px; }
       .res   { fill:#8FB8D6; font-size:12px; font-family: ui-monospace, SFMono-Regular, Menlo, monospace; }
     </style>
   </defs>
 
-  <rect width="1250" height="740" rx="18" fill="#001D2F"/>
+  <rect width="1250" height="780" rx="18" fill="#001D2F"/>
 
   <!-- Groups -->
   <rect x="290" y="80" width="330" height="530" rx="16" fill="#0A2A40" stroke="#3FA0F5" stroke-width="1.5" stroke-dasharray="5 5"/>
@@ -100,15 +102,21 @@
   <circle cx="685" cy="418" r="12" fill="#35D0BA"/><text x="685" y="422.5" class="step" text-anchor="middle">4</text>
   <circle cx="685" cy="538" r="12" fill="#F3807B"/><text x="685" y="542.5" class="step" text-anchor="middle">4</text>
 
-  <!-- Legend -->
+  <!-- 5: the answer comes back to the caller -->
+  <path d="M320,500 L117,500 Q105,500 105,488 L105,244" fill="none" stroke="#FFFFFF" stroke-width="2" stroke-dasharray="6 5" marker-end="url(#a-white)"/>
+  <circle cx="200" cy="500" r="12" fill="#FFFFFF"/><text x="200" y="504.5" class="step" text-anchor="middle">5</text>
+
+  <!-- Legend: the stage names the post's figures and interactive use -->
   <circle cx="42" cy="660" r="10" fill="#FFCD3C"/><text x="42" y="664.5" class="step" text-anchor="middle">1</text>
-  <text x="60" y="665" class="note">Caller sends model: auto</text>
-  <circle cx="250" cy="660" r="10" fill="#AD7BFC"/><text x="250" y="664.5" class="step" text-anchor="middle">2</text>
-  <text x="268" y="665" class="note">Router asks a decision model, ours or OpenAI's</text>
-  <circle cx="620" cy="660" r="10" fill="#B0AFCC"/><text x="620" y="664.5" class="step" text-anchor="middle">3</text>
-  <text x="638" y="665" class="note">Router sets the model</text>
-  <circle cx="826" cy="660" r="10" fill="#35D0BA"/><text x="826" y="664.5" class="step" text-anchor="middle">4</text>
-  <text x="844" y="665" class="note">Gateway forwards to MiMo or Opus</text>
-  <text x="30" y="706" class="fine">MiMo, Opus and gpt-6-luna are ModelServices the gateway routes by name. Self-hosted decision models answer System One on their</text>
-  <text x="30" y="724" class="fine">Service, and gpt-6-luna goes to OpenAI. A request that names a model skips the router. If the router fails, the conversation goes to Opus, up to an hourly cap.</text>
+  <text x="60" y="665" class="note"><tspan class="stage">Arrives</tspan> · the caller sends model: auto</text>
+  <circle cx="470" cy="660" r="10" fill="#AD7BFC"/><text x="470" y="664.5" class="step" text-anchor="middle">2</text>
+  <text x="488" y="665" class="note"><tspan class="stage">Asked</tspan> · the router asks a decision model, ours or OpenAI's</text>
+  <circle cx="42" cy="692" r="10" fill="#B0AFCC"/><text x="42" y="696.5" class="step" text-anchor="middle">3</text>
+  <text x="60" y="697" class="note"><tspan class="stage">Scored</tspan> · the router prices each model and picks one</text>
+  <circle cx="470" cy="692" r="10" fill="#35D0BA"/><text x="470" y="696.5" class="step" text-anchor="middle">4</text>
+  <text x="488" y="697" class="note"><tspan class="stage">Routed</tspan> · the gateway forwards to MiMo or Opus</text>
+  <circle cx="840" cy="692" r="10" fill="#FFFFFF"/><text x="840" y="696.5" class="step" text-anchor="middle">5</text>
+  <text x="858" y="697" class="note"><tspan class="stage">Came back</tspan> · the answer returns to the caller</text>
+  <text x="30" y="740" class="fine">MiMo, Opus and gpt-6-luna are ModelServices the gateway routes by name. Self-hosted decision models answer System One on their</text>
+  <text x="30" y="758" class="fine">Service, and gpt-6-luna goes to OpenAI. A request that names a model skips the router. If the router fails, the conversation goes to Opus, up to an hourly cap.</text>
 </svg>

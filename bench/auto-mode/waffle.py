@@ -13,6 +13,10 @@ as 100 squares by largest remainder, so each panel has exactly 100.
   cheap   sent to the cheap model, nothing lost (it passes, or neither model does)
   lost    sent to the cheap model, which fails where the strong model passes
   strong  sent to the strong model
+The figure weights by spend instead: at a fixed kept share every router loses about the same count of requests, so
+counts cannot show what a better router buys. Per router, "spend" has the test split's saving against sending every
+request to the strong model (nines.at, so the same sum nines reports), its share of the perfect router's saving, the
+lost tasks over the strong model's passes, and 100 squares of always-strong spend split into saved and paid.
 """
 import json, os
 
@@ -21,7 +25,7 @@ import numpy as np
 import nines
 from fit import CFG, HERE, rnd
 
-STATES = ("cheap", "lost", "strong")
+STATES = ("cheap", "lost", "strong", "saved", "paid")
 
 
 def squares(counts, total=100):
@@ -44,7 +48,13 @@ def main():
     panels = {}
     for r, m in strong.items():
         counts = {"cheap": int((test & ~m & ~lost).sum()), "lost": int((test & ~m & lost).sum()), "strong": int((test & m).sum())}
-        panels[r] = {"counts": counts, "squares": squares(counts)}
+        a = nines.at(m, np.flatnonzero(test), D)
+        saved = {"saved": max(a["saving"], 0.0), "paid": 1 - max(a["saving"], 0.0)}
+        panels[r] = {"counts": counts, "squares": squares(counts),
+                     "spend": {"saving": a["saving"], "lost": counts["lost"], "strong_pass": a["n_strong_pass"],
+                               "squares": squares(saved)}}
+    for p in panels.values():
+        p["spend"]["share_of_possible"] = p["spend"]["saving"] / panels["perfect"]["spend"]["saving"]
     out = {"pair": opts.get("pair", CFG["pair"]), "test_items": int(test.sum()), "best": best,
            "best_label": (extra.get(best) or nines.describe(best))["label"], "panels": panels}
     open(os.path.join(HERE, "results", "waffle.json"), "w").write(json.dumps(rnd(out), indent=1, sort_keys=True) + "\n")

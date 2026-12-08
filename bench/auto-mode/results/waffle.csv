@@ -1,10 +1,7 @@
-panel,state,squares,requests
-Random,"cheap model, nothing lost",8,26
-Random,"cheap model, a task lost",4,13
-Random,frontier model,88,280
-Our best router,"cheap model, nothing lost",9,29
-Our best router,"cheap model, a task lost",5,15
-Our best router,frontier model,86,275
-Perfect router,"cheap model, nothing lost",68,216
-Perfect router,"cheap model, a task lost",0,0
-Perfect router,frontier model,32,103
+panel,state,squares,saving,share_of_possible_saving,lost_tasks,frontier_model_passes
+Random,spend saved,11,0.108634,0.171746,13,207
+Random,spend still paid to the frontier model,89,0.108634,0.171746,13,207
+Our best router,spend saved,31,0.314435,0.497109,15,207
+Our best router,spend still paid to the frontier model,69,0.314435,0.497109,15,207
+Perfect router,spend saved,63,0.632529,1.000000,0,207
+Perfect router,spend still paid to the frontier model,37,0.632529,1.000000,0,207
