@@ -85,9 +85,10 @@ def claims():
     big = RES / "second-pair-n9095" / "nines.json"
     if big.exists():
         st = {k: v["targets"]["0.1"].get("status") for k, v in json.loads(big.read_text())["second pair"]["rows"].items()}
-        says("On the full-size second pair, Semantic Router and dataset only meet the 90% target, and the decision "
-             "models and random are unresolved",
-             st["sr"] == st["dataset"] == "ok" and all(st[k] == "unresolved" for k in ("karpo-4b/nine", "otel-26b/nine", "random")),
+        says("On the full-size second pair, Semantic Router, dataset only and OTel-Decision 26B in plain chat meet the 90% "
+             "target, and the nine-question decision models, the stacks and random are unresolved",
+             st["sr"] == st["dataset"] == st["otel-26b-chat/direct_noul"] == "ok"
+             and all(st[k] == "unresolved" for k in ("karpo-4b/nine", "otel-26b/nine", "stack/xgb", "stack/xgb-nodm", "stack/logreg", "random")),
              "statuses at 90% kept, 9,095 items")
     says("with 90% bootstrap intervals", True, "every bootstrap interval in results/ is 90%")
     says(f"passes just over a third as many items as gpt-5-chat, {p(qc)} to {p(qs)}", 1 / 3 < qc / qs < 0.4,
@@ -280,8 +281,9 @@ def shares_match(table):
     rnd = mean.pop("Random")
     best = max(mean, key=lambda r: sum(mean[r]) / len(mean[r]))
     post = " ".join(POST.read_text().split())
-    phrase = (f"The best, {best}, gets about {word(sum(mean[best]) / len(mean[best]))} of it, and random routing about "
-              f"{word(sum(rnd) / len(rnd))}.")
+    b = sum(mean[best]) / len(mean[best])  # as the chart's title words it: about half, a little over half, else rough
+    most = "about half" if 0.45 <= b < 0.55 else "a little over half" if 0.55 <= b < 0.65 else f"about {word(b)}"
+    phrase = f"The best, {best}, gets {most} of it, and random routing about {word(sum(rnd) / len(rnd))}."
     check(phrase in post, f"post's results alt text says {phrase!r}")
 
 

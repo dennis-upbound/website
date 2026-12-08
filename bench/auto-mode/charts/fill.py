@@ -230,8 +230,8 @@ def results_alt(pub):
     best = max(mean, key=mean.get)
     rnd = sum(plots.shares(r, "random")[0] for r in runs) / len(runs)
     return (f"Each router's saving at 90% kept, as a share of the most any router could save, on both benchmark pairs "
-            f"(1,598 and 9,095 requests), with 90% intervals. The best, {plots.name(best)}, gets about "
-            f"{plots.fraction(mean[best])} of it, and random routing about {plots.fraction(rnd)}. Filled dots meet the "
+            f"(1,598 and 9,095 requests), with 90% intervals. The best, {plots.name(best)}, gets "
+            f"{plots.most_of(mean[best])} of it, and random routing about {plots.fraction(rnd)}. Filled dots meet the "
             f"target and hollow dots are unresolved.")
 
 

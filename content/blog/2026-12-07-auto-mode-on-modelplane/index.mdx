@@ -27,14 +27,16 @@ of the tasks Opus solves.
 
 {/* AUTO:headline */}
 
-Keeping 90% of the tasks the strong model solves, our best routers get about
-half of the possible saving. Random routing gets about a fifth. Off-the-shelf
+Keeping 90% of the tasks the strong model solves, our best routers get a little
+over half of the possible saving. Random routing gets about a fifth. Off-the-shelf
 decision models do no better than a trained classifier, and training our own
-or stacking them adds only a little, so about half the saving is still out of
-reach. To keep 99%, checking the cheap model's answer more than doubles the
+or stacking them adds only a little, so about a third of the saving is still out
+of reach. To keep 99%, checking the cheap model's answer more than doubles the
 saving, to 5%. SWE-bench Verified results are still coming in.
 
 {/* /AUTO:headline */}
+
+![Easy, exact smoke-test requests go to the cheap model and multi-step ones to Opus. The decision models disagree on "make the dashboard better" and the SQL request.](/blog/auto-mode-on-modelplane/router-sees.svg)
 
 ![Auto mode on Modelplane: an auto router in the fleet gateway sends each request to MiMo or Claude Opus](/blog/auto-mode-on-modelplane/auto-mode.svg)
 
@@ -69,8 +71,7 @@ whatever model it names.
 The router picks a model on a conversation's first request and pins the
 conversation to it, keyed on how the conversation starts, the caller and the
 session id. A subagent sends its session's id but starts with its own system
-prompt and a smaller tool set, so it gets its own pin. Each conversation keeps
-one model and its prompt cache. Replicas agree on pins without shared state
+prompt and a smaller tool set, so it gets its own pin, model and prompt cache. Replicas agree on pins without shared state
 because the decision model runs in vLLM's
 [batch invariance](https://docs.vllm.ai/en/stable/features/batch_invariance/)
 mode: 200 SWE-bench Verified tasks got the same answers scored alone and 32 at
@@ -173,12 +174,12 @@ region), write SQL for each region's top 3 customers by total spend in 2026.
 
 </details>
 
-![The smoke-test requests sent with model: auto, each showing the P(frontier) that OTel-Decision 26B and karpo 4B return and the model each one picks](/blog/auto-mode-on-modelplane/smoke-test.gif)
+![The smoke-test requests sent with model: auto, with each decision model's P(frontier) and pick](/blog/auto-mode-on-modelplane/smoke-test.gif)
 
-| Decision model | Sent to Opus | Median decision time | Slowest |
-|---|---|---|---|
-| OTel-Decision 26B | 6 of 10 | 308ms | 783ms |
-| karpo 4B | 4 of 10 | 408ms | 989ms |
+| Decision model | Median decision time | Slowest |
+|---|---|---|
+| OTel-Decision 26B | 308ms | 783ms |
+| karpo 4B | 408ms | 989ms |
 
 We also wired in OpenAI's gpt-6-luna through its hosted
 [Decisions API](https://developers.openai.com/api/docs/guides/decisions), but
@@ -225,8 +226,7 @@ Each router is fitted on requests where we know how both models did.
   model fails. No real router can do better.
 
 Live, the proxy reruns a share of MiMo conversations on Opus and serves the
-regression rate's 95% upper bound on `/metrics`. Rerunning more catches drift
-sooner but costs more Opus tokens.
+regression rate's 95% upper bound on `/metrics`.
 
 ## Results
 
@@ -265,7 +265,7 @@ The quality targets leave out arenahard, whose labels are partial credit, which 
   99.9%.
 
 {/* AUTO:chart-curves */}
-![Each router's saving at 90% kept, as a share of the most any router could save, on both benchmark pairs (1,598 and 9,095 requests), with 90% intervals. The best, XGBoost stack, gets about three fifths of it, and random routing about a fifth. Filled dots meet the target and hollow dots are unresolved.](/blog/auto-mode-on-modelplane/results.svg)
+![Each router's saving at 90% kept, as a share of the most any router could save, on both benchmark pairs (1,598 and 9,095 requests), with 90% intervals. The best, XGBoost stack, gets a little over half of it, and random routing about a fifth. Filled dots meet the target and hollow dots are unresolved.](/blog/auto-mode-on-modelplane/results.svg)
 
 <details>
 <summary>Cost against quality curves</summary>
@@ -274,6 +274,11 @@ The quality targets leave out arenahard, whose labels are partial credit, which 
 
 </details>
 {/* /AUTO:chart-curves */}
+
+![Each square is 1% of the benchmark's test requests. Green means nothing lost: the cheap model passes, or neither model does.](/blog/auto-mode-on-modelplane/waffle.svg)
+
+Counted by requests, our best router looks close to Random because both must
+keep 90%. The gap that matters is the one to the perfect router.
 
 {/* AUTO:chart-saving */}
 | Target | Best learned router, 1,598 items | Best learned router, 9,095 items | Random, 1,598 items | Random, 9,095 items | Oracle, 1,598 items | Oracle, 9,095 items |
@@ -320,8 +325,9 @@ Both checkers are poorly calibrated, with expected calibration error 0.32 for ka
 </details>
 {/* /AUTO:table-public */}
 
-On the full-size second pair, Semantic Router and dataset only meet the 90%
-target, and the decision models and random are unresolved.
+On the full-size second pair, Semantic Router, dataset only and OTel-Decision
+26B in plain chat meet the 90% target, and the nine-question decision models,
+the stacks and random are unresolved.
 
 {/* AUTO:chart-asking */}
 Narrow questions are no cheaper than asking for the decision directly. On the test split, the cost to recover 80% of the quality gap has a 90% interval that overlaps a direct question's for every way of asking, for karpo 4B and for OTel-Decision 26B.
@@ -395,33 +401,32 @@ Cost per request, the break-even request rate and the added latency: running.
 
 ## Practical considerations
 
-- **Subagents first.** The main agent reviews what a
-  [subagent](https://code.claude.com/docs/en/sub-agents) returns and can rerun a
-  bad one. Sessions set
+- **Subagents first.** The main agent reviews a
+  [subagent](https://code.claude.com/docs/en/sub-agents)'s result and can rerun
+  a bad one. Sessions set
   [`CLAUDE_CODE_SUBAGENT_MODEL=auto`](https://code.claude.com/docs/en/model-config)
   and keep the main conversation on Opus.
 - **Subagent type.** In prompts you control, ask for general-purpose subagents,
-  which honour the setting. Claude Code's built-in Explore subagent ignores it
-  and sends the main conversation's model.
-- **Check `via`.** Each response records the model that served it in `via`.
-  Before trusting a savings number, check that the cheap model served subagents.
+  which honour the setting. Claude Code's built-in Explore subagent sends the
+  main conversation's model.
+- **Check `via`.** Each response records its model in `via`. Check that
+  the cheap model served subagents before trusting savings.
 - **Pinning.** Switching models mid-conversation discards the prompt cache, and
   most of an ongoing conversation's input is cache reads, which Opus bills at a
-  twentieth of the fresh price ($0.20 against $4 per million tokens). Auto mode saves on output and each
-  turn's fresh input, so it suits short subagents more than long sessions. Keeping a conversation on the replica holding its cache needs
+  twentieth of the fresh price ($0.20 against $4 per million tokens). So auto
+  mode suits short subagents more than long sessions. Keeping a conversation on
+  the replica with its cache needs
   [session affinity](https://github.com/modelplaneai/modelplane/issues/693),
-  which is planned in Modelplane.
+  planned in Modelplane.
 - **Fallbacks.** A conversation too long for MiMo goes to Opus, even midway. So
   does one the router doesn't answer in 5 seconds, up to an hourly Opus spend
   cap per proxy replica, then MiMo.
 - **Billing.** Sending auto mode's Opus traffic to `ml-team/opus-sub` bills each
-  developer's own Claude subscription once the planned move of the gateway's key
-  to its own [header](https://github.com/modelplaneai/modelplane/issues/596)
-  lands.
+  developer's own Claude subscription, after the planned move of the gateway's
+  key to its own [header](https://github.com/modelplaneai/modelplane/issues/596).
 - **Verification.** With a checker, a regression happens only when routing
-  misses and the checker also misses. Decision models can judge whether a failure is
-  cheap to catch, whether a retry is safe and whether the task succeeded, with
-  routing's 95% upper bound as the retry threshold. Live, a Claude Code
+  misses and the checker also misses. A decision model can judge whether the task
+  succeeded, with routing's 95% upper bound as the retry threshold. Live, a Claude Code
   [`SubagentStop` hook](https://code.claude.com/docs/en/hooks) can run the check
   and, on a fail, move the pin to Opus and block the stop with the reason.
 - **Other harnesses.** Any harness that sets a base URL and model name can use
@@ -429,8 +434,6 @@ Cost per request, the break-even request rate and the added latency: running.
   like Aider's [weak and editor models](https://aider.chat/docs/config/options.html)
   or OpenCode's [per-agent models](https://opencode.ai/docs/agents/). We've
   measured only Claude Code.
-- **Latency.** One decision call per subagent ([Router cost](#router-cost)),
-  plus a second run on a retry.
 
 ## Caveats
 
@@ -444,7 +447,7 @@ Cost per request, the break-even request rate and the added latency: running.
   cheap model passes just over a third as many items as gpt-5-chat, 24% to
   66%, a wider gap than we
   expect between MiMo and Opus.
-- **Different inputs.** The CPU encoders see only a request's first 512 tokens.
+- **Short inputs.** CPU encoders see only a request's first 512 tokens.
 - **One pair.** Each router learns one model pair, so swapping a model means
   refitting.
 
