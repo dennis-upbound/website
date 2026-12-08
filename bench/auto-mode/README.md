@@ -49,6 +49,34 @@ It lives here while the post is in draft.
   prints each routing decision with its time; `examples/record.sh` records the
   post's GIF of it.
 
+## Add a decision model
+
+`decision_models.yaml` is the one list of decision models. Every bench script reads it, down to the post's
+tables and `make verify`. A new entry shows up everywhere with no code edit. This entry fits any
+OpenAI-compatible server whose chat endpoint returns logprobs:
+
+```yaml
+  - id: my-model
+    name: My Model 2B                      # the name the post uses
+    label: org/My-Model-2B
+    family: decision
+    call: {api: openai, urls: [http://localhost:8000/v1], model: org/My-Model-2B}
+    sets: [direct_noul]                    # question sets by name; the router row uses the first
+    parser: yes_no                         # yes_no, score or classify
+    throttle: {workers: 4, rps: 0}
+```
+
+Then compute its features on both pairs, rerun the bench and refill the post, and check:
+
+```bash
+make features MODEL=my-model ROUTING_DIR=<bench routing/>
+make verify
+```
+
+The features step is resumable, so rerun it after an interruption. It needs the bench checkout (both pairs'
+items and prompts), which `ROUTING_DIR` points at. XGBoost needs the OpenMP runtime, which on macOS is
+`brew install libomp`.
+
 ## Projection on our own workload
 
 `projection/project.py` (`make projection`) projects what auto mode would save, and how it would change

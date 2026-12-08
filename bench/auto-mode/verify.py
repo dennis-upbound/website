@@ -1,6 +1,6 @@
 # /// script
 # requires-python = ">=3.11"
-# dependencies = []
+# dependencies = ["pyyaml"]
 # ///
 """Check the post against the bench. `make verify` runs it.
 
@@ -20,6 +20,8 @@ HERE = pathlib.Path(__file__).parent
 REPO = HERE.parent.parent
 POST = REPO / "content/blog/2026-12-07-auto-mode-on-modelplane/index.mdx"
 RES = HERE / "results"
+import yaml
+REGISTRY = yaml.safe_load((HERE / "decision_models.yaml").read_text())["models"]  # the decision models
 OUTPUTS = {"fit.py": ["results.json", "table.md"], "cv.py": ["cv.json", "cv.md"],
            "threshold_transfer.py": ["threshold-transfer.json", "threshold-transfer.md"],
            "nines.py": ["nines.json", "nines.md"], "cascade.py": ["checker.json"]}
@@ -36,7 +38,7 @@ def rerun():
     """Rerun the bench from this folder's code and inputs in a scratch copy; outputs must match results/."""
     import shutil, tempfile
     tmp = pathlib.Path(tempfile.mkdtemp())
-    for f in ["config.yaml", "splits.jsonl", "stack.py", *OUTPUTS]:
+    for f in ["config.yaml", "decision_models.yaml", "splits.jsonl", "stack.py", *OUTPUTS]:
         shutil.copy(HERE / f, tmp / f)
     for d in ["data", "features", "checker"]:
         shutil.copytree(HERE / d, tmp / d)
@@ -95,10 +97,23 @@ def claims():
         check(ms["quantile"]["directions"] == 20 and ("raw" in ms) == k.endswith("/nine"),
               f"threshold transfer for {k}: 20 cross-dataset directions, raw cut only for decision models")
     stacked()
+    registry()
     for k, r in nines["rows"].items():
         for t, v in r["targets"].items():
             if "status" in v:
                 check(v["status"] != "ok" or v["n_strong_pass"] >= 3 / float(t), f"nines: {k} at {t} shows only what its sample resolves")
+
+
+def registry():
+    """Every decision_models.yaml entry with a feature file here has its router row on both pairs and in the post."""
+    post = POST.read_text()
+    runs = [json.loads((RES / "nines.json").read_text())["frozen pair"],
+            json.loads((RES / "second-pair-n9095" / "nines.json").read_text())["second pair"]]
+    for d in REGISTRY:
+        if d.get("sets") and (HERE / "features" / f"{d['id']}.jsonl.gz").exists():
+            row = f"{d['id']}/{d['sets'][0]}"
+            check(all(row in r["rows"] for r in runs) and f"| {d['name']} |" in post,
+                  f"registered decision model {d['id']}: row {row} on both pairs and in the post's router table")
 
 
 def stacked():
@@ -108,13 +123,14 @@ def stacked():
     if big.exists():
         runs["9,095"] = json.loads(big.read_text())["second pair"]
     for n, r in runs.items():
+        dms = {d.get("short", d["id"]) for d in REGISTRY if d.get("sets") and f"{d['id']}/{d['sets'][0]}" in r["rows"]}
         for k in ("stack/xgb", "stack/xgb-nodm", "stack/logreg"):
             v = r["rows"].get(k, {})
             imp = v.get("importance_gain")
             check("ece" in v.get("model_calibration", {}) and all("status" in v["targets"][t] for t in ("0.1", "0.01"))
                   and (k == "stack/logreg" or (imp and abs(sum(imp.values()) - 1) < 1e-3
-                                               and (k == "stack/xgb") == ("karpo" in imp and "otel" in imp))),
-                  f"stacked row {k} on {n} items: statuses, ECE and gain shares")
+                                               and dms & set(imp) == (dms if k == "stack/xgb" else set()))),
+                  f"stacked row {k} on {n} items: statuses, ECE and gain shares over the registered decision models")
     lc = RES / "second-pair-n9095" / "learning-curve.json"
     if lc.exists() and big.exists():
         c, sr = json.loads(lc.read_text()), runs["9,095"]["rows"]["sr"]["targets"]["0.1"]
@@ -201,6 +217,68 @@ def charts():
         check(all((d / f"{n}.{x}").exists() for d in outs for x in ("svg", "png", "csv")), f"chart {n} has SVG, PNG and table")
         check((outs[0] / f"{n}.csv").exists() and (outs[0] / f"{n}.csv").read_bytes() == (outs[1] / f"{n}.csv").read_bytes(),
               f"chart {n} table is identical on rerun")
+    shares_match(outs[0] / "results.csv")
+    concepts()
+
+
+def concepts():
+    """The concept figures: a fresh render's tables match the committed ones; the heatmap holds answers.json and
+    smoke.json as they are; each waffle panel's counts match the sample in waffle.json."""
+    import csv, tempfile
+    d = pathlib.Path(tempfile.mkdtemp())
+    r = subprocess.run(["uv", "run", "-q", str(HERE / "charts" / "concepts.py"), "--out", str(d)], capture_output=True, text=True)
+    check(r.returncode == 0, "concepts.py renders" + ("" if r.returncode == 0 else ": " + r.stderr[-300:]))
+    for n in ("router-sees", "waffle"):
+        if (RES / f"{n}.csv").exists():
+            check((d / f"{n}.csv").exists() and (d / f"{n}.csv").read_bytes() == (RES / f"{n}.csv").read_bytes()
+                  and (RES / f"{n}.png").exists(), f"concept figure {n}: committed table matches a fresh render")
+    ans = json.loads((HERE / "examples" / "answers.json").read_text())
+    smoke = json.loads((HERE / "examples" / "smoke.json").read_text())
+    rows = list(csv.DictReader(open(RES / "router-sees.csv")))
+    opus = sum(r["model"] == "ml-team/opus" for v in smoke.values() for r in v)
+    check(len(rows) == sum(len(v) for v in ans.values()) and sum(r["route"] == "Opus" for r in rows) == opus,
+          f"router-sees: {len(rows)} request-model rows, {opus} routed to Opus as in smoke.json")
+    w = RES / "second-pair-n9095" / "waffle.json"
+    if w.exists():
+        items = json.loads(w.read_text())["items"]
+        cells = list(csv.DictReader(open(RES / "waffle.csv")))
+        for panel, key in (("Random", "random"), ("Perfect router", "perfect")):
+            want = {"strong": sum(x[key] for x in items),
+                    "lost": sum(not x[key] and x["cheap"] < 1 and x["strong"] == 1 for x in items)}
+            got = {s: sum(c["panel"] == panel and c["state"] == s for c in cells) for s in want}
+            check(got == want and sum(c["panel"] == panel for c in cells) == len(items),
+                  f"waffle panel {panel}: {want['strong']} strong, {want['lost']} lost, as in the sample")
+        best = [c for c in cells if c["panel"].startswith("Best router")]
+        check(sum(c["state"] == "strong" for c in best) == sum(x["best"] for x in items) and len(best) == len(items),
+              "waffle panel Best router: strong count as in the sample")
+
+
+def shares_match(table):
+    """The main figure plots saving at 90% kept over the pair's perfect-router saving: its table must hold exactly
+    those shares from results/, the committed copy beside the post must match it, and the post's alt text must
+    name the best router's and random's shares as the same rough fractions (recomputed here, not by the chart)."""
+    import csv
+    runs = {r["n"]: r for r in (json.loads((RES / "nines.json").read_text())["frozen pair"],
+                                json.loads((RES / "second-pair-n9095" / "nines.json").read_text())["second pair"])}
+    rows, ok = list(csv.DictReader(open(table))), True
+    for row in rows:
+        run = runs[int(row["items"])]
+        k, top = row["id"], run["rows"]["oracle"]["targets"]["0.1"]["saving"]
+        ok &= k in run["rows"] and abs(float(row["share_of_possible_saving"]) - run["rows"][k]["targets"]["0.1"]["saving"] / top) < 1e-6
+    check(ok and rows, f"results chart: every share is the saving over the possible saving ({len(rows)} dots)")
+    pub = REPO / "public/blog/auto-mode-on-modelplane/results.csv"
+    check(pub.exists() and pub.read_bytes() == table.read_bytes(), "the post's results chart table matches a fresh render")
+    words = [(0.2, "a fifth"), (0.25, "a quarter"), (1 / 3, "a third"), (0.5, "half"), (2 / 3, "two thirds"), (0.75, "three quarters")]
+    word = lambda v: min(words, key=lambda f: abs(f[0] - v))[1]
+    mean = {}
+    for row in rows:
+        mean.setdefault(row["router"], []).append(float(row["share_of_possible_saving"]))
+    rnd = mean.pop("Random")
+    best = max(mean, key=lambda r: sum(mean[r]) / len(mean[r]))
+    post = " ".join(POST.read_text().split())
+    phrase = (f"The best, {best}, gets about {word(sum(mean[best]) / len(mean[best]))} of it, and random routing about "
+              f"{word(sum(rnd) / len(rnd))}.")
+    check(phrase in post, f"post's results alt text says {phrase!r}")
 
 
 def main():

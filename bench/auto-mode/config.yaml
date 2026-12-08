@@ -1,6 +1,5 @@
-# Single source of truth for the auto mode bench. Every script reads this file; nothing else
-# hardcodes a model, endpoint, price or seed. Adding a router (e.g. Nemotron on release day) is a
-# new entry under decision_models and `run.py --only <id>`; nothing already fitted or tested reruns.
+# Single source of truth for the auto mode bench's settings. Decision models live in decision_models.yaml:
+# adding one (e.g. Nemotron on release day) is an entry there and `make features MODEL=<id>`.
 
 slice: public
 seed: 20261207
@@ -23,13 +22,6 @@ cpu_routers:
   - {id: bge, label: BGE embedding, family: cpu, model: BAAI/bge-small-en-v1.5}
   - {id: sr, label: Semantic Router classifier, family: sr}   # model id recorded in PAIR.md
   - {id: bert-ft, label: Fine-tuned ModernBERT, family: cpu, model: answerdotai/ModernBERT-base}  # trained baseline
-
-decision_models:
-  - {id: otel-26b, label: OTel-2.0-Decision-26B-A4B, family: decision, server: vllm, gpu: l40s, params_b: 26, concurrency: 16}
-  - {id: karpo-4b, label: karpo-decision 4B, family: decision, server: karpo, gpu: l40s, params_b: 4, concurrency: 1}
-  - {id: sr-d3, label: Semantic Router d3, family: sr-d3, server: vllm, gpu: rtx-pro-6000, params_b: 26, concurrency: 16}
-  - {id: openai-luna, label: OpenAI Decisions (gpt-6-luna), family: decision, server: openai-decisions, endpoint: https://api.openai.com/v1/decisions, model: gpt-6-luna, hosted: true, concurrency: 8, usd_per_m_input: 0.10, usd_per_m_cached: 0.01, budget_usd: 80}
-  # Nemotron goes here on release day.
 
 
 model_price_usd_per_m:               # list prices for the e2e cost join (e2e/cost.py); cache_write = 5-minute write

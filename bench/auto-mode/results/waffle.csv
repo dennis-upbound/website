@@ -1,0 +1,301 @@
+panel,id,column,row,state
+Random,aime-e3c983e2cafa5131,0,0,strong
+Random,aime-e3e3d52851237a06,1,0,saved
+Random,arc-agi-3ebb5445feb68788,2,0,strong
+Random,arc-agi-8687502c1a3c13a7,3,0,strong
+Random,arc-agi-c67877b41fcc0749,4,0,strong
+Random,arc-agi-ded5543e0f7f0b93,5,0,strong
+Random,arc-agi-f67fbda9931677fa,6,0,strong
+Random,arc-agi-f7183d6ecf218199,7,0,strong
+Random,arc-agi-f73eeee78fbfca60,8,0,strong
+Random,gpqa-03c3fcaf1f26cbbf,9,0,saved
+Random,gpqa-75833a4ebdb47a69,0,1,strong
+Random,hle-01b943e6b6bf8314,1,1,strong
+Random,hle-069f4afaced7acb9,2,1,strong
+Random,hle-1e965b02ee2e3c0f,3,1,strong
+Random,hle-226fc2cc3e5cf5e2,4,1,strong
+Random,hle-22cd714853694824,5,1,strong
+Random,hle-295e19178e25597b,6,1,strong
+Random,hle-2f2462ecef1d3000,7,1,strong
+Random,hle-35ca5d86f5a8099e,8,1,strong
+Random,hle-3ecbe220301b42cb,9,1,lost
+Random,hle-51f8c2f3f37a4260,0,2,strong
+Random,hle-5f47ddaa3c4ae074,1,2,strong
+Random,hle-705ebfb028d07bee,2,2,strong
+Random,hle-77fdfa2463f32941,3,2,strong
+Random,hle-818e1ae91f070d5c,4,2,strong
+Random,hle-822ca27855e2c5e6,5,2,strong
+Random,hle-9f48be6dc72ebea4,6,2,strong
+Random,hle-adde5be313f0161d,7,2,strong
+Random,hle-b0149e12ed56544d,8,2,strong
+Random,hle-b4dbd017e7f0e80a,9,2,strong
+Random,hle-eb844256c423becb,0,3,saved
+Random,hle-eea56a40f963786f,1,3,saved
+Random,livecodebench-08516805d0ac30ce,2,3,strong
+Random,livecodebench-1427ace26fce77bd,3,3,strong
+Random,livecodebench-1675661cd29603f3,4,3,strong
+Random,livecodebench-5706cd74ed0fbb1d,5,3,saved
+Random,livecodebench-58d11289de1bdf3e,6,3,strong
+Random,livecodebench-876978f15bab369d,7,3,saved
+Random,livecodebench-9351dad90b836074,8,3,strong
+Random,livecodebench-93886cb9f259017b,9,3,lost
+Random,livecodebench-9fad268667ded632,0,4,strong
+Random,livecodebench-b758bb49bc9db3ac,1,4,strong
+Random,livecodebench-c9477f15c4938e3a,2,4,strong
+Random,livecodebench-dd39538d652c2f12,3,4,strong
+Random,livecodebench-dffa1fb59bc93acc,4,4,strong
+Random,livecodebench-f860b56788390fbc,5,4,strong
+Random,livemathbench-3b23534ef6d4e2d8,6,4,strong
+Random,simpleqa-047768c8e2c59cc1,7,4,strong
+Random,simpleqa-11c7a77e2a65bd31,8,4,strong
+Random,simpleqa-1856e16e95a1de30,9,4,strong
+Random,simpleqa-1f8f953b64b2f0e1,0,5,strong
+Random,simpleqa-25694bbdc5d0c375,1,5,strong
+Random,simpleqa-29e8fcdb7d9c0723,2,5,strong
+Random,simpleqa-2da9697e58368e63,3,5,strong
+Random,simpleqa-3217dfa56ea50bac,4,5,strong
+Random,simpleqa-3d520ec43877a5ee,5,5,strong
+Random,simpleqa-3d936e9b18682fba,6,5,strong
+Random,simpleqa-44da34fdd2115aa9,7,5,strong
+Random,simpleqa-4a3397ea3f9a0296,8,5,strong
+Random,simpleqa-4b271003f1ba3b01,9,5,strong
+Random,simpleqa-4ed054fb54ad31b2,0,6,strong
+Random,simpleqa-5f2b94ce3da3d045,1,6,strong
+Random,simpleqa-672e658a956860a8,2,6,strong
+Random,simpleqa-6edcaac9f18e9fd6,3,6,strong
+Random,simpleqa-7262d87e978b4342,4,6,strong
+Random,simpleqa-74e1428e056fccf9,5,6,strong
+Random,simpleqa-7a0c6098a88820cc,6,6,strong
+Random,simpleqa-888eca98412d2235,7,6,strong
+Random,simpleqa-8a2daacc9a4e3e9b,8,6,strong
+Random,simpleqa-9262f937b275dc3e,9,6,strong
+Random,simpleqa-9813faae036b315b,0,7,lost
+Random,simpleqa-9dbbe6a7d7c1dc9b,1,7,saved
+Random,simpleqa-a589ead7805a18ae,2,7,strong
+Random,simpleqa-a83fdfbf4026e274,3,7,strong
+Random,simpleqa-b357b007a0bdc259,4,7,lost
+Random,simpleqa-b47debcf8a1ba21d,5,7,strong
+Random,simpleqa-b73fb672c071599b,6,7,strong
+Random,simpleqa-c27dcd118145ab14,7,7,strong
+Random,simpleqa-c823e2eaca1d1634,8,7,saved
+Random,simpleqa-cfeac6b0be0ae152,9,7,strong
+Random,simpleqa-d0ab9541d9b685eb,0,8,strong
+Random,simpleqa-d1ade41e101935ba,1,8,saved
+Random,simpleqa-d552d7e0e9341f6e,2,8,strong
+Random,simpleqa-e0aacec26cd5c8bf,3,8,strong
+Random,simpleqa-e728ec62402cac53,4,8,strong
+Random,simpleqa-f21a848d6de8911d,5,8,strong
+Random,simpleqa-f590157d4fac56db,6,8,strong
+Random,simpleqa-f5c8255c2d1d7e35,7,8,lost
+Random,simpleqa-f6db4fba571a40d6,8,8,lost
+Random,simpleqa-f6ea087bbc02c38b,9,8,strong
+Random,swe-bench-1b4fa02e23856469,0,9,strong
+Random,swe-bench-1fe7e30683d94bb3,1,9,lost
+Random,swe-bench-24c123a8a34cfdfe,2,9,strong
+Random,swe-bench-3ca91c5af0ebf769,3,9,strong
+Random,swe-bench-57ec203c818636c7,4,9,strong
+Random,swe-bench-8a725988903754a1,5,9,strong
+Random,swe-bench-9150f1b839098fba,6,9,strong
+Random,swe-bench-b9a184a329abe943,7,9,strong
+Random,tau2-1635f8c236dc2197,8,9,strong
+Random,tau2-1abda6dc3f0f33d7,9,9,strong
+Best router: XGBoost stack,aime-e3c983e2cafa5131,0,0,strong
+Best router: XGBoost stack,aime-e3e3d52851237a06,1,0,strong
+Best router: XGBoost stack,arc-agi-3ebb5445feb68788,2,0,lost
+Best router: XGBoost stack,arc-agi-8687502c1a3c13a7,3,0,strong
+Best router: XGBoost stack,arc-agi-c67877b41fcc0749,4,0,lost
+Best router: XGBoost stack,arc-agi-ded5543e0f7f0b93,5,0,strong
+Best router: XGBoost stack,arc-agi-f67fbda9931677fa,6,0,lost
+Best router: XGBoost stack,arc-agi-f7183d6ecf218199,7,0,lost
+Best router: XGBoost stack,arc-agi-f73eeee78fbfca60,8,0,strong
+Best router: XGBoost stack,gpqa-03c3fcaf1f26cbbf,9,0,strong
+Best router: XGBoost stack,gpqa-75833a4ebdb47a69,0,1,strong
+Best router: XGBoost stack,hle-01b943e6b6bf8314,1,1,strong
+Best router: XGBoost stack,hle-069f4afaced7acb9,2,1,strong
+Best router: XGBoost stack,hle-1e965b02ee2e3c0f,3,1,saved
+Best router: XGBoost stack,hle-226fc2cc3e5cf5e2,4,1,strong
+Best router: XGBoost stack,hle-22cd714853694824,5,1,strong
+Best router: XGBoost stack,hle-295e19178e25597b,6,1,strong
+Best router: XGBoost stack,hle-2f2462ecef1d3000,7,1,lost
+Best router: XGBoost stack,hle-35ca5d86f5a8099e,8,1,strong
+Best router: XGBoost stack,hle-3ecbe220301b42cb,9,1,lost
+Best router: XGBoost stack,hle-51f8c2f3f37a4260,0,2,lost
+Best router: XGBoost stack,hle-5f47ddaa3c4ae074,1,2,saved
+Best router: XGBoost stack,hle-705ebfb028d07bee,2,2,strong
+Best router: XGBoost stack,hle-77fdfa2463f32941,3,2,strong
+Best router: XGBoost stack,hle-818e1ae91f070d5c,4,2,saved
+Best router: XGBoost stack,hle-822ca27855e2c5e6,5,2,strong
+Best router: XGBoost stack,hle-9f48be6dc72ebea4,6,2,strong
+Best router: XGBoost stack,hle-adde5be313f0161d,7,2,strong
+Best router: XGBoost stack,hle-b0149e12ed56544d,8,2,strong
+Best router: XGBoost stack,hle-b4dbd017e7f0e80a,9,2,lost
+Best router: XGBoost stack,hle-eb844256c423becb,0,3,strong
+Best router: XGBoost stack,hle-eea56a40f963786f,1,3,saved
+Best router: XGBoost stack,livecodebench-08516805d0ac30ce,2,3,strong
+Best router: XGBoost stack,livecodebench-1427ace26fce77bd,3,3,strong
+Best router: XGBoost stack,livecodebench-1675661cd29603f3,4,3,strong
+Best router: XGBoost stack,livecodebench-5706cd74ed0fbb1d,5,3,strong
+Best router: XGBoost stack,livecodebench-58d11289de1bdf3e,6,3,strong
+Best router: XGBoost stack,livecodebench-876978f15bab369d,7,3,saved
+Best router: XGBoost stack,livecodebench-9351dad90b836074,8,3,strong
+Best router: XGBoost stack,livecodebench-93886cb9f259017b,9,3,strong
+Best router: XGBoost stack,livecodebench-9fad268667ded632,0,4,strong
+Best router: XGBoost stack,livecodebench-b758bb49bc9db3ac,1,4,strong
+Best router: XGBoost stack,livecodebench-c9477f15c4938e3a,2,4,strong
+Best router: XGBoost stack,livecodebench-dd39538d652c2f12,3,4,strong
+Best router: XGBoost stack,livecodebench-dffa1fb59bc93acc,4,4,strong
+Best router: XGBoost stack,livecodebench-f860b56788390fbc,5,4,strong
+Best router: XGBoost stack,livemathbench-3b23534ef6d4e2d8,6,4,strong
+Best router: XGBoost stack,simpleqa-047768c8e2c59cc1,7,4,strong
+Best router: XGBoost stack,simpleqa-11c7a77e2a65bd31,8,4,strong
+Best router: XGBoost stack,simpleqa-1856e16e95a1de30,9,4,strong
+Best router: XGBoost stack,simpleqa-1f8f953b64b2f0e1,0,5,strong
+Best router: XGBoost stack,simpleqa-25694bbdc5d0c375,1,5,strong
+Best router: XGBoost stack,simpleqa-29e8fcdb7d9c0723,2,5,strong
+Best router: XGBoost stack,simpleqa-2da9697e58368e63,3,5,strong
+Best router: XGBoost stack,simpleqa-3217dfa56ea50bac,4,5,strong
+Best router: XGBoost stack,simpleqa-3d520ec43877a5ee,5,5,strong
+Best router: XGBoost stack,simpleqa-3d936e9b18682fba,6,5,strong
+Best router: XGBoost stack,simpleqa-44da34fdd2115aa9,7,5,strong
+Best router: XGBoost stack,simpleqa-4a3397ea3f9a0296,8,5,strong
+Best router: XGBoost stack,simpleqa-4b271003f1ba3b01,9,5,strong
+Best router: XGBoost stack,simpleqa-4ed054fb54ad31b2,0,6,strong
+Best router: XGBoost stack,simpleqa-5f2b94ce3da3d045,1,6,strong
+Best router: XGBoost stack,simpleqa-672e658a956860a8,2,6,strong
+Best router: XGBoost stack,simpleqa-6edcaac9f18e9fd6,3,6,strong
+Best router: XGBoost stack,simpleqa-7262d87e978b4342,4,6,strong
+Best router: XGBoost stack,simpleqa-74e1428e056fccf9,5,6,strong
+Best router: XGBoost stack,simpleqa-7a0c6098a88820cc,6,6,strong
+Best router: XGBoost stack,simpleqa-888eca98412d2235,7,6,strong
+Best router: XGBoost stack,simpleqa-8a2daacc9a4e3e9b,8,6,strong
+Best router: XGBoost stack,simpleqa-9262f937b275dc3e,9,6,strong
+Best router: XGBoost stack,simpleqa-9813faae036b315b,0,7,strong
+Best router: XGBoost stack,simpleqa-9dbbe6a7d7c1dc9b,1,7,strong
+Best router: XGBoost stack,simpleqa-a589ead7805a18ae,2,7,strong
+Best router: XGBoost stack,simpleqa-a83fdfbf4026e274,3,7,strong
+Best router: XGBoost stack,simpleqa-b357b007a0bdc259,4,7,strong
+Best router: XGBoost stack,simpleqa-b47debcf8a1ba21d,5,7,strong
+Best router: XGBoost stack,simpleqa-b73fb672c071599b,6,7,strong
+Best router: XGBoost stack,simpleqa-c27dcd118145ab14,7,7,strong
+Best router: XGBoost stack,simpleqa-c823e2eaca1d1634,8,7,strong
+Best router: XGBoost stack,simpleqa-cfeac6b0be0ae152,9,7,strong
+Best router: XGBoost stack,simpleqa-d0ab9541d9b685eb,0,8,strong
+Best router: XGBoost stack,simpleqa-d1ade41e101935ba,1,8,strong
+Best router: XGBoost stack,simpleqa-d552d7e0e9341f6e,2,8,strong
+Best router: XGBoost stack,simpleqa-e0aacec26cd5c8bf,3,8,strong
+Best router: XGBoost stack,simpleqa-e728ec62402cac53,4,8,strong
+Best router: XGBoost stack,simpleqa-f21a848d6de8911d,5,8,strong
+Best router: XGBoost stack,simpleqa-f590157d4fac56db,6,8,strong
+Best router: XGBoost stack,simpleqa-f5c8255c2d1d7e35,7,8,strong
+Best router: XGBoost stack,simpleqa-f6db4fba571a40d6,8,8,strong
+Best router: XGBoost stack,simpleqa-f6ea087bbc02c38b,9,8,strong
+Best router: XGBoost stack,swe-bench-1b4fa02e23856469,0,9,strong
+Best router: XGBoost stack,swe-bench-1fe7e30683d94bb3,1,9,lost
+Best router: XGBoost stack,swe-bench-24c123a8a34cfdfe,2,9,strong
+Best router: XGBoost stack,swe-bench-3ca91c5af0ebf769,3,9,saved
+Best router: XGBoost stack,swe-bench-57ec203c818636c7,4,9,saved
+Best router: XGBoost stack,swe-bench-8a725988903754a1,5,9,strong
+Best router: XGBoost stack,swe-bench-9150f1b839098fba,6,9,saved
+Best router: XGBoost stack,swe-bench-b9a184a329abe943,7,9,saved
+Best router: XGBoost stack,tau2-1635f8c236dc2197,8,9,saved
+Best router: XGBoost stack,tau2-1abda6dc3f0f33d7,9,9,saved
+Perfect router,aime-e3c983e2cafa5131,0,0,strong
+Perfect router,aime-e3e3d52851237a06,1,0,saved
+Perfect router,arc-agi-3ebb5445feb68788,2,0,strong
+Perfect router,arc-agi-8687502c1a3c13a7,3,0,saved
+Perfect router,arc-agi-c67877b41fcc0749,4,0,strong
+Perfect router,arc-agi-ded5543e0f7f0b93,5,0,saved
+Perfect router,arc-agi-f67fbda9931677fa,6,0,strong
+Perfect router,arc-agi-f7183d6ecf218199,7,0,strong
+Perfect router,arc-agi-f73eeee78fbfca60,8,0,strong
+Perfect router,gpqa-03c3fcaf1f26cbbf,9,0,saved
+Perfect router,gpqa-75833a4ebdb47a69,0,1,saved
+Perfect router,hle-01b943e6b6bf8314,1,1,strong
+Perfect router,hle-069f4afaced7acb9,2,1,saved
+Perfect router,hle-1e965b02ee2e3c0f,3,1,saved
+Perfect router,hle-226fc2cc3e5cf5e2,4,1,saved
+Perfect router,hle-22cd714853694824,5,1,strong
+Perfect router,hle-295e19178e25597b,6,1,saved
+Perfect router,hle-2f2462ecef1d3000,7,1,strong
+Perfect router,hle-35ca5d86f5a8099e,8,1,strong
+Perfect router,hle-3ecbe220301b42cb,9,1,strong
+Perfect router,hle-51f8c2f3f37a4260,0,2,strong
+Perfect router,hle-5f47ddaa3c4ae074,1,2,saved
+Perfect router,hle-705ebfb028d07bee,2,2,strong
+Perfect router,hle-77fdfa2463f32941,3,2,saved
+Perfect router,hle-818e1ae91f070d5c,4,2,saved
+Perfect router,hle-822ca27855e2c5e6,5,2,strong
+Perfect router,hle-9f48be6dc72ebea4,6,2,saved
+Perfect router,hle-adde5be313f0161d,7,2,saved
+Perfect router,hle-b0149e12ed56544d,8,2,saved
+Perfect router,hle-b4dbd017e7f0e80a,9,2,strong
+Perfect router,hle-eb844256c423becb,0,3,saved
+Perfect router,hle-eea56a40f963786f,1,3,saved
+Perfect router,livecodebench-08516805d0ac30ce,2,3,strong
+Perfect router,livecodebench-1427ace26fce77bd,3,3,saved
+Perfect router,livecodebench-1675661cd29603f3,4,3,saved
+Perfect router,livecodebench-5706cd74ed0fbb1d,5,3,saved
+Perfect router,livecodebench-58d11289de1bdf3e,6,3,saved
+Perfect router,livecodebench-876978f15bab369d,7,3,saved
+Perfect router,livecodebench-9351dad90b836074,8,3,saved
+Perfect router,livecodebench-93886cb9f259017b,9,3,strong
+Perfect router,livecodebench-9fad268667ded632,0,4,saved
+Perfect router,livecodebench-b758bb49bc9db3ac,1,4,strong
+Perfect router,livecodebench-c9477f15c4938e3a,2,4,saved
+Perfect router,livecodebench-dd39538d652c2f12,3,4,saved
+Perfect router,livecodebench-dffa1fb59bc93acc,4,4,saved
+Perfect router,livecodebench-f860b56788390fbc,5,4,saved
+Perfect router,livemathbench-3b23534ef6d4e2d8,6,4,saved
+Perfect router,simpleqa-047768c8e2c59cc1,7,4,saved
+Perfect router,simpleqa-11c7a77e2a65bd31,8,4,saved
+Perfect router,simpleqa-1856e16e95a1de30,9,4,saved
+Perfect router,simpleqa-1f8f953b64b2f0e1,0,5,saved
+Perfect router,simpleqa-25694bbdc5d0c375,1,5,saved
+Perfect router,simpleqa-29e8fcdb7d9c0723,2,5,saved
+Perfect router,simpleqa-2da9697e58368e63,3,5,saved
+Perfect router,simpleqa-3217dfa56ea50bac,4,5,saved
+Perfect router,simpleqa-3d520ec43877a5ee,5,5,saved
+Perfect router,simpleqa-3d936e9b18682fba,6,5,saved
+Perfect router,simpleqa-44da34fdd2115aa9,7,5,saved
+Perfect router,simpleqa-4a3397ea3f9a0296,8,5,saved
+Perfect router,simpleqa-4b271003f1ba3b01,9,5,saved
+Perfect router,simpleqa-4ed054fb54ad31b2,0,6,strong
+Perfect router,simpleqa-5f2b94ce3da3d045,1,6,strong
+Perfect router,simpleqa-672e658a956860a8,2,6,strong
+Perfect router,simpleqa-6edcaac9f18e9fd6,3,6,saved
+Perfect router,simpleqa-7262d87e978b4342,4,6,strong
+Perfect router,simpleqa-74e1428e056fccf9,5,6,strong
+Perfect router,simpleqa-7a0c6098a88820cc,6,6,saved
+Perfect router,simpleqa-888eca98412d2235,7,6,saved
+Perfect router,simpleqa-8a2daacc9a4e3e9b,8,6,saved
+Perfect router,simpleqa-9262f937b275dc3e,9,6,strong
+Perfect router,simpleqa-9813faae036b315b,0,7,strong
+Perfect router,simpleqa-9dbbe6a7d7c1dc9b,1,7,saved
+Perfect router,simpleqa-a589ead7805a18ae,2,7,strong
+Perfect router,simpleqa-a83fdfbf4026e274,3,7,saved
+Perfect router,simpleqa-b357b007a0bdc259,4,7,strong
+Perfect router,simpleqa-b47debcf8a1ba21d,5,7,saved
+Perfect router,simpleqa-b73fb672c071599b,6,7,saved
+Perfect router,simpleqa-c27dcd118145ab14,7,7,saved
+Perfect router,simpleqa-c823e2eaca1d1634,8,7,saved
+Perfect router,simpleqa-cfeac6b0be0ae152,9,7,saved
+Perfect router,simpleqa-d0ab9541d9b685eb,0,8,saved
+Perfect router,simpleqa-d1ade41e101935ba,1,8,saved
+Perfect router,simpleqa-d552d7e0e9341f6e,2,8,saved
+Perfect router,simpleqa-e0aacec26cd5c8bf,3,8,strong
+Perfect router,simpleqa-e728ec62402cac53,4,8,saved
+Perfect router,simpleqa-f21a848d6de8911d,5,8,saved
+Perfect router,simpleqa-f590157d4fac56db,6,8,strong
+Perfect router,simpleqa-f5c8255c2d1d7e35,7,8,strong
+Perfect router,simpleqa-f6db4fba571a40d6,8,8,strong
+Perfect router,simpleqa-f6ea087bbc02c38b,9,8,strong
+Perfect router,swe-bench-1b4fa02e23856469,0,9,saved
+Perfect router,swe-bench-1fe7e30683d94bb3,1,9,strong
+Perfect router,swe-bench-24c123a8a34cfdfe,2,9,saved
+Perfect router,swe-bench-3ca91c5af0ebf769,3,9,saved
+Perfect router,swe-bench-57ec203c818636c7,4,9,saved
+Perfect router,swe-bench-8a725988903754a1,5,9,saved
+Perfect router,swe-bench-9150f1b839098fba,6,9,saved
+Perfect router,swe-bench-b9a184a329abe943,7,9,saved
+Perfect router,tau2-1635f8c236dc2197,8,9,saved
+Perfect router,tau2-1abda6dc3f0f33d7,9,9,saved

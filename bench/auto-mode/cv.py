@@ -27,8 +27,9 @@ import fit
 from fit import CFG, HERE, curve, cpt, interval, order, rnd, threshold, weights
 
 K, INNER_VAL, REFIT_DRAWS = 5, 0.25, 200
+WORKERS = int(os.environ.get("BENCH_WORKERS", "2"))  # local processes for the bootstrap; results do not depend on it
 SECOND_PAIR = {"cheap": "deepseek-v3.1-terminus", "strong": "gpt-5"}  # open, 0.1% at cap (pair-candidates.md)
-PREREG = ["otel-26b/nine", "karpo-4b/nine", "sr", "bge", "features"]
+PREREG = [f"{d['id']}/{d['sets'][0]}" for d in fit.REGISTRY if d.get("prereg")] + ["sr", "bge", "features"]
 RUNS = {"frozen pair": {}, "frozen pair, no arenahard": {"exclude": ("arenahard",)},
         "second pair": {"pair": SECOND_PAIR}}
 if fit.CFG["pair"] == SECOND_PAIR:  # a BENCH_DIR built for the second pair: it is the config pair there
@@ -176,7 +177,7 @@ def run_one(name, opts):
             rows[k]["cpt80_minus_sr"] = interval(per[k] - per["sr"])
     # refit bootstrap for the preregistered rows (+ dataset), paired vs SR and random, Holm over prereg rows
     head = [k for k in PREREG + ["dataset"] if k in X]
-    with ProcessPoolExecutor(8, initializer=_init, initargs=({k: X[k] for k in head}, D)) as ex:
+    with ProcessPoolExecutor(WORKERS, initializer=_init, initargs=({k: X[k] for k in head}, D)) as ex:
         draws = list(ex.map(refit_draw, range(REFIT_DRAWS)))
     pv = {"sr": {}, "random": {}}
     for k in head:

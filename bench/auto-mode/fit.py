@@ -26,6 +26,9 @@ CODE = os.path.dirname(os.path.abspath(__file__))
 HERE = os.environ.get("BENCH_DIR") or CODE  # data, features and results; BENCH_DIR points at another item set
 sys.path.insert(0, CODE)
 CFG = yaml.safe_load(open(os.path.join(HERE, "config.yaml")))
+REGISTRY = yaml.safe_load(open(os.path.join(CODE, "decision_models.yaml")))["models"]
+CFG["decision_models"] = REGISTRY  # decision_models.yaml is the one list of decision models
+DM_ROWS = [f"{d['id']}/{d['sets'][0]}" for d in REGISTRY if d.get("sets")]  # each model's router row
 TARGET = CFG["targets"][0]  # 0.8: the gap the validation threshold must recover
 EXPLORATORY_SETS = {"direct_choice", "direct_noul", "direct_score", "pair_choice", "difficulty_score",
                     "task_category", "narrow_score"}  # PREREG.md "Exploratory"

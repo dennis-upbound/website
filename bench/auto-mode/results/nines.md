@@ -26,6 +26,10 @@ Regression rate: of the items the strong model passes, the share the router fail
 | Prompt features | 5.0% | 10.5% [3.0, 16.7] | 3.3% [0.5, 5.2] | 98.4% [97.1, 100.3] | 94% | unresolved |
 | Prompt features | 1.0% | 0.0% [0.0, 0.0] | 0.0% [0.0, 0.0] | 100.0% [100.0, 100.0] | 100% | not reached |
 | Prompt features | 0.1% | 0.0% [0.0, 0.0] | 0.0% [0.0, 0.0] | 100.0% [100.0, 100.0] | 100% | not resolvable |
+| OTel-2.0-Decision-26B-A4B through chat completions | 10.0% | 28.4% [16.1, 33.9] | 6.9% [3.0, 9.4] | 93.6% [91.0, 97.2] | 96% | ok |
+| OTel-2.0-Decision-26B-A4B through chat completions | 5.0% | 9.3% [3.1, 18.9] | 2.1% [0.5, 4.4] | 98.0% [95.8, 99.5] | 98% | ok |
+| OTel-2.0-Decision-26B-A4B through chat completions | 1.0% | 0.0% [0.0, 0.0] | 0.0% [0.0, 0.0] | 100.0% [100.0, 100.0] | 100% | not reached |
+| OTel-2.0-Decision-26B-A4B through chat completions | 0.1% | 0.0% [0.0, 0.0] | 0.0% [0.0, 0.0] | 100.0% [100.0, 100.0] | 100% | not resolvable |
 | Dataset only | 10.0% | 19.6% [7.1, 26.2] | 5.4% [1.8, 8.1] | 96.0% [93.3, 100.3] | 100% | ok |
 | Dataset only | 5.0% | 0.0% [0.0, 8.5] | 0.0% [0.0, 3.2] | 100.0% [98.2, 100.0] | 100% | ok |
 | Dataset only | 1.0% | 0.0% [0.0, 0.0] | 0.0% [0.0, 0.0] | 100.0% [100.0, 100.0] | 100% | not reached |
@@ -50,16 +54,16 @@ Regression rate: of the items the strong model passes, the share the router fail
 | Prompt features + dataset | 5.0% | 10.8% [3.4, 17.3] | 2.8% [0.5, 4.8] | 97.5% [95.7, 99.5] | 96% | ok |
 | Prompt features + dataset | 1.0% | 0.0% [0.0, 0.0] | 0.0% [0.0, 0.0] | 100.0% [100.0, 100.0] | 100% | not reached |
 | Prompt features + dataset | 0.1% | 0.0% [0.0, 0.0] | 0.0% [0.0, 0.0] | 100.0% [100.0, 100.0] | 100% | not resolvable |
-| XGBoost stack | 10.0% | 33.3% [20.7, 42.1] | 5.8% [3.2, 10.0] | 95.3% [91.3, 97.2] | 94% | unresolved |
-| XGBoost stack | 5.0% | 17.2% [6.5, 23.6] | 2.5% [0.5, 4.5] | 97.7% [95.6, 99.5] | 96% | ok |
+| XGBoost stack | 10.0% | 34.0% [20.4, 42.8] | 6.6% [3.3, 9.9] | 94.3% [91.2, 97.0] | 95% | ok |
+| XGBoost stack | 5.0% | 17.4% [6.3, 24.2] | 2.4% [0.8, 4.8] | 98.0% [95.5, 99.5] | 96% | ok |
 | XGBoost stack | 1.0% | 0.0% [0.0, 0.0] | 0.0% [0.0, 0.0] | 100.0% [100.0, 100.0] | 100% | not reached |
 | XGBoost stack | 0.1% | 0.0% [0.0, 0.0] | 0.0% [0.0, 0.0] | 100.0% [100.0, 100.0] | 100% | not resolvable |
 | XGBoost stack, no decision models | 10.0% | 27.5% [16.0, 33.2] | 7.2% [3.6, 9.5] | 93.4% [91.5, 96.7] | 96% | ok |
 | XGBoost stack, no decision models | 5.0% | 9.4% [3.9, 17.6] | 1.9% [0.7, 4.2] | 98.2% [95.9, 99.4] | 98% | ok |
 | XGBoost stack, no decision models | 1.0% | 0.0% [0.0, 0.0] | 0.0% [0.0, 0.0] | 100.0% [100.0, 100.0] | 100% | not reached |
 | XGBoost stack, no decision models | 0.1% | 0.0% [0.0, 0.0] | 0.0% [0.0, 0.0] | 100.0% [100.0, 100.0] | 100% | not resolvable |
-| Logistic stack | 10.0% | 34.3% [19.1, 42.3] | 6.8% [3.2, 10.6] | 94.5% [91.2, 97.7] | 92% | unresolved |
-| Logistic stack | 5.0% | 14.3% [6.4, 24.9] | 1.9% [0.5, 5.3] | 98.7% [95.0, 99.7] | 92% | unresolved |
+| Logistic stack | 10.0% | 36.5% [20.0, 42.1] | 7.4% [2.9, 10.8] | 94.3% [91.2, 97.9] | 91% | unresolved |
+| Logistic stack | 5.0% | 14.0% [6.5, 24.3] | 1.7% [0.5, 5.1] | 98.9% [95.5, 99.7] | 94% | unresolved |
 | Logistic stack | 1.0% | 0.0% [0.0, 0.0] | 0.0% [0.0, 0.0] | 100.0% [100.0, 100.0] | 100% | not reached |
 | Logistic stack | 0.1% | 0.0% [0.0, 0.0] | 0.0% [0.0, 0.0] | 100.0% [100.0, 100.0] | 100% | not resolvable |
 | Random | 10.0% | 11.7% [5.5, 18.3] | 7.2% [3.2, 10.5] | 93.3% [90.2, 97.2] | 92% | unresolved |
@@ -107,6 +111,10 @@ Regression rate: of the items the strong model passes, the share the router fail
 | Prompt features | 5.0% | 13.2% [3.9, 26.5] | 2.8% [0.7, 4.8] | 97.6% [95.8, 99.6] | 96% | ok |
 | Prompt features | 1.0% | 0.0% [0.0, 0.0] | 0.0% [0.0, 0.0] | 100.0% [100.0, 100.0] | 100% | not reached |
 | Prompt features | 0.1% | 0.0% [0.0, 0.0] | 0.0% [0.0, 0.0] | 100.0% [100.0, 100.0] | 100% | not resolvable |
+| OTel-2.0-Decision-26B-A4B through chat completions | 10.0% | 33.1% [17.8, 43.2] | 7.6% [3.5, 10.4] | 93.9% [91.1, 97.5] | 94% | unresolved |
+| OTel-2.0-Decision-26B-A4B through chat completions | 5.0% | 14.5% [3.7, 20.7] | 3.5% [0.7, 4.7] | 97.1% [96.0, 99.4] | 96% | ok |
+| OTel-2.0-Decision-26B-A4B through chat completions | 1.0% | 0.0% [0.0, 0.0] | 0.0% [0.0, 0.0] | 100.0% [100.0, 100.0] | 100% | not reached |
+| OTel-2.0-Decision-26B-A4B through chat completions | 0.1% | 0.0% [0.0, 0.0] | 0.0% [0.0, 0.0] | 100.0% [100.0, 100.0] | 100% | not resolvable |
 | Dataset only | 10.0% | 20.0% [10.6, 24.1] | 4.4% [1.9, 5.7] | 96.7% [95.4, 99.1] | 100% | ok |
 | Dataset only | 5.0% | 8.3% [0.0, 17.9] | 1.9% [0.0, 4.4] | 98.8% [96.4, 100.0] | 98% | ok |
 | Dataset only | 1.0% | 0.0% [0.0, 0.0] | 0.0% [0.0, 0.0] | 100.0% [100.0, 100.0] | 100% | not reached |
@@ -131,16 +139,16 @@ Regression rate: of the items the strong model passes, the share the router fail
 | Prompt features + dataset | 5.0% | 15.1% [2.9, 26.8] | 3.3% [0.7, 5.1] | 97.4% [95.5, 99.6] | 93% | unresolved |
 | Prompt features + dataset | 1.0% | 0.0% [0.0, 0.0] | 0.0% [0.0, 0.0] | 100.0% [100.0, 100.0] | 100% | not reached |
 | Prompt features + dataset | 0.1% | 0.0% [0.0, 0.0] | 0.0% [0.0, 0.0] | 100.0% [100.0, 100.0] | 100% | not resolvable |
-| XGBoost stack | 10.0% | 44.7% [27.3, 55.9] | 7.3% [3.8, 11.2] | 94.1% [90.0, 97.1] | 89% | unresolved |
-| XGBoost stack | 5.0% | 19.3% [7.3, 31.1] | 2.5% [0.7, 5.2] | 98.0% [95.3, 99.5] | 93% | unresolved |
+| XGBoost stack | 10.0% | 47.3% [26.7, 54.9] | 8.1% [3.6, 11.4] | 93.2% [90.0, 97.4] | 90% | unresolved |
+| XGBoost stack | 5.0% | 16.1% [6.9, 30.3] | 2.7% [0.7, 4.8] | 97.8% [95.6, 99.6] | 96% | ok |
 | XGBoost stack | 1.0% | 0.0% [0.0, 0.0] | 0.0% [0.0, 0.0] | 100.0% [100.0, 100.0] | 100% | not reached |
 | XGBoost stack | 0.1% | 0.0% [0.0, 0.0] | 0.0% [0.0, 0.0] | 100.0% [100.0, 100.0] | 100% | not resolvable |
 | XGBoost stack, no decision models | 10.0% | 40.4% [20.6, 49.1] | 8.1% [3.7, 10.9] | 93.4% [90.6, 97.2] | 93% | unresolved |
 | XGBoost stack, no decision models | 5.0% | 13.8% [4.3, 23.9] | 2.9% [0.9, 4.9] | 97.7% [95.8, 99.6] | 96% | ok |
 | XGBoost stack, no decision models | 1.0% | 0.0% [0.0, 0.0] | 0.0% [0.0, 0.0] | 100.0% [100.0, 100.0] | 100% | not reached |
 | XGBoost stack, no decision models | 0.1% | 0.0% [0.0, 0.0] | 0.0% [0.0, 0.0] | 100.0% [100.0, 100.0] | 100% | not resolvable |
-| Logistic stack | 10.0% | 48.3% [25.7, 57.8] | 8.2% [3.5, 10.4] | 93.0% [90.8, 97.4] | 91% | unresolved |
-| Logistic stack | 5.0% | 24.8% [7.3, 34.7] | 3.6% [0.7, 6.1] | 97.1% [94.8, 99.4] | 90% | unresolved |
+| Logistic stack | 10.0% | 48.6% [25.6, 57.3] | 8.4% [3.4, 10.4] | 92.8% [90.5, 97.4] | 90% | unresolved |
+| Logistic stack | 5.0% | 25.1% [6.9, 33.4] | 3.6% [0.9, 5.7] | 97.2% [95.1, 99.3] | 90% | unresolved |
 | Logistic stack | 1.0% | 0.0% [0.0, 0.0] | 0.0% [0.0, 0.0] | 100.0% [100.0, 100.0] | 100% | not reached |
 | Logistic stack | 0.1% | 0.0% [0.0, 0.0] | 0.0% [0.0, 0.0] | 100.0% [100.0, 100.0] | 100% | not resolvable |
 | Random | 10.0% | 31.2% [15.9, 40.7] | 7.5% [3.6, 10.0] | 94.1% [91.1, 97.3] | 95% | ok |

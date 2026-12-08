@@ -140,7 +140,7 @@
  "checks": {
   "curve_ends_are_always_cheap_and_always_strong": "pass",
   "every_router_at_most_always_strong_cost": "pass",
-  "features_joined_by_id_same_test_ids_every_router": "pass (469 test ids, 43 routers)",
+  "features_joined_by_id_same_test_ids_every_router": "pass (469 test ids, 45 routers)",
   "labels_match_raw_records": "pass (2348 of 2348 items)",
   "oracle_beats_every_router_cpt80": "pass",
   "random_features_indistinguishable_from_random": "pass (cpt80 - random, 90% CI [-0.017962, 0.128084])",
@@ -283,6 +283,14 @@
    "openai-luna": {
     "cost_curve_area": 0.206886,
     "cpt80": 0.884378
+   },
+   "otel-26b-chat/direct_noul": {
+    "cost_curve_area": 0.793374,
+    "cpt80": 0.299417
+   },
+   "otel-26b-chat/direct_noul (cost-blind)": {
+    "cost_curve_area": 0.206626,
+    "cpt80": 0.883127
    },
    "otel-26b/difficulty_score": {
     "cost_curve_area": 0.793374,
@@ -6624,6 +6632,334 @@
    "router_cost_usd": 0.0,
    "status": "exploratory",
    "threshold": 0.376848
+  },
+  {
+   "equal_weight": {
+    "cost_curve_area": 0.577198,
+    "cpt50_saving_vs_strong": {
+     "ci90": [
+      0.513207,
+      0.673994
+     ],
+     "est": 0.604528
+    },
+    "cpt80_minus_random_vs_strong": {
+     "ci90": [
+      -0.223099,
+      0.075824
+     ],
+     "est": -0.082849
+    },
+    "cpt80_minus_sr_vs_strong": {
+     "ci90": [
+      -0.102125,
+      0.233082
+     ],
+     "est": 0.030464
+    },
+    "cpt80_saving_vs_strong": {
+     "ci90": [
+      0.161702,
+      0.37625
+     ],
+     "est": 0.280724
+    },
+    "primary": {
+     "gap_recovered": {
+      "ci90": [
+       0.481232,
+       0.677046
+      ],
+      "est": 0.578283
+     },
+     "routed_strong": 0.837953,
+     "saving_vs_strong": {
+      "ci90": [
+       0.438893,
+       0.610298
+      ],
+      "est": 0.531072
+     }
+    },
+    "primary_cost_minus_sr_vs_strong": {
+     "ci90": [
+      0.098527,
+      0.209964
+     ],
+     "est": 0.149116
+    }
+   },
+   "family": "decision",
+   "features": 1,
+   "gain_roc_auc": 0.602746,
+   "l2": {
+    "cheap": 10,
+    "log_extra_cost": 0.001,
+    "strong_given_cheap_fails": 0.001
+   },
+   "label": "directional",
+   "leave_one_dataset_out": {
+    "aime": {
+     "cpt80_saving": 0.163394,
+     "gap_at_threshold": 0.222222,
+     "n": 12,
+     "saving_at_threshold": 0.905822
+    },
+    "arenahard": {
+     "cpt80_saving": 0.275483,
+     "gap_at_threshold": 0.481675,
+     "n": 150,
+     "saving_at_threshold": 0.670118
+    },
+    "gpqa": {
+     "cpt80_saving": 0.259181,
+     "gap_at_threshold": 0.933333,
+     "n": 39,
+     "saving_at_threshold": 0.080611
+    },
+    "humaneval": {
+     "cpt80_saving": 0.065824,
+     "gap_at_threshold": 1.0,
+     "n": 33,
+     "saving_at_threshold": 0.0
+    },
+    "livecodebench": {
+     "cpt80_saving": 0.248285,
+     "gap_at_threshold": 1.0,
+     "n": 211,
+     "saving_at_threshold": 0.0
+    },
+    "livemathbench": {
+     "cpt80_saving": 0.146856,
+     "gap_at_threshold": 0.4,
+     "n": 24,
+     "saving_at_threshold": 0.567299
+    }
+   },
+   "pooled": {
+    "cost_curve_area": 0.591614,
+    "cpt50_saving_vs_strong": {
+     "ci90": [
+      0.555676,
+      0.676479
+     ],
+     "est": 0.619755
+    },
+    "cpt80_minus_random_vs_strong": {
+     "ci90": [
+      -0.185274,
+      -0.000183
+     ],
+     "est": -0.097302
+    },
+    "cpt80_minus_sr_vs_strong": {
+     "ci90": [
+      0.023041,
+      0.187796
+     ],
+     "est": 0.106615
+    },
+    "cpt80_saving_vs_strong": {
+     "ci90": [
+      0.227022,
+      0.357851
+     ],
+     "est": 0.29415
+    },
+    "primary": {
+     "gap_recovered": {
+      "ci90": [
+       0.723116,
+       0.813416
+      ],
+      "est": 0.768831
+     },
+     "routed_strong": 0.837953,
+     "saving_vs_strong": {
+      "ci90": [
+       0.287868,
+       0.383411
+      ],
+      "est": 0.336218
+     }
+    },
+    "primary_cost_minus_sr_vs_strong": {
+     "ci90": [
+      0.031681,
+      0.147543
+     ],
+     "est": 0.087823
+    }
+   },
+   "router": "otel-26b-chat/direct_noul",
+   "router_cost": "pending",
+   "router_cost_usd": 0.0,
+   "status": "exploratory",
+   "threshold": 29.417462
+  },
+  {
+   "equal_weight": {
+    "cost_curve_area": 0.438538,
+    "cpt50_saving_vs_strong": {
+     "ci90": [
+      0.302082,
+      0.464693
+     ],
+     "est": 0.391217
+    },
+    "cpt80_minus_random_vs_strong": {
+     "ci90": [
+      -0.061702,
+      0.175814
+     ],
+     "est": 0.064732
+    },
+    "cpt80_minus_sr_vs_strong": {
+     "ci90": [
+      0.018004,
+      0.358447
+     ],
+     "est": 0.178045
+    },
+    "cpt80_saving_vs_strong": {
+     "ci90": [
+      0.099541,
+      0.198743
+     ],
+     "est": 0.133144
+    },
+    "primary": {
+     "gap_recovered": {
+      "ci90": [
+       0.863514,
+       0.974534
+      ],
+      "est": 0.919856
+     },
+     "routed_strong": 0.761194,
+     "saving_vs_strong": {
+      "ci90": [
+       0.0583,
+       0.090375
+      ],
+      "est": 0.073575
+     }
+    },
+    "primary_cost_minus_sr_vs_strong": {
+     "ci90": [
+      0.528971,
+      0.675776
+     ],
+     "est": 0.606612
+    }
+   },
+   "family": "decision",
+   "features": 1,
+   "gain_roc_auc": 0.602746,
+   "l2": {
+    "cheap": 10,
+    "log_extra_cost": 0.001,
+    "strong_given_cheap_fails": 0.001
+   },
+   "label": "directional",
+   "leave_one_dataset_out": {
+    "aime": {
+     "cpt80_saving": 0.051676,
+     "gap_at_threshold": 1.0,
+     "n": 12,
+     "saving_at_threshold": -0.0
+    },
+    "arenahard": {
+     "cpt80_saving": 0.189332,
+     "gap_at_threshold": 0.680628,
+     "n": 150,
+     "saving_at_threshold": 0.345769
+    },
+    "gpqa": {
+     "cpt80_saving": 0.245281,
+     "gap_at_threshold": 1.0,
+     "n": 39,
+     "saving_at_threshold": 0.0
+    },
+    "humaneval": {
+     "cpt80_saving": 0.620125,
+     "gap_at_threshold": 1.0,
+     "n": 33,
+     "saving_at_threshold": 0.620125
+    },
+    "livecodebench": {
+     "cpt80_saving": 0.139778,
+     "gap_at_threshold": 0.621212,
+     "n": 211,
+     "saving_at_threshold": 0.214908
+    },
+    "livemathbench": {
+     "cpt80_saving": 0.534154,
+     "gap_at_threshold": 1.0,
+     "n": 24,
+     "saving_at_threshold": 0.0
+    }
+   },
+   "pooled": {
+    "cost_curve_area": 0.409017,
+    "cpt50_saving_vs_strong": {
+     "ci90": [
+      0.305597,
+      0.425873
+     ],
+     "est": 0.36236
+    },
+    "cpt80_minus_random_vs_strong": {
+     "ci90": [
+      0.014185,
+      0.148664
+     ],
+     "est": 0.072625
+    },
+    "cpt80_minus_sr_vs_strong": {
+     "ci90": [
+      0.192826,
+      0.344298
+     ],
+     "est": 0.276542
+    },
+    "cpt80_saving_vs_strong": {
+     "ci90": [
+      0.10421,
+      0.145168
+     ],
+     "est": 0.124223
+    },
+    "primary": {
+     "gap_recovered": {
+      "ci90": [
+       0.808553,
+       0.891614
+      ],
+      "est": 0.851948
+     },
+     "routed_strong": 0.761194,
+     "saving_vs_strong": {
+      "ci90": [
+       0.088601,
+       0.128059
+      ],
+      "est": 0.107051
+     }
+    },
+    "primary_cost_minus_sr_vs_strong": {
+     "ci90": [
+      0.261052,
+      0.375489
+     ],
+     "est": 0.316989
+    }
+   },
+   "router": "otel-26b-chat/direct_noul (cost-blind)",
+   "router_cost": "pending",
+   "router_cost_usd": 0.0,
+   "status": "exploratory",
+   "threshold": 0.377316
   },
   {
    "equal_weight": {

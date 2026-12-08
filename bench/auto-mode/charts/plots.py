@@ -1,6 +1,6 @@
 # /// script
 # requires-python = ">=3.11"
-# dependencies = ["matplotlib>=3.9", "numpy"]
+# dependencies = ["matplotlib>=3.9", "numpy", "pyyaml"]
 # ///
 """Charts for the auto mode post from results.json files (see SCHEMA.md).
 
@@ -8,6 +8,7 @@ uv run plots.py --public results/public.json [--champagne results/champagne.json
 uv run plots.py --demo --out DIR   # illustrative data, watermarked, for checking the look
 """
 import argparse, json, math, pathlib, random
+import yaml
 import matplotlib
 matplotlib.use("Agg")
 import matplotlib.pyplot as plt
@@ -37,7 +38,18 @@ plt.rcParams.update({
     "axes.titlelocation": "left", "axes.titlepad": 16, "svg.fonttype": "path", "svg.hashsalt": "auto-mode",
 })
 PCT = matplotlib.ticker.PercentFormatter(1.0, decimals=0)
-NAMES = {"karpo-4b": "karpo 4B", "otel-26b": "OTel-Decision 26B", "sr": "Semantic Router", "bge": "BGE embedding",
+REGISTRY = yaml.safe_load((pathlib.Path(__file__).resolve().parent.parent / "decision_models.yaml").read_text())["models"]
+DM_ROWS = [f"{d['id']}/{d['sets'][0]}" for d in REGISTRY if d.get("sets")]  # each decision model's router row
+
+
+def with_registry(rows):
+    """A presentation order of router rows, with every registered decision model's row that it lacks put in
+    before Semantic Router, so a new decision_models.yaml entry shows up with no code edit."""
+    i = rows.index("sr")
+    return rows[:i] + [k for k in DM_ROWS if k not in rows] + rows[i:]
+
+
+NAMES = {**{d["id"]: d["name"] for d in REGISTRY}, "sr": "Semantic Router", "bge": "BGE embedding",
          "features": "Prompt features", "dataset": "Dataset only", "random": "Random", "oracle": "Oracle",
          "cascade": "Cascade, perfect verifier"}
 TRAINED = {"karpo-4b/probe": "karpo 4B, probe", "karpo-4b/ft": "karpo 4B, fine-tuned",
@@ -52,6 +64,21 @@ def name(k):
     if k in TRAINED:
         return TRAINED[k]
     return NAMES[k.replace(" +dataset", "").split("/")[0]] + (" + dataset" if plus else "")
+
+
+FRACTIONS = [(0.2, "a fifth"), (0.25, "a quarter"), (1 / 3, "a third"), (0.5, "half"), (2 / 3, "two thirds"),
+             (0.75, "three quarters")]
+
+
+def fraction(v):
+    """A share in plain words: the nearest of a few rough fractions."""
+    return min(FRACTIONS, key=lambda f: abs(f[0] - v))[1]
+
+
+def shares(run, k):
+    """Saving at 90% kept as a share of the pair's possible saving (a perfect router's), with its interval."""
+    t, top = run["rows"][k]["targets"]["0.1"], run["rows"]["oracle"]["targets"]["0.1"]["saving"]
+    return t["saving"] / top, [v / top for v in t.get("saving_ci90") or [t["saving"]] * 2], t
 
 
 GOOD, BAD = "#0aac23", "#dc3c3d"  # dataviz status palette: good, critical; always with a marker and a label

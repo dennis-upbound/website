@@ -19,7 +19,7 @@ for d in (os.path.dirname(os.path.dirname(os.path.abspath(__file__))), os.path.d
     sys.path.insert(0, d)  # the private repo's routing/ (checker/cascade.py), or the public copy's root (cascade.py)
 import fit
 import nines
-from cv import INNER_VAL, K, REFIT_DRAWS, strat
+from cv import INNER_VAL, K, REFIT_DRAWS, WORKERS, strat
 from fit import CFG, HERE, rnd
 from nines import GRID, TARGETS
 
@@ -117,7 +117,7 @@ def main():
         for k, (e, all_up) in pol.items():
             esc[k][te] = e[te]
             flags[k] += all_up
-    with ProcessPoolExecutor(8) as ex:
+    with ProcessPoolExecutor(WORKERS) as ex:
         draws = list(ex.map(draw, range(REFIT_DRAWS)))
     idx = np.arange(n)
     rows = {}

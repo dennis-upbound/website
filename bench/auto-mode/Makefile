@@ -2,21 +2,29 @@
 # make verify [CHAMPAGNE_DIR=...]           rerun the bench here, check results/, the charts and the post
 # make probes                              fetch the karpo probe vectors from S3 (pinned in probes.json)
 # make projection                          projected savings and latency on our workload -> results/projection.json
-CODE = fit.py cv.py nines.py stack.py threshold_transfer.py cpu_features.py splits.jsonl PAIR.md
+# make features MODEL=<id> ROUTING_DIR=...  a decision_models.yaml entry's features on both pairs, then make results
+# make results ROUTING_DIR=...              rerun the bench outputs on both pairs and refill the post's tables and charts
+# the frozen pair's bench dir (2,348 items) and the full-size second pair's (9,095 items): data and features
+FROZEN_DIR = $(ROUTING_DIR)/scale-n2348
+SCALED_DIR = $(ROUTING_DIR)/scale2
+# keep the laptop cool: 2 OpenMP/BLAS threads, and BENCH_WORKERS (default 2) processes
+export OMP_NUM_THREADS = 2
+POST = ../../content/blog/2026-12-07-auto-mode-on-modelplane/index.mdx
+CODE = decision_models.yaml features.py fit.py cv.py nines.py stack.py waffle.py threshold_transfer.py cpu_features.py splits.jsonl PAIR.md
 DATA = items.jsonl release-Qwen2.5-Coder-7B-Instruct-gpt-5-chat.jsonl release-deepseek-v3.1-terminus-gpt-5.jsonl prompts.jsonl
-FEATURES = features bge sr bert-ft karpo-4b otel-26b openai-luna
-RESULTS = results.json table.md cv.json cv.md pair-candidates.json pair-candidates.md threshold-transfer.json threshold-transfer.md nines.json nines.md old-pair-truncated/results.json old-pair-truncated/table.md second-pair-n9095/nines.json second-pair-n9095/nines.md second-pair-n9095/cv.json second-pair-n9095/cv.md second-pair-n9095/threshold-transfer.json second-pair-n9095/threshold-transfer.md second-pair-n9095/learning-curve.json second-pair-n9095/learning-curve.svg
+# cpu routers, then every registry entry
+FEATURES = features bge sr bert-ft $(shell sed -n "s/^  - id: //p" decision_models.yaml)
+RESULTS = results.json table.md cv.json cv.md pair-candidates.json pair-candidates.md threshold-transfer.json threshold-transfer.md nines.json nines.md old-pair-truncated/results.json old-pair-truncated/table.md second-pair-n9095/nines.json second-pair-n9095/nines.md second-pair-n9095/cv.json second-pair-n9095/cv.md second-pair-n9095/threshold-transfer.json second-pair-n9095/threshold-transfer.md second-pair-n9095/learning-curve.json second-pair-n9095/learning-curve.svg second-pair-n9095/waffle.json
 
-.PHONY: sync verify projection probes
+.PHONY: sync verify projection probes features results
 sync:
 	@test -n "$(ROUTING_DIR)" || (echo "set ROUTING_DIR" && exit 1)
 	for f in $(CODE); do cp "$(ROUTING_DIR)/$$f" .; done
-	# config without the private serving details (deployments, control plane, key paths)
-	sed -E -e '/^control_plane:/d' -e 's/, (deployment|key_file): [^,}]*//g' -e 's/ *# served on .*$$//' \
-	  "$(ROUTING_DIR)/config.yaml" > config.yaml
+	# config without the private serving details (control plane, the decision_models block features_dm.py reads)
+	sed -E -e '/^control_plane:/d' -e '/^decision_models:/,/^$$/d' "$(ROUTING_DIR)/config.yaml" > config.yaml
 	mkdir -p data features results/old-pair-truncated results/second-pair-n9095
 	for f in $(DATA); do gzip -9nc "$(ROUTING_DIR)/data/$$f" > "data/$$f.gz"; done
-	for f in $(FEATURES); do gzip -9nc "$(ROUTING_DIR)/features/$$f.jsonl" > "features/$$f.jsonl.gz"; done
+	for f in $(FEATURES); do test ! -f "$(FROZEN_DIR)/features/$$f.jsonl" || gzip -9nc "$(FROZEN_DIR)/features/$$f.jsonl" > "features/$$f.jsonl.gz"; done
 	for f in $(RESULTS); do cp "$(ROUTING_DIR)/results/$$f" "results/$$f"; done
 	$(MAKE) probes
 
@@ -26,7 +34,23 @@ probes:
 verify: probes
 	CHAMPAGNE_DIR="$(CHAMPAGNE_DIR)" uv run -q verify.py
 	@# Vale's config skips .mdx, so lint a .md copy of the post
-	t=$$(mktemp -d) && cp ../../content/blog/2026-12-07-auto-mode-on-modelplane/index.mdx $$t/post.md && vale --config $(HOME)/.config/vale-ai-tells/.vale.ini $$t/post.md
+	t=$$(mktemp -d) && cp $(POST) $$t/post.md && vale --config $(HOME)/.config/vale-ai-tells/.vale.ini $$t/post.md
 
 projection:
 	uv run -q projection/project.py
+
+features:
+	@test -n "$(MODEL)" -a -n "$(ROUTING_DIR)" || (echo "set MODEL and ROUTING_DIR" && exit 1)
+	cp decision_models.yaml features.py "$(ROUTING_DIR)/"
+	cd "$(ROUTING_DIR)" && for d in "$(FROZEN_DIR)" "$(SCALED_DIR)"; do BENCH_DIR="$$d" uv run -q features.py $(MODEL) || exit 1; done
+	gzip -9nc "$(FROZEN_DIR)/features/$(MODEL).jsonl" > "features/$(MODEL).jsonl.gz"
+	$(MAKE) results
+
+results: probes
+	@test -n "$(ROUTING_DIR)" || (echo "set ROUTING_DIR" && exit 1)
+	for s in fit.py cv.py threshold_transfer.py nines.py cascade.py; do uv run -q $$s > /dev/null || exit 1; done
+	BENCH_DIR="$(SCALED_DIR)" uv run -q nines.py > /dev/null && BENCH_DIR="$(SCALED_DIR)" uv run -q stack.py
+	BENCH_DIR="$(SCALED_DIR)" uv run -q waffle.py
+	for f in nines.json nines.md learning-curve.json learning-curve.svg waffle.json; do cp "$(SCALED_DIR)/results/$$f" results/second-pair-n9095/; done
+	uv run -q charts/concepts.py > /dev/null
+	uv run -q charts/fill.py --bench results --post $(POST) --assets ../../public/blog/auto-mode-on-modelplane

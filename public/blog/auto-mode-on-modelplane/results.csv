@@ -1,21 +1,21 @@
-router,pair,items,saving,saving_lo90,saving_hi90,regression,status
-karpo 4B,Qwen2.5-Coder-7B-Instruct to gpt-5-chat,1598,0.314798,0.190777,0.386314,0.068008,ok
-"karpo 4B, probe",Qwen2.5-Coder-7B-Instruct to gpt-5-chat,1598,0.205575,0.119976,0.321554,0.056513,ok
-"Qwen3-0.6B, trained on outcomes",Qwen2.5-Coder-7B-Instruct to gpt-5-chat,1598,0.12851,0.096776,0.211478,0.054598,unresolved
-OTel-Decision 26B,Qwen2.5-Coder-7B-Instruct to gpt-5-chat,1598,0.298151,0.187193,0.37981,0.066092,ok
-Semantic Router,Qwen2.5-Coder-7B-Instruct to gpt-5-chat,1598,0.257837,0.128312,0.327004,0.068966,unresolved
-BGE embedding,Qwen2.5-Coder-7B-Instruct to gpt-5-chat,1598,0.248142,0.136908,0.323389,0.068008,unresolved
-Prompt features,Qwen2.5-Coder-7B-Instruct to gpt-5-chat,1598,0.23686,0.124413,0.303881,0.074713,unresolved
-Dataset only,Qwen2.5-Coder-7B-Instruct to gpt-5-chat,1598,0.196202,0.070887,0.262269,0.05364,ok
-Random,Qwen2.5-Coder-7B-Instruct to gpt-5-chat,1598,0.116724,0.055195,0.182691,0.071839,unresolved
-Oracle,Qwen2.5-Coder-7B-Instruct to gpt-5-chat,1598,0.608828,,,0.0,reference
-karpo 4B,deepseek-v3.1-terminus to gpt-5,9095,0.375668,0.302992,0.449188,0.08274,unresolved
-"karpo 4B, probe",deepseek-v3.1-terminus to gpt-5,9095,0.364781,0.286506,0.41964,0.080211,unresolved
-"Qwen3-0.6B, trained on outcomes",deepseek-v3.1-terminus to gpt-5,9095,0.257743,0.207383,0.273876,0.085038,unresolved
-OTel-Decision 26B,deepseek-v3.1-terminus to gpt-5,9095,0.420183,0.357142,0.480625,0.079522,unresolved
-Semantic Router,deepseek-v3.1-terminus to gpt-5,9095,0.419587,0.353787,0.47274,0.081361,ok
-BGE embedding,deepseek-v3.1-terminus to gpt-5,9095,0.40426,0.323876,0.451173,0.087336,unresolved
-Prompt features,deepseek-v3.1-terminus to gpt-5,9095,0.343337,0.276185,0.423622,0.081361,unresolved
-Dataset only,deepseek-v3.1-terminus to gpt-5,9095,0.352908,0.246076,0.372155,0.069409,ok
-Random,deepseek-v3.1-terminus to gpt-5,9095,0.156217,0.118221,0.194014,0.075155,unresolved
-Oracle,deepseek-v3.1-terminus to gpt-5,9095,0.695432,,,0.0,reference
+id,router,pair,items,share_of_possible_saving,share_lo90,share_hi90,saving,saving_lo90,saving_hi90,possible_saving,regression,status
+otel-26b/nine,OTel-Decision 26B,Qwen2.5-Coder-7B-Instruct to gpt-5-chat,1598,0.4897130223971302,0.30746450557464505,0.6238379312383793,0.298151,0.187193,0.37981,0.608828,0.066092,ok
+karpo-4b/nine,karpo 4B,Qwen2.5-Coder-7B-Instruct to gpt-5-chat,1598,0.5170557201705572,0.31335122563351225,0.6345207513452075,0.314798,0.190777,0.386314,0.608828,0.068008,ok
+sr,Semantic Router,Qwen2.5-Coder-7B-Instruct to gpt-5-chat,1598,0.4234972767349727,0.21075246210752463,0.5371040753710408,0.257837,0.128312,0.327004,0.608828,0.068966,unresolved
+bge,BGE embedding,Qwen2.5-Coder-7B-Instruct to gpt-5-chat,1598,0.4075732390757324,0.2248713922487139,0.5311664378116643,0.248142,0.136908,0.323389,0.608828,0.068008,unresolved
+features,Prompt features,Qwen2.5-Coder-7B-Instruct to gpt-5-chat,1598,0.38904255389042547,0.20434835454348352,0.49912454749124546,0.23686,0.124413,0.303881,0.608828,0.074713,unresolved
+karpo-4b/probe,"karpo 4B, probe",Qwen2.5-Coder-7B-Instruct to gpt-5-chat,1598,0.3376569408765694,0.1970605819706058,0.5281524502815245,0.205575,0.119976,0.321554,0.608828,0.056513,ok
+otel-26b-chat/direct_noul,"OTel-Decision 26B, plain chat",Qwen2.5-Coder-7B-Instruct to gpt-5-chat,1598,0.46709251217092507,0.2649368951493689,0.5572460530724604,0.284379,0.161301,0.339267,0.608828,0.068966,ok
+dataset,Dataset only,Qwen2.5-Coder-7B-Instruct to gpt-5-chat,1598,0.32226178822261786,0.116431898664319,0.4307768368077683,0.196202,0.070887,0.262269,0.608828,0.05364,ok
+qwen3-0.6b/ft,"Qwen3-0.6B, trained on outcomes",Qwen2.5-Coder-7B-Instruct to gpt-5-chat,1598,0.21107767711077677,0.1589545815895458,0.34735261847352616,0.12851,0.096776,0.211478,0.608828,0.054598,unresolved
+random,Random,Qwen2.5-Coder-7B-Instruct to gpt-5-chat,1598,0.1917191719171917,0.09065778840657789,0.30006997050069967,0.116724,0.055195,0.182691,0.608828,0.071839,unresolved
+otel-26b/nine,OTel-Decision 26B,deepseek-v3.1-terminus to gpt-5,9095,0.6042042931587847,0.5135541648931887,0.6911171760862312,0.420183,0.357142,0.480625,0.695432,0.079522,unresolved
+karpo-4b/nine,karpo 4B,deepseek-v3.1-terminus to gpt-5,9095,0.5401937213127954,0.43568889553543694,0.6459121812053514,0.375668,0.302992,0.449188,0.695432,0.08274,unresolved
+sr,Semantic Router,deepseek-v3.1-terminus to gpt-5,9095,0.6033472719115599,0.5087298254897675,0.6797789000218568,0.419587,0.353787,0.47274,0.695432,0.081361,ok
+bge,BGE embedding,deepseek-v3.1-terminus to gpt-5,9095,0.5813077338977786,0.4657191501110101,0.6487665221042459,0.40426,0.323876,0.451173,0.695432,0.087336,unresolved
+features,Prompt features,deepseek-v3.1-terminus to gpt-5,9095,0.49370319456107853,0.39714163282678966,0.6091494207916806,0.343337,0.276185,0.423622,0.695432,0.081361,unresolved
+karpo-4b/probe,"karpo 4B, probe",deepseek-v3.1-terminus to gpt-5,9095,0.524538703999816,0.4119827675459282,0.603423483532538,0.364781,0.286506,0.41964,0.695432,0.080211,unresolved
+otel-26b-chat/direct_noul,"OTel-Decision 26B, plain chat",deepseek-v3.1-terminus to gpt-5,9095,0.369791726581463,0.3310258946956712,0.4312499281022443,0.257165,0.230206,0.299905,0.695432,0.076764,ok
+dataset,Dataset only,deepseek-v3.1-terminus to gpt-5,9095,0.5074658629456222,0.3538462423356992,0.535142185001553,0.352908,0.246076,0.372155,0.695432,0.069409,ok
+qwen3-0.6b/ft,"Qwen3-0.6B, trained on outcomes",deepseek-v3.1-terminus to gpt-5,9095,0.3706228646366575,0.29820744515639197,0.3938213944713502,0.257743,0.207383,0.273876,0.695432,0.085038,unresolved
+random,Random,deepseek-v3.1-terminus to gpt-5,9095,0.22463303385521516,0.16999649138952477,0.2789834232534597,0.156217,0.118221,0.194014,0.695432,0.075155,unresolved

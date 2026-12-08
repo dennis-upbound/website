@@ -22,6 +22,7 @@ Pair: Qwen2.5-Coder-7B-Instruct -> gpt-5-chat, priced at {'cheap': {'input': 0.1
 | otel-26b/direct_choice | exploratory | 35.3% [30.2, 40.3] | 77.9% [73.3, 82.4] | 30.2% [24.2, 37.2] | 61.5% [57.4, 67.0] | 0.590 | 0.599 | 57.7% [49.3, 64.4] | pending |
 | karpo-4b/direct_score | exploratory | 34.7% [30.1, 39.4] | 78.4% [73.9, 82.9] | 33.8% [27.2, 40.4] | 63.3% [55.8, 67.1] | 0.597 | 0.629 | 53.6% [44.8, 61.0] | pending |
 | karpo-4b/direct_choice | exploratory | 34.2% [29.5, 38.8] | 79.2% [74.8, 83.7] | 33.6% [28.2, 38.4] | 60.6% [54.9, 64.2] | 0.586 | 0.584 | 52.8% [43.4, 60.6] | pending |
+| otel-26b-chat/direct_noul | exploratory | 33.6% [28.8, 38.3] | 76.9% [72.3, 81.3] | 29.4% [22.7, 35.8] | 62.0% [55.6, 67.6] | 0.592 | 0.603 | 53.1% [43.9, 61.0] | pending |
 | karpo-4b/direct_noul | exploratory | 33.4% [28.7, 38.1] | 79.7% [75.1, 84.3] | 32.7% [26.2, 37.1] | 61.2% [56.9, 65.8] | 0.585 | 0.580 | 52.7% [43.8, 60.2] | pending |
 | dataset | exploratory | 32.4% [29.5, 35.5] | 83.9% [80.1, 88.0] | 36.8% [31.2, 41.3] | 60.0% [55.7, 66.7] | 0.599 | 0.691 | 78.2% [75.2, 81.1] | pending |
 | sr (cost-blind) | exploratory | 32.0% [27.4, 36.9] | 75.6% [70.4, 80.8] | 26.6% [21.9, 33.3] | 56.0% [51.6, 61.3] | 0.560 | 0.653 | 43.6% [32.3, 54.9] | pending |
@@ -47,6 +48,7 @@ Pair: Qwen2.5-Coder-7B-Instruct -> gpt-5-chat, priced at {'cheap': {'input': 0.1
 | karpo-4b/task_category (cost-blind) | exploratory | 11.9% [9.7, 14.1] | 79.2% [74.4, 83.9] | 11.6% [9.8, 16.8] | 47.4% [40.7, 54.8] | 0.500 | 0.625 | 8.7% [6.5, 11.2] | pending |
 | karpo-4b/nine (cost-blind) | exploratory | 11.7% [9.7, 13.8] | 86.5% [82.6, 90.7] | 17.5% [14.6, 21.0] | 45.1% [39.8, 51.2] | 0.482 | 0.653 | 7.0% [5.4, 9.0] | pending |
 | otel-26b/direct_noul (cost-blind) | exploratory | 11.2% [9.3, 13.3] | 83.1% [78.6, 87.4] | 13.0% [10.7, 15.3] | 54.6% [45.9, 62.9] | 0.521 | 0.579 | 9.5% [7.9, 11.3] | pending |
+| otel-26b-chat/direct_noul (cost-blind) | exploratory | 10.7% [8.9, 12.8] | 85.2% [80.9, 89.2] | 12.4% [10.4, 14.5] | 36.2% [30.6, 42.6] | 0.409 | 0.603 | 7.4% [5.8, 9.0] | pending |
 | otel-26b/task_category (cost-blind) | exploratory | -0.0% [-0.0, 0.0] | 100.0% [100.0, 100.0] | 11.6% [9.4, 13.3] | 36.0% [31.3, 46.8] | 0.454 | 0.586 | 0.0% [-0.0, 0.0] | pending |
 | random-features | self-check | 15.9% [12.7, 19.2] | 78.7% [74.0, 83.6] | 14.7% [11.5, 18.6] | 44.0% [38.5, 49.3] | 0.458 | 0.484 | 11.2% [7.8, 15.6] | pending |
 | oracle | bound | — | — | 73.3% [69.8, 76.1] | 87.8% [86.3, 89.1] | 0.877 | — | — | — |
@@ -84,6 +86,8 @@ Always-cheap quality 0.256, always-strong quality 0.666, always-cheap cost 1.6% 
 | karpo-4b/task_category | 0.299417 | 0.793374 |
 | karpo-4b/task_category (cost-blind) | 0.182545 | 0.910854 |
 | openai-luna | 0.884378 | 0.206886 |
+| otel-26b-chat/direct_noul | 0.299417 | 0.793374 |
+| otel-26b-chat/direct_noul (cost-blind) | 0.883127 | 0.206626 |
 | otel-26b/difficulty_score | 0.299417 | 0.793374 |
 | otel-26b/difficulty_score (cost-blind) | 0.299417 | 0.793374 |
 | otel-26b/direct_choice | 0.182545 | 0.910854 |
@@ -104,4 +108,4 @@ Always-cheap quality 0.256, always-strong quality 0.666, always-cheap cost 1.6% 
 | sr | 0.299417 | 0.793374 |
 | sr (cost-blind) | 0.182545 | 0.910854 |
 
-Checks: curve_ends_are_always_cheap_and_always_strong: pass; every_router_at_most_always_strong_cost: pass; features_joined_by_id_same_test_ids_every_router: pass (469 test ids, 43 routers); labels_match_raw_records: pass (2348 of 2348 items); oracle_beats_every_router_cpt80: pass; random_features_indistinguishable_from_random: pass (cpt80 - random, 90% CI [-0.017962, 0.128084]); splits_disjoint_dedup_before_split: pass; thresholds_and_l2_from_validation_only: pass (fit_scores/threshold never see test)
+Checks: curve_ends_are_always_cheap_and_always_strong: pass; every_router_at_most_always_strong_cost: pass; features_joined_by_id_same_test_ids_every_router: pass (469 test ids, 45 routers); labels_match_raw_records: pass (2348 of 2348 items); oracle_beats_every_router_cpt80: pass; random_features_indistinguishable_from_random: pass (cpt80 - random, 90% CI [-0.017962, 0.128084]); splits_disjoint_dedup_before_split: pass; thresholds_and_l2_from_validation_only: pass (fit_scores/threshold never see test)

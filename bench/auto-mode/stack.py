@@ -18,18 +18,18 @@ import fit
 KNN = 20
 XGB = dict(objective="binary:logistic", n_estimators=200, max_depth=3, learning_rate=0.05, min_child_weight=5,
            reg_lambda=1.0, subsample=1.0, colsample_bytree=1.0, tree_method="hist", n_jobs=1, random_state=0)
-DM = ("karpo-4b/nine", "otel-26b/nine")
+DM = sorted((d.get("short", d["id"]), f"{d['id']}/{d['sets'][0]}") for d in fit.REGISTRY if d.get("sets"))  # (signal, row)
 ROWS = {"stack/xgb": ("xgb", True, "XGBoost stack"),
         "stack/xgb-nodm": ("xgb", False, "XGBoost stack, no decision models"),
         "stack/logreg": ("logreg", True, "Logistic stack")}
 
 
 def parts(D, X):
-    need = DM + ("sr", "features", "bge", "dataset")
-    if any(k not in X for k in need):
+    """The stack's signals: every registered decision model with features in this run, plus the shared ones."""
+    if any(k not in X for k in ("sr", "features", "bge", "dataset")) or not any(k in X for _, k in DM):
         return None
     e = X["bge"] / np.linalg.norm(X["bge"], axis=1, keepdims=True)
-    return {"karpo": X["karpo-4b/nine"], "otel": X["otel-26b/nine"], "sr": X["sr"][:, :14],
+    return {**{g: X[k] for g, k in DM if k in X}, "sr": X["sr"][:, :14],
             "length": X["features"][:, :1], "dataset": X["dataset"], "emb": e}
 
 
@@ -43,7 +43,7 @@ def prior(P, D, tr):
 
 
 def scores(kind, dm, P, D, tr, va):
-    groups = (["karpo", "otel"] if dm else []) + ["sr", "length", "dataset"]
+    groups = ([g for g, _ in DM if g in P] if dm else []) + ["sr", "length", "dataset"]
     cols = [P[g] for g in groups] + [prior(P, D, tr)]
     names = sum(([g] * P[g].shape[1] for g in groups), []) + ["prior"]
     F = np.hstack(cols)

@@ -1,0 +1,81 @@
+# Decision models: the one list the bench reads (features.py, fit.py, cv.py, nines.py, stack.py, the charts,
+# fill.py and verify.py). Add a model: an entry here, `make features MODEL=<id>`, then `make verify`.
+#
+# id        feature file features/<id>.jsonl; its router row is <id>/<first set>
+# name      the post's name for it; label: the full model name
+# call      api: systemone (the System One request that karpo and the vLLM decision servers answer) or openai
+#           (any OpenAI-compatible /v1/chat/completions with logprobs); urls: base URLs, used round-robin;
+#           model: the served model id (systemone reads /v1/models when it is left out)
+# sets      question sets by name (features.py SETS: nine, direct_choice, direct_noul, direct_score, pair_choice,
+#           difficulty_score, task_category, narrow_score); the router row uses the first
+# parser    how an openai answer is read: yes_no (P(yes) per question from the first token's logprobs), score
+#           (expected level over the level numbers) or classify (probability per option letter). System One
+#           answers carry their own type, so systemone entries use native.
+# throttle  workers: requests in flight; rps: requests per second, 0 for no limit
+# prereg    the preregistered rows (frontier, CPT80 ranking, dataset-added variants); new models leave it out
+# short     the stack's name for this signal (stack.py gain shares)
+# Serving cost (fit.py router_cost) reads server, gpu, params_b and concurrency. Entries without sets have no
+# feature file of their own here (Luna is scored on its own sample by luna/).
+
+models:
+  - id: otel-26b
+    name: OTel-Decision 26B
+    label: OTel-2.0-Decision-26B-A4B
+    family: decision
+    server: vllm
+    gpu: l40s
+    params_b: 26
+    concurrency: 16
+    call: {api: systemone, urls: [http://localhost:18104/v1/systemone]}
+    sets: [nine, direct_choice, direct_noul, direct_score, pair_choice, difficulty_score, task_category, narrow_score]
+    parser: native
+    throttle: {workers: 3, rps: 0}
+    prereg: true
+    short: otel
+  - id: karpo-4b
+    name: karpo 4B
+    label: karpo-decision 4B
+    family: decision
+    server: karpo
+    gpu: l40s
+    params_b: 4
+    concurrency: 1
+    call: {api: systemone, urls: [http://localhost:18101/v1/systemone, http://localhost:18102/v1/systemone, http://localhost:18103/v1/systemone]}
+    sets: [nine, direct_choice, direct_noul, direct_score, pair_choice, difficulty_score, task_category, narrow_score]
+    parser: native
+    throttle: {workers: 3, rps: 0}
+    prereg: true
+    short: karpo
+  - id: sr-d3
+    name: Semantic Router d3
+    label: Semantic Router d3
+    family: sr-d3
+    server: vllm
+    gpu: rtx-pro-6000
+    params_b: 26
+    concurrency: 16
+  - id: openai-luna
+    name: OpenAI Decisions
+    label: OpenAI Decisions (gpt-6-luna)
+    family: decision
+    server: openai-decisions
+    endpoint: https://api.openai.com/v1/decisions
+    model: gpt-6-luna
+    hosted: true
+    concurrency: 8
+    usd_per_m_input: 0.10
+    usd_per_m_cached: 0.01
+    budget_usd: 80
+  - id: otel-26b-chat
+    name: OTel-Decision 26B, plain chat
+    label: OTel-2.0-Decision-26B-A4B through chat completions
+    family: decision
+    server: vllm
+    gpu: l40s
+    params_b: 26
+    concurrency: 16
+    call: {api: openai, urls: [http://localhost:18104/v1], model: ml-team/otel-decision-26b-a4b}
+    sets: [direct_noul]
+    parser: yes_no
+    throttle: {workers: 3, rps: 0}
+    short: otel-chat

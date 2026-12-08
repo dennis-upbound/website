@@ -1872,45 +1872,47 @@ z
     </g>
    </g>
    <g id="text_15">
-    <!-- Oracle -->
+    <!-- Perfect router -->
     <g style="fill: #b0afcc" transform="translate(258.327016 116.588242) scale(0.105 -0.105)">
      <defs>
-      <path id="Inter-Regular-141" d="M 2450 -63 
-Q 1853 -63 1386 226 
-Q 919 516 650 1052 
-Q 381 1588 381 2325 
-Q 381 3066 650 3602 
-Q 919 4138 1386 4428 
-Q 1853 4719 2450 4719 
-Q 3047 4719 3512 4428 
-Q 3978 4138 4245 3602 
-Q 4513 3066 4513 2325 
-Q 4513 1588 4245 1052 
-Q 3978 516 3512 226 
-Q 3047 -63 2450 -63 
+      <path id="Inter-Regular-177" d="M 563 0 
+L 563 4656 
+L 2156 4656 
+Q 2700 4656 3051 4457 
+Q 3403 4259 3573 3925 
+Q 3744 3591 3744 3175 
+Q 3744 2759 3573 2421 
+Q 3403 2084 3053 1884 
+Q 2703 1684 2159 1684 
+L 1156 1684 
+L 1156 0 
+L 563 0 
 z
-M 2450 488 
-Q 2866 488 3202 698 
-Q 3538 909 3736 1320 
-Q 3934 1731 3934 2325 
-Q 3934 2925 3736 3336 
-Q 3538 3747 3202 3958 
-Q 2866 4169 2450 4169 
-Q 2031 4169 1693 3956 
-Q 1356 3744 1157 3333 
-Q 959 2922 959 2325 
-Q 959 1731 1157 1322 
-Q 1356 913 1693 700 
-Q 2031 488 2450 488 
+M 1156 2206 
+L 2131 2206 
+Q 2684 2206 2918 2482 
+Q 3153 2759 3153 3175 
+Q 3153 3588 2918 3861 
+Q 2684 4134 2125 4134 
+L 1156 4134 
+L 1156 2206 
 z
 " transform="scale(0.015625)"/>
      </defs>
-     <use xlink:href="#Inter-Regular-141"/>
-     <use xlink:href="#Inter-Regular-354" transform="translate(76.46875 0)"/>
-     <use xlink:href="#Inter-Regular-1fb" transform="translate(114.109375 0)"/>
-     <use xlink:href="#Inter-Regular-24a" transform="translate(170.265625 0)"/>
-     <use xlink:href="#Inter-Regular-2e0" transform="translate(227.390625 0)"/>
-     <use xlink:href="#Inter-Regular-266" transform="translate(251.609375 0)"/>
+     <use xlink:href="#Inter-Regular-177"/>
+     <use xlink:href="#Inter-Regular-266" transform="translate(63.34375 0)"/>
+     <use xlink:href="#Inter-Regular-354" transform="translate(121.640625 0)"/>
+     <use xlink:href="#Inter-Regular-287" transform="translate(160.84375 0)"/>
+     <use xlink:href="#Inter-Regular-266" transform="translate(194.9375 0)"/>
+     <use xlink:href="#Inter-Regular-24a" transform="translate(253.234375 0)"/>
+     <use xlink:href="#Inter-Regular-379" transform="translate(310.359375 0)"/>
+     <use xlink:href="#Inter-Regular-6f1" transform="translate(343.078125 0)"/>
+     <use xlink:href="#Inter-Regular-354" transform="translate(371.203125 0)"/>
+     <use xlink:href="#Inter-Regular-316" transform="translate(407.1875 0)"/>
+     <use xlink:href="#Inter-Regular-393" transform="translate(467.15625 0)"/>
+     <use xlink:href="#Inter-Regular-379" transform="translate(526.28125 0)"/>
+     <use xlink:href="#Inter-Regular-266" transform="translate(558.03125 0)"/>
+     <use xlink:href="#Inter-Regular-354" transform="translate(616.328125 0)"/>
     </g>
    </g>
    <g id="text_16">
@@ -1998,7 +2000,7 @@ z
      <use xlink:href="#m6c141f474d" x="94.42953" y="367.301499" style="fill: #8b8aae; stroke: #001d2f; stroke-width: 1.2"/>
     </g>
    </g>
-   <g id="tip8"><title>Oracle: cost 39%, regression 0.0%</title>
+   <g id="tip8"><title>Perfect router: cost 39%, regression 0.0%</title>
     <g>
      <use xlink:href="#m6c141f474d" x="248.327016" y="101.416367" style="fill: #8b8aae; stroke: #001d2f; stroke-width: 1.2"/>
     </g>

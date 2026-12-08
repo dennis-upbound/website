@@ -30,7 +30,7 @@ from scipy.stats import beta
 
 import fit
 import stack
-from cv import INNER_VAL, K, PREREG, REFIT_DRAWS, SECOND_PAIR, describe, strat
+from cv import INNER_VAL, K, PREREG, REFIT_DRAWS, SECOND_PAIR, WORKERS, describe, strat
 from fit import CFG, HERE, order, rnd
 
 TARGETS = [0.1, 0.05, 0.01, 0.001]  # regression rate: one nine, 95%, two nines, three nines
@@ -154,12 +154,13 @@ def draw(b):
     return out
 
 
-def run_one(opts):
+def setup(opts):
+    """The run's items, every row's inputs, the outer folds, per-fold trained inputs and row info."""
     D = fit.load(**opts)
     n = len(D["ids"])
     feats, _ = fit.feature_sets(D)
     X = {(f"{rid}/{s}" if s != "-" else rid): x for (rid, s, _), x in feats.items()}
-    X = {k: X[k] for k in PREREG if k in X}
+    X = {k: X[k] for k in PREREG + [k for k in fit.DM_ROWS if k not in PREREG] if k in X}  # registry rows too
     X["dataset"] = np.array([[d == u for u in sorted(set(D["dataset"]))] for d in D["dataset"]], float)
     for k in [k for k in PREREG if k in X]:  # exploratory: each router with the dataset one-hot added
         X[k + " +dataset"] = np.hstack([X[k], X["dataset"]])
@@ -170,6 +171,22 @@ def run_one(opts):
     folds = strat(np.arange(n), D, np.random.default_rng(CFG["seed"]), K)
     Xf, extra = trained(D, folds, X)
     extra.update({k: {"label": v[2], "family": "stack"} for k, v in stack.ROWS.items() if k in X})
+    return D, X, folds, Xf, extra
+
+
+def routes(D, X, folds, Xf, k, t):
+    """Row k's out-of-fold routed-to-strong mask at target t, exactly as run_one pools it."""
+    routed = np.zeros(len(D["ids"]), bool)
+    for f in range(K):
+        te = np.flatnonzero(folds == f)
+        _, r = fit_cut(Xf[k][f] if k in Xf else X[k], D, np.flatnonzero(folds != f), te, CFG["seed"] + 1 + f)
+        routed[te] = r[t][0][te]
+    return routed
+
+
+def run_one(opts):
+    D, X, folds, Xf, extra = setup(opts)
+    n = len(D["ids"])
     rows = {}
     for k, x in X.items():
         sc, routed, flags = np.zeros(n), {t: np.zeros(n, bool) for t in TARGETS}, {t: 0 for t in TARGETS}
@@ -189,7 +206,7 @@ def run_one(opts):
                       "targets": {str(t): at(oracle > 0, np.arange(n), D) for t in TARGETS}}
     rows["cascade"] = {"label": "Cascade, upper bound: perfect verifier", "family": "reference",
                        "targets": {str(t): cascade(np.arange(n), D) for t in TARGETS}}
-    with ProcessPoolExecutor(8, initializer=_init, initargs=(X, D)) as ex:
+    with ProcessPoolExecutor(WORKERS, initializer=_init, initargs=(X, D)) as ex:
         draws = list(ex.map(draw, range(REFIT_DRAWS)))
     for k in X:
         for t in TARGETS:
@@ -203,7 +220,7 @@ def run_one(opts):
                            "unresolved" if v["regression_ci90"][0] <= t < v["regression_ci90"][1] else "ok")
         g = np.array([dr[k]["grid"][0] for dr in draws]), np.array([dr[k]["grid"][1] for dr in draws])
         rows[k]["grid_band"] = [np.nanpercentile(a, [5, 95], axis=0).tolist() for a in g]
-    base = [k for k in X if k != "random" and not k.endswith("+dataset") and k not in TRAINED and k not in stack.ROWS]  # the preregistered frontier
+    base = [k for k in X if k in ROUTERS]  # the preregistered frontier
     fr = np.array([hull([dr[k]["grid"][0] for k in base]) for dr in draws])
     frontier_pt = hull([rows[k]["grid"][0] for k in base])
     for k in Xf:

@@ -265,7 +265,7 @@ The quality targets leave out arenahard, whose labels are partial credit, which 
   99.9%.
 
 {/* AUTO:chart-curves */}
-![Saving at 90% kept for each router on both benchmark pairs, 1,598 and 9,095 items, with 90% intervals, filled where the router meets the target, Random in red and the Oracle as a grey line per pair.](/blog/auto-mode-on-modelplane/results.svg)
+![Each router's saving at 90% kept, as a share of the most any router could save, on both benchmark pairs (1,598 and 9,095 requests), with 90% intervals. The best, OTel-Decision 26B, gets about half of it, and random routing about a fifth. Filled dots meet the target and hollow dots are unresolved.](/blog/auto-mode-on-modelplane/results.svg)
 
 <details>
 <summary>Cost against quality curves</summary>
@@ -282,7 +282,7 @@ The quality targets leave out arenahard, whose labels are partial credit, which 
 | 99% kept | not reached | karpo 4B, 4%, unresolved | not reached | 1% | 61% | 70% |
 | 99.9% kept | can't resolve | not reached | can't resolve | not reached | 61% | 70% |
 
-An XGBoost model stacked on these signals saves 33% and 44% at 90% kept on the 1,598 and 9,095 items, against 26% and 42% for Semantic Router alone and 28% and 42% without the decision models, and its intervals overlap Semantic Router's.
+An XGBoost model stacked on these signals saves 34% and 45% at 90% kept on the 1,598 and 9,095 items, against 26% and 42% for Semantic Router alone and 28% and 42% without the decision models, and its intervals overlap Semantic Router's.
 
 At 99% kept, a karpo 4B checker more than doubles Semantic Router's saving, to 5% from 2%. At 90% kept the saving doesn't change, and no router reaches 99.9%.
 
@@ -303,10 +303,11 @@ Both checkers are poorly calibrated, with expected calibration error 0.32 for ka
 
 | Router | Regression rate (upper end of 90% interval) | Net quality vs strong (90% interval) | ROC AUC | Saving at 90% kept with the dataset added |
 |---|---|---|---|---|
-| Logistic stack | 6.8% (10.6%) | 95% (91% to 98%) |  |  |
-| XGBoost stack | 5.8% (10.0%) | 95% (91% to 97%) |  |  |
+| Logistic stack | 7.4% (10.8%) | 94% (91% to 98%) |  |  |
+| XGBoost stack | 6.6% (9.9%) | 94% (91% to 97%) |  |  |
 | karpo 4B | 6.8% (9.6%) | 95% (92% to 97%) | 0.66 | 29% (20% to 41%) |
 | OTel-Decision 26B | 6.6% (9.5%) | 94% (91% to 97%) | 0.66 | 35% (20% to 40%) |
+| OTel-Decision 26B, plain chat | 6.9% (9.4%) | 94% (91% to 97%) |  |  |
 | XGBoost stack, no decision models | 7.2% (9.5%) | 93% (92% to 97%) |  |  |
 | Semantic Router | 6.9% (10.1%) | 94% (91% to 98%) | 0.65 | 24% (13% to 33%) |
 | BGE embedding | 6.8% (10.1%) | 94% (91% to 97%) | 0.64 | 26% (14% to 34%) |

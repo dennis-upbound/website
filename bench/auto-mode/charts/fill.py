@@ -1,6 +1,6 @@
 # /// script
 # requires-python = ">=3.11"
-# dependencies = ["matplotlib>=3.9", "numpy"]
+# dependencies = ["matplotlib>=3.9", "numpy", "pyyaml"]
 # ///
 """Fill the auto mode post from the bench's outputs: charts into the blog's public folder, tables and
 captions into the {/* AUTO:name */} ... {/* /AUTO:name */} slots of the MDX.
@@ -98,9 +98,9 @@ def table(res):
 
 
 STATUS = {"ok": "meets target", "unresolved": "unresolved", "not reached": "not reached", "not resolvable": "can't resolve"}
-SHOWN = ["karpo-4b/nine", "otel-26b/nine", "sr", "bge", "features", "dataset",
+SHOWN = plots.with_registry(["karpo-4b/nine", "otel-26b/nine", "sr", "bge", "features", "dataset",
          "karpo-4b/probe", "karpo-4b/ft", "qwen3-0.6b/ft",
-         "stack/xgb", "stack/xgb-nodm", "stack/logreg"]  # the post's routers; trained and stacked rows when present
+         "stack/xgb", "stack/xgb-nodm", "stack/logreg"])  # the post's routers; trained and stacked rows when present
 
 
 def ci(v, lohi, d=0):
@@ -222,6 +222,19 @@ def benchmark(pub):
             f"pair from {m['n']:,} items to {f['n']:,}."])
 
 
+def results_alt(pub):
+    """The main figure's alt text, with the same shares the chart draws (nines_charts.mean_shares)."""
+    import nines_charts
+    runs = [pub["nines"]["frozen pair"], pub["nines_scaled"]["second pair"]]
+    mean = nines_charts.mean_shares(runs)
+    best = max(mean, key=mean.get)
+    rnd = sum(plots.shares(r, "random")[0] for r in runs) / len(runs)
+    return (f"Each router's saving at 90% kept, as a share of the most any router could save, on both benchmark pairs "
+            f"(1,598 and 9,095 requests), with 90% intervals. The best, {plots.name(best)}, gets about "
+            f"{plots.fraction(mean[best])} of it, and random routing about {plots.fraction(rnd)}. Filled dots meet the "
+            f"target and hollow dots are unresolved.")
+
+
 def image(name, alt):
     return f"![{alt}]({SLUG_URL}/{name}.svg)"
 
@@ -261,7 +274,7 @@ def main():
     t = pathlib.Path(a.post).read_text()
     if pub.get("nines"):
         t = fill(t, "benchmark", benchmark(pub))
-        t = fill(t, "chart-curves", image("results", "Saving at 90% kept for each router on both benchmark pairs, 1,598 and 9,095 items, with 90% intervals, filled where the router meets the target, Random in red and the Oracle as a grey line per pair.")
+        t = fill(t, "chart-curves", image("results", results_alt(pub))
                  + "\n\n<details>\n<summary>Cost against quality curves</summary>\n\n"
                  + image("pareto", "Share of the strong model's passes kept, on a log scale, against cost for karpo 4B and Semantic Router with 90% bootstrap bands, and Random. Dots mark each line's point at 90% kept. Diamonds mark the reference points.")
                  + "\n\n</details>")
