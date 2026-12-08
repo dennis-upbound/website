@@ -233,8 +233,9 @@ records each change. Costs are list prices.
 ### SWE-bench Verified
 
 We run Claude Code on [SWE-bench Verified](https://www.swebench.com/) tasks as
-Inspect evals, with the main loop on Opus and only subagents routed (Claude
-Code only, other harnesses untested). Attempt 3 compares Opus alone with MiMo,
+Inspect evals, with the main loop on Opus and only `general-purpose` subagents
+routed, since Explore subagents ignore the subagent model (Claude Code only,
+other harnesses untested). Attempt 3 compares Opus alone with MiMo,
 with and without recovery, and with a decision model, on 100 tasks run twice
 and extending to 200. A setup passes when a 95% upper bound on its loss is at
 most 0.10, the `headless` dial.

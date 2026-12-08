@@ -19,7 +19,7 @@
 #            link targets removed), `find` the text or texts it comes from in `source`
 # Slots fill.py writes (filled_slots) trace through fill.py to results/ and are left out here.
 
-proto_rev: e9b59d4  # the prototype commit the post follows; a resync bumps it
+proto_rev: 7bc5ce5  # the prototype commit the post follows; a resync bumps it
 
 filled_slots: [benchmark, chart-curves, chart-saving, table-public, chart-asking]
 
@@ -27,6 +27,7 @@ sections:
   - post: intro
     sources:
       - {file: "proto:docs/superpowers/specs/2026-12-08-auto-mode-goals-design.md", section: Goals}
+      - {file: "proto:docs/superpowers/specs/2026-12-08-auto-mode-goals-design.md", section: Early experiments}
   - post: What building it taught us
     sources:
       - {file: "proto:docs/superpowers/specs/2026-12-08-auto-mode-goals-design.md", section: Early experiments}
@@ -38,6 +39,7 @@ sections:
   - post: Design
     sources:
       - {file: "proto:docs/superpowers/specs/2026-12-08-auto-mode-goals-design.md", section: Configuration}
+      - {file: "proto:e2e/ATTEMPT3.md", section: MiMo serving profile}
       - {file: "proto:docs/superpowers/specs/2026-12-08-auto-mode-goals-design.md", section: Routing a session}
   - post: Policy
     sources:
@@ -66,6 +68,7 @@ sections:
       - {file: "proto:docs/superpowers/specs/2026-12-08-auto-mode-goals-design.md", section: Eval plugins}
   - post: Serving decides interactive savings
     sources:
+      - {file: "proto:docs/superpowers/specs/2026-12-08-auto-mode-goals-design.md", section: Early experiments}
       - {file: "proto:docs/superpowers/specs/2026-12-08-auto-mode-goals-design.md", section: Goals}
       - {file: "proto:docs/superpowers/specs/2026-12-08-auto-mode-goals-design.md", section: Configuration}
       - {file: "bench:results/policies.json"}
@@ -129,7 +132,7 @@ omitted:  # design-doc sections the post leaves out on purpose: how it's built, 
   - Left to the builder
 
 names:
-  - {post: "Claude Opus 5.5", source: "proto:deploy/modelendpoint-anthropic-opus.yaml", find: "model: claude-opus-5-5"}
+  - {post: "Claude Opus 5.5", source: "proto:e2e/PREREG.md", find: "(`claude-opus-5-5`)"}
   - {post: "RTX PRO 6000", source: "proto:e2e/ATTEMPT3.md", find: "gpu: rtx-pro-6000"}
   - {post: "SWE-bench attempt 3", source: "proto:e2e/ATTEMPT3.md", find: "# SWE-bench attempt 3"}
   - {post: "Attempt 3", source: "proto:e2e/ATTEMPT3.md", find: "# SWE-bench attempt 3"}
@@ -156,8 +159,8 @@ numbers:
     find: ["keep 0.84 is", "keep 0.91 is"]
   # Serving
   - post: "about 25 tokens per second per stream, against about 127 for Opus"
-    source: "bench:results/policies.json"
-    find: ['"tok_s": 25.6', '"tok_s": 127.1']
+    source: "proto:docs/superpowers/specs/2026-12-08-auto-mode-goals-design.md"
+    find: "MiMo served about 25 tokens per second per stream under load, against about 127 for Opus"
   # SWE-bench Verified
   - post: "on 100 tasks run twice and extending to 200. A setup passes when a 95% upper bound on its loss is at most 0.10,"
     source: "proto:e2e/ATTEMPT3.md"
