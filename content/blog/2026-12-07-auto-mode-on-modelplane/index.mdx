@@ -191,6 +191,65 @@ The same runs with a router fitted on outcomes: running.
 
 {/* /AUTO:takes */}
 
+### Pick a model
+
+Routing has three layers, so each can change alone.
+
+- **Estimators.** The decision models, behind one contract and listed in a
+  [registry](https://github.com/modelplaneai/website/tree/main/bench/auto-mode/decision_models.yaml).
+  A new decision model changes estimates only.
+- **Calibrator.** Planned: the stack plus history turns their answers into a
+  chance of success for each candidate model.
+- **Policy.** Planned: the router picks the candidate with the lowest expected
+  cost, which is price, plus a latency weight, plus a failure weight times the
+  cost of a failure. "Keep 90%" is one setting of it, and a new policy needs no
+  retraining.
+
+```yaml
+# policies.yaml (planned)
+human:
+  latency_weight: high
+  failure_weight: high     # conservative: the person is the checker
+long-horizon:
+  latency_weight: low
+  failure_weight: lower    # checkpoints catch misses
+```
+
+### When it gets it wrong
+
+Benchmarks count lost requests, but developers feel lost tasks. Auto mode
+routes subagents and keeps the main loop on Opus, which reviews their output.
+
+{/* AUTO:e2e-preliminary */}
+
+On SWE-bench Verified so far (preliminary, 107 of 120 runs), the cheaper
+setting fails about 1 in 18 of the runs Opus solves, and solves about 1 in 27
+of Opus's failures.
+
+{/* /AUTO:e2e-preliminary */}
+
+The costly miss is a slow one, such as a MiMo subagent stalling for 30 minutes
+on work Opus finishes in 2.
+
+- **Stuck guard.** Planned: each MiMo-pinned conversation gets a budget of wall
+  time, turns and error streaks, set from Opus's p90 on the same work. On
+  overrun the next request goes to Opus, and the conversation continues in
+  place.
+- **Sticky escalation.** Planned: once a conversation escalates, through the
+  guard, a failed check or a user's redo, it stays on Opus for the rest of the
+  session.
+- **Quality error budget.** Planned: escalations, redos and failed checks count
+  against a budget per tenant. Over budget, the router tightens its threshold,
+  and each event becomes a training label.
+
+Planned: an opt-in header or a harness setting chooses the defaults for each
+kind of session.
+
+- **Human-driven.** The person is the checker. The threshold is conservative,
+  every answer shows `via`, and redo on Opus is one step.
+- **Long-horizon.** Nobody is watching. The planner stays on Opus, leaf work is
+  routed harder, and checks run at checkpoints.
+
 ## Setting a quality target
 
 The operator sets a quality target and the router meets it as cheaply as it
@@ -401,11 +460,10 @@ Cost per request, the break-even request rate and the added latency: running.
 
 ## Practical considerations
 
-- **Subagents first.** The main agent reviews a
-  [subagent](https://code.claude.com/docs/en/sub-agents)'s result and can rerun
-  a bad one. Sessions set
+- **Subagents first.** Sessions set
   [`CLAUDE_CODE_SUBAGENT_MODEL=auto`](https://code.claude.com/docs/en/model-config)
-  and keep the main conversation on Opus.
+  so [subagents](https://code.claude.com/docs/en/sub-agents) route and the main
+  conversation stays on Opus.
 - **Subagent type.** In prompts you control, ask for general-purpose subagents,
   which honour the setting. Claude Code's built-in Explore subagent sends the
   main conversation's model.
@@ -425,10 +483,9 @@ Cost per request, the break-even request rate and the added latency: running.
   developer's own Claude subscription, after the planned move of the gateway's
   key to its own [header](https://github.com/modelplaneai/modelplane/issues/596).
 - **Verification.** With a checker, a regression happens only when routing
-  misses and the checker also misses. A decision model can judge whether the task
-  succeeded, with routing's 95% upper bound as the retry threshold. Live, a Claude Code
+  misses and the checker also misses. A Claude Code
   [`SubagentStop` hook](https://code.claude.com/docs/en/hooks) can run the check
-  and, on a fail, move the pin to Opus and block the stop with the reason.
+  and, on a fail, escalate the conversation.
 - **Other harnesses.** Any harness that sets a base URL and model name can use
   `model: auto`. It saves most where the harness has a cheap role to route,
   like Aider's [weak and editor models](https://aider.chat/docs/config/options.html)

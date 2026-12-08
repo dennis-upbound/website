@@ -142,7 +142,7 @@ def stacked():
 
 
 FILLED = {"benchmark", "chart-curves", "chart-saving", "table-public", "chart-asking", "chart-agent", "table-agent"}  # fill.py
-BY_HAND = {"headline", "takes", "table-e2e", "cost", "summary", "nemotron"}  # written by hand from committed results
+BY_HAND = {"headline", "takes", "table-e2e", "e2e-preliminary", "cost", "summary", "nemotron"}  # written by hand from committed results
 
 
 def slots():
