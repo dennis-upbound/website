@@ -1,0 +1,20 @@
+{
+ "source": "our Claude Code transcripts, usage fields only, 30 days to 2026-12-07",
+ "subagent_output_tokens_per_request": 752.7,
+ "subagent_requests_per_conversation": 30.313,
+ "token_share": {
+  "main": {
+   "cache_read": 0.64391,
+   "cache_write": 0.009709,
+   "input": 0.022145,
+   "output": 0.001793
+  },
+  "subagent": {
+   "cache_read": 0.310218,
+   "cache_write": 0.009112,
+   "input": 0.001773,
+   "output": 0.00134
+  }
+ },
+ "units": "token_share: share of all tokens (every class and kind sums to 1); ratios are per request or per conversation"
+}

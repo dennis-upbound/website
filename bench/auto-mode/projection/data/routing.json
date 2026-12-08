@@ -1,0 +1,10 @@
+{
+ "cheap_share_low_mid_high": [
+  0.0749,
+  0.1602,
+  0.2089
+ ],
+ "date": "2026-12-07",
+ "source": "benchmark operating point, not our traffic: karpo-decision 4B at target 0.1 on the frozen pair (Qwen2.5-Coder-7B -> gpt-5-chat), ../results/nines.json, 1 - share to strong, 90% interval. Replace with the traffic rule's validation share once it is frozen.",
+ "units": "share of subagent conversations routed to the cheap model, at a 10% regression target (90% kept)"
+}

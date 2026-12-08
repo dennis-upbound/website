@@ -1,0 +1,53 @@
+{
+ "date": "2026-12-07",
+ "mimo_b300_bound": {
+  "label": "upper bound, from GLM sizing",
+  "per_token_high": 0.26,
+  "per_token_low": 0.185,
+  "source": "our private B300 sizing tool (configuration-upbound-inference @2c25dd3), `python3 sizing.py --workload workloads/agentsview-2026-10-28-claude.json`, row '1 x TP8 (one engine, no DCP)': GLM-5.3 on 8 x B300, $/M full (low) and $/M peak (high), floors, any token (input cached or not, and output). MiMo has fewer active parameters, so it should cost less. Applied to Claude-token counts with no tokenizer conversion, which also errs high."
+ },
+ "mimo_rtx_pro_6000_gpu": {
+  "full_load_note": "TODO: needs a load test through the rig (measure-recipe); not measured read-only",
+  "hourly_source": "AWS Pricing API (aws pricing get-products, AmazonEC2, Linux, shared tenancy), 2026-12-07: g7e.2xlarge (1 RTX PRO 6000) on demand in us-east-1 $3.36312/h each, spot $2.77-2.95/h each; MiMo runs on 2",
+  "label": "our GPU cost: $/h over the tokens that use compute (uncached prompt + generated); prefix-cache hits charged 0",
+  "per_token": {
+   "all_tokens_flat": 0.497,
+   "compute_tokens_cached_at_0": 0.614,
+   "full_load": null
+  },
+  "per_token_units": "US dollars per million tokens, on demand; spot is 18-12% lower ($5.54-5.90/h)",
+  "price_cached_at_0": {
+   "cache_read": 0.0,
+   "cache_write": 0.614,
+   "input": 0.614,
+   "note": "primary: our cache reads map to vLLM prefix-cache hits, which cost almost no compute",
+   "output": 0.614
+  },
+  "throughput_source": "vLLM counters on the MiMo engine pod (vllm:prompt_tokens_total, vllm:prefix_cache_hits_total, vllm:generation_tokens_total), read-only via the Kubernetes pod proxy, 2026-12-07T15:55:32Z (pod start) to 23:19:06Z (26614 s): 98415711 prompt tokens of which 19128224 prefix-cache hits (19.4%), 1662443 generated",
+  "throughput_tok_s": {
+   "all_tokens_pod_lifetime": 3760.4,
+   "compute_tokens_pod_lifetime": 3041.6
+  },
+  "usd_per_hour": {
+   "on_demand": 6.72624,
+   "spot_high": 5.9,
+   "spot_low": 5.54
+  }
+ },
+ "mimo_rtx_pro_6000_list": {
+  "cache_read": 0.0028,
+  "cache_write": 0.14,
+  "input": 0.14,
+  "label": "list price, not our GPU cost",
+  "output": 0.28,
+  "source": "Xiaomi's MiMo-V2.6-Flash list price on https://openrouter.ai/xiaomi/mimo-v2.6-flash, read 2026-12-07; cache read https://www.developersdigest.tech/models/mimo-v2-6-flash"
+ },
+ "opus": {
+  "cache_read": 0.2,
+  "cache_write": 5.0,
+  "input": 4.0,
+  "output": 20.0,
+  "source": "https://platform.claude.com/docs/en/about-claude/pricing, Claude Opus 5.5 standard (not fast mode); cache_write is the 5-minute write, 1.25x input"
+ },
+ "units": "US dollars per million tokens"
+}

@@ -1,0 +1,27 @@
+{
+ "mimo_b300_published": {
+  "how": "1000 / avg ITL 6.1 ms; avg TTFT 60 ms; concurrency 64",
+  "source": "https://docs.vultr.com/models/xiaomi-mimo-v26/mimo-v2.6-flash.md, read 2026-12-07: MiMo-V2.6-Flash, vLLM TP8 on 8 x B200. No B300-specific figure was found, so this is the nearest Blackwell one.",
+  "tok_s": 164,
+  "ttft_s": 0.06
+ },
+ "mimo_rtx_pro_6000_measured": {
+  "how": "median of 400-token speed checks, whole request time (first byte included, so conservative)",
+  "n": 4,
+  "source": "our proxy logs (/Users/dramdass/work/modelplane-auto-router-prototype/e2e/logs/host-*.jsonl), timed requests, read 2026-12-07",
+  "tok_s": 25.6,
+  "ttft_s": 0.0
+ },
+ "opus_measured": {
+  "how": "median over streamed requests with >= 50 output tokens and >= 1 s of decode",
+  "n": 225,
+  "source": "our proxy logs (/Users/dramdass/work/modelplane-auto-router-prototype/e2e/logs/host-*.jsonl), timed requests, read 2026-12-07",
+  "tok_s": 127.1,
+  "ttft_s": 0.81
+ },
+ "slow_mimo_tok_s": {
+  "source": "e2e/host_swe.py MIN_TOK_S and e2e/PREREG.md: runs that start while MiMo decodes slower than this measure our own load, so latency.py leaves them out",
+  "tok_s": 30
+ },
+ "units": "ttft_s: seconds to first byte; tok_s: output tokens per second per stream"
+}

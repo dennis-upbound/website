@@ -1,0 +1,133 @@
+{
+ "inputs": {
+  "decision_calls": 5,
+  "decision_s_median": 0.419,
+  "opus_price": {
+   "cache_read": 0.2,
+   "cache_write": 5.0,
+   "input": 4.0,
+   "output": 20.0,
+   "source": "https://platform.claude.com/docs/en/about-claude/pricing, Claude Opus 5.5 standard (not fast mode); cache_write is the 5-minute write, 1.25x input"
+  },
+  "opus_speed": {
+   "how": "median over streamed requests with >= 50 output tokens and >= 1 s of decode",
+   "n": 225,
+   "source": "our proxy logs (/Users/dramdass/work/modelplane-auto-router-prototype/e2e/logs/host-*.jsonl), timed requests, read 2026-12-07",
+   "tok_s": 127.1,
+   "ttft_s": 0.81
+  },
+  "subagent_seconds_per_conversation_on_opus": 204.1,
+  "workload": {
+   "source": "our Claude Code transcripts, usage fields only, 30 days to 2026-12-07",
+   "subagent_output_tokens_per_request": 752.7,
+   "subagent_requests_per_conversation": 30.313,
+   "token_share": {
+    "main": {
+     "cache_read": 0.64391,
+     "cache_write": 0.009709,
+     "input": 0.022145,
+     "output": 0.001793
+    },
+    "subagent": {
+     "cache_read": 0.310218,
+     "cache_write": 0.009112,
+     "input": 0.001773,
+     "output": 0.00134
+    }
+   },
+   "units": "token_share: share of all tokens (every class and kind sums to 1); ratios are per request or per conversation"
+  }
+ },
+ "label": "PROJECTION on our workload, except where a tier says measured. Inputs: data/*.json, each with its source.",
+ "tiers": {
+  "measured, MiMo on RTX PRO 6000": {
+   "cost_label": "our GPU cost at the observed utilisation, cache reads at 0 (primary), on demand",
+   "cost_saved_low_mid_high": [
+    0.0226,
+    0.0484,
+    0.0631
+   ],
+   "cost_saved_low_mid_high_flat_all_tokens": [
+    -0.0032,
+    -0.0068,
+    -0.0088
+   ],
+   "cost_saved_low_mid_high_full_load": "TODO: needs a load test through the rig (measure-recipe); not measured read-only",
+   "cost_saved_low_mid_high_list_price": [
+    0.0234,
+    0.0501,
+    0.0654
+   ],
+   "gpu_cost": {
+    "full_load_note": "TODO: needs a load test through the rig (measure-recipe); not measured read-only",
+    "hourly_source": "AWS Pricing API (aws pricing get-products, AmazonEC2, Linux, shared tenancy), 2026-12-07: g7e.2xlarge (1 RTX PRO 6000) on demand in us-east-1 $3.36312/h each, spot $2.77-2.95/h each; MiMo runs on 2",
+    "label": "our GPU cost: $/h over the tokens that use compute (uncached prompt + generated); prefix-cache hits charged 0",
+    "per_token": {
+     "all_tokens_flat": 0.497,
+     "compute_tokens_cached_at_0": 0.614,
+     "full_load": null
+    },
+    "per_token_units": "US dollars per million tokens, on demand; spot is 18-12% lower ($5.54-5.90/h)",
+    "price_cached_at_0": {
+     "cache_read": 0.0,
+     "cache_write": 0.614,
+     "input": 0.614,
+     "note": "primary: our cache reads map to vLLM prefix-cache hits, which cost almost no compute",
+     "output": 0.614
+    },
+    "throughput_source": "vLLM counters on the MiMo engine pod (vllm:prompt_tokens_total, vllm:prefix_cache_hits_total, vllm:generation_tokens_total), read-only via the Kubernetes pod proxy, 2026-12-07T15:55:32Z (pod start) to 23:19:06Z (26614 s): 98415711 prompt tokens of which 19128224 prefix-cache hits (19.4%), 1662443 generated",
+    "throughput_tok_s": {
+     "all_tokens_pod_lifetime": 3760.4,
+     "compute_tokens_pod_lifetime": 3041.6
+    },
+    "usd_per_hour": {
+     "on_demand": 6.72624,
+     "spot_high": 5.9,
+     "spot_low": 5.54
+    }
+   },
+   "list_price_label": "list price, not our GPU cost",
+   "speed": {
+    "how": "median of 400-token speed checks, whole request time (first byte included, so conservative)",
+    "n": 4,
+    "source": "our proxy logs (/Users/dramdass/work/modelplane-auto-router-prototype/e2e/logs/host-*.jsonl), timed requests, read 2026-12-07",
+    "tok_s": 25.6,
+    "ttft_s": 0.0
+   },
+   "subagent_latency_change_low_mid_high": [
+    0.2543,
+    0.5415,
+    0.7055
+   ]
+  },
+  "measured, benchmark": {
+   "cheap_share_low_mid_high": [
+    0.0749,
+    0.1602,
+    0.2089
+   ],
+   "source": "benchmark operating point, not our traffic: karpo-decision 4B at target 0.1 on the frozen pair (Qwen2.5-Coder-7B -> gpt-5-chat), ../results/nines.json, 1 - share to strong, 90% interval. Replace with the traffic rule's validation share once it is frozen."
+  },
+  "projected, MiMo on B300": {
+   "cost_label": "upper bound, from GLM sizing",
+   "cost_saved_low_mid_high": [
+    0.0097,
+    0.0208,
+    0.0386
+   ],
+   "latency_note": "holds only at the published run's load (concurrency 64)",
+   "speed": {
+    "how": "1000 / avg ITL 6.1 ms; avg TTFT 60 ms; concurrency 64",
+    "source": "https://docs.vultr.com/models/xiaomi-mimo-v26/mimo-v2.6-flash.md, read 2026-12-07: MiMo-V2.6-Flash, vLLM TP8 on 8 x B200. No B300-specific figure was found, so this is the nearest Blackwell one.",
+    "tok_s": 164,
+    "ttft_s": 0.06
+   },
+   "subagent_latency_change_low_mid_high": [
+    -0.0211,
+    -0.0475,
+    -0.0626
+   ]
+  }
+ },
+ "units": "cost saved: share of total spend with every request on Opus; latency change: share of a subagent conversation's time on Opus (negative is faster)"
+}

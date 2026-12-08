@@ -45,3 +45,28 @@ It lives here while the post is in draft.
 - `examples/smoke.py` sends the smoke-test requests through auto routers and
   prints each routing decision with its time; `examples/record.sh` records the
   post's GIF of it.
+
+## Projection on our own workload
+
+`projection/project.py` (`make projection`) projects what auto mode would save, and how it would change
+subagent latency, on our own Claude Code workload. It reads only `projection/data/` and writes
+`results/projection.json`; `make verify` reruns it and requires the same bytes. Main stays on Opus and a
+share of subagent conversations goes to the cheap model. It keeps three tiers apart:
+
+- **measured, benchmark:** the routing share at the benchmark's operating point.
+- **measured, MiMo on RTX PRO 6000:** MiMo as we serve it today, on 2 GPUs shared with users, at our
+  GPU cost (with OpenRouter's list price as a second row) and its measured speed.
+- **projected, MiMo on B300:** a published Blackwell decode speed, with a cost bounded above by our GLM
+  sizing for B300.
+
+Every file in `projection/data/` names its source, date and units:
+
+- `workload.json`: the main and subagent token mix as shares of all tokens, plus subagent requests per
+  conversation and output tokens per request. It has no volumes, ids or text.
+- `routing.json`: the share of subagents routed to the cheap model, low/mid/high.
+- `prices.json`: Opus list prices, MiMo's GPU cost and list price, and the B300 cost bound.
+- `speeds.json`: Opus and MiMo as measured at our proxy, and MiMo's published B300-class speed.
+- `decision_overhead.jsonl`: measured decision-call times, one row per call.
+
+`projection/build_data.py` rebuilds the measured files from our private logs. To project your own
+workload, write `workload.json` in the same shape from your own usage counts and run `make projection`.
