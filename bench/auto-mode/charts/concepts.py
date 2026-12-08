@@ -94,10 +94,10 @@ def chip(ax, x, y, route, w=0.6, h=0.28):
 def router_sees():
     rows = router_rows()
     n, rh = len(rows), 1.1  # inches per request row
-    fig, y, b0 = plots.page(1.75 + n * rh + 0.75, "Small, exact requests go to the cheap model; multi-step ones go to Opus",
-                        f"Each decision model's probability that a request needs a frontier model, against the "
-                        f"{THRESHOLD:g} threshold, and the model it routed to. Under each request: the questions both "
-                        "models lean yes on.",
+    fig, y, b0 = plots.page(1.75 + n * rh + 0.75, "Decision models agree on clear requests and split on vague ones",
+                        f"Each decision model's chance that a request needs the frontier model, against the "
+                        f"{THRESHOLD:g} demo threshold, and where it sent the request. Under each request: the questions "
+                        "both models lean yes on.",
                         "our smoke test: ten example requests, written before any were run, sent with model: auto.")
     ax = at(fig, 0, b0, MW, y - b0)  # one canvas in inches
     ax.set_xlim(0, MW); ax.set_ylim(y - b0, 0); ax.axis("off")
@@ -172,10 +172,10 @@ def waffle():
     panels = [("random", "Random"), ("best", "Our best router"), ("perfect", "Perfect router")]
     side = 1.75  # inches per 10 x 10 panel
     fig, y, b0 = plots.page(1.6 + 3 * (side + 0.3) + 0.7,
-                        f"Our best router saves {fraction(P['best']['spend']['share_of_possible'])} of what a perfect "
-                        f"router saves, Random {fraction(P['random']['spend']['share_of_possible'])}",
-                        "Each square is 1% of what sending every test request to the frontier model would cost. "
-                        "Each router keeps 90% of what the frontier model solves.",
+                        f"At the same loss, our best router saves about {round(P['best']['spend']['saving'] / P['random']['spend']['saving'])}"
+                        "× what Random saves",
+                        "Each square is 1% of the bill for sending every test request to the frontier model. "
+                        "Random and our best router are tuned to keep 90% of the frontier model's wins.",
                         f"LLMRouterBench, {pair['cheap']} as the cheap model and {pair['strong']} as the frontier model, "
                         f"{W_['test_items']:,} test requests; routes from 5-fold cross-validation.")
     rows = []
@@ -191,10 +191,7 @@ def waffle():
         tx = at(fig, 0.25 + side + 0.25, top - side, MW - side - 0.7, side)
         tx.axis("off"); tx.set_xlim(0, 1); tx.set_ylim(0, 1)
         tx.text(0, 0.98, label, fontsize=MTEXT, color=INK, va="top", fontweight="semibold")
-        whole = "all of the possible saving" if r == "perfect" else \
-            f"{fraction(sp['share_of_possible'])} of the possible saving"
-        tx.text(0, 0.8, f"saves {sq['saved']}% of the bill,\n{whole}", fontsize=MSMALL, color=INK2, va="top",
-                linespacing=1.3)
+        tx.text(0, 0.8, f"saves {sq['saved']}% of the bill", fontsize=MSMALL, color=INK2, va="top")
         tx.text(0.02, 0.47, lost_words(sp).replace(" of the frontier", "\nof the frontier"), fontsize=MSMALL - 1,
                 color=INK, va="top", linespacing=1.25,
                 bbox=dict(boxstyle="round,pad=0.35", facecolor="none", edgecolor=LOST, linewidth=0.8))

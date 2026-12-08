@@ -236,10 +236,11 @@ def results_alt(pub):
     mean = nines_charts.mean_shares(runs)
     best = max(mean, key=mean.get)
     rnd = sum(plots.shares(r, "random")[0] for r in runs) / len(runs)
-    return (f"Each router's saving at 90% kept, as a share of the most any router could save, on both benchmark pairs "
-            f"(1,598 and 9,095 requests), with 90% intervals. The best, {plots.name(best)}, gets "
-            f"{plots.most_of(mean[best])} of it, and random routing about {plots.fraction(rnd)}. Filled dots meet the "
-            f"target and hollow dots are unresolved.")
+    return (f"Each router's saving at 90% kept, as a share of the bill for sending everything to the frontier model, "
+            f"on both benchmark pairs (1,598 and 9,095 requests), with 90% intervals and dashed lines where a perfect "
+            f"router would be. The best, {plots.name(best)}, saves {plots.most_of(mean[best])} what a perfect router "
+            f"saves, and random routing about {plots.fraction(rnd)} as much. Filled dots meet the target and hollow "
+            f"dots are unresolved.")
 
 
 def image(name, alt):
@@ -281,10 +282,7 @@ def main():
     t = pathlib.Path(a.post).read_text()
     if pub.get("nines"):
         t = fill(t, "benchmark", benchmark(pub))
-        t = fill(t, "chart-curves", image("results", results_alt(pub))
-                 + "\n\n<details>\n<summary>Cost against quality curves</summary>\n\n"
-                 + image("pareto", "Share of the frontier model's passes kept, on a log scale, against cost for karpo 4B and Semantic Router with 90% bootstrap bands, and Random. Dots mark each line's point at 90% kept. Diamonds mark the reference points.")
-                 + "\n\n</details>")
+        t = fill(t, "chart-curves", image("results", results_alt(pub)))
         t = fill(t, "chart-saving", ladder(pub) + ("\n\n" + stacked(pub) if "stack/xgb" in pub["nines"]["frozen pair"]["rows"] else "")
                  + ("\n\n" + checker_table(pub) if pub.get("checker_scaled") else ""))
         t = fill(t, "table-public", nines_table(pub))

@@ -20,7 +20,7 @@ colorblind check alone).
 import argparse, csv, json, pathlib, textwrap
 import numpy as np
 import plots  # the site's surfaces, inks and fonts
-from plots import fraction, most_of, shares
+from plots import most_of, shares
 from plots import ROUTER_INK, MSMALL, MTEXT, MW, TRACK
 from plots import BAD, BG, GOOD, GRID, HEAD, INK, INK2, INK3, PCT, SMALL, TEXT, TITLE_FONT, W, bare, heading, name, plt
 
@@ -146,59 +146,53 @@ def mean_shares(runs):
             for k in FIGURE if any(k in r["rows"] for r in runs)}
 
 
-def headroom_from(runs, best):
-    """Where the headroom starts: the best router's share on the first pair where it meets the target (the main
-    pair comes first), else its highest share."""
-    ok = [shares(r, best)[0] for r in runs if best in r["rows"] and r["rows"][best]["targets"]["0.1"]["status"] == "ok"]
-    return ok[0] if ok else max(shares(r, best)[0] for r in runs if best in r["rows"])
-
-
 def results(runs, out, name_):
-    """The post's main figure, phone first: each router's saving at 90% kept as a share of what a perfect router
-    saves on that pair, one dot per pair on a faint 0-to-all track, 90% intervals scaled the same way; filled meets
-    the target, hollow is unresolved. Random is a red band; the headroom past the best router's best point is
-    shaded once. Direct labels and three callouts, no legend. Rows absent from a run are skipped, so trained rows
+    """The post's main figure, phone first: each router's saving at 90% kept, as a share of the bill for sending
+    everything to the frontier model, one dot per pair on a faint track, with 90% intervals; filled meets
+    the target, hollow is unresolved. Random is a red band; dashed lines mark a perfect router on each pair.
+    Direct labels, no legend. Rows absent from a run are skipped, so trained rows
     and new decision models appear when nines.json has them."""
     mean = mean_shares(runs)
-    keys = sorted(mean, key=lambda k: -mean[k])  # best first, so the headroom note sits above it
+    keys = sorted(mean, key=lambda k: -mean[k])  # best first
     best, n = keys[0], len(keys)
-    top = headroom_from(runs, best)
     sizes = " and ".join(f"{r['n']:,}" for r in runs)
-    fig, y, b0 = plots.page(2.75 + 0.62 * n + 1.0, f"The best routers get {most_of(mean[best])} the possible saving",
-                        "Saving at 90% kept, as a share of what a router that knows which requests the cheap model "
-                        "handles would save. Circles: the 1,598-request pair; diamonds: the 9,095-request pair.",
+    perfect = [r["rows"]["oracle"]["targets"]["0.1"]["saving"] for r in runs]
+    fig, y, b0 = plots.page(2.75 + 0.62 * n + 1.0, f"The best routers save {most_of(mean[best])} what a perfect router saves",
+                        "Each router's saving, as a share of the bill for sending everything to the frontier model, "
+                        "while keeping 90% of the frontier model's wins. Circles: the 1,598-request pair; diamonds: "
+                        "the 9,095-request pair. Hollow marks could miss 90% kept. Dashed lines: a perfect router.",
                         f"LLMRouterBench, two cheap and frontier model pairs ({sizes} requests), 5-fold cross-validation, "
                         "90% intervals from 200 refits.")
     ax = plots.at(fig, 1.85, b0 + 0.35, MW - 2.3, y - b0 - 0.35)
     bare(ax)
     ax.spines["left"].set_visible(False); ax.spines["bottom"].set_visible(False)
-    ax.set_xlim(0, 1.0); ax.set_xticks([0, .5, 1])
-    ax.set_xticklabels(["0", "half", "all of it"], color=INK2, fontsize=MSMALL)
+    top_x = 0.8
+    ax.set_xlim(0, top_x); ax.set_xticks([0, .2, .4, .6, .8])
+    ax.set_xticklabels(["0%", "20%", "40%", "60%", "80%"], color=INK2, fontsize=MSMALL)
     ax.set_ylim(n - 0.4, -1.45)
-    rnd = [shares(r, "random")[0] for r in runs]
-    lo_r, hi_r = min(rnd) - 0.01, max(rnd) + 0.01
+    rnd = [r["rows"]["random"]["targets"]["0.1"]["saving"] for r in runs]
+    lo_r, hi_r = min(rnd) - 0.005, max(rnd) + 0.005
     ax.axvspan(lo_r, hi_r, color=BAD, alpha=0.3, lw=0, zorder=0)
     ax.text((lo_r + hi_r) / 2, -0.4, "Random", color=INK2, fontsize=MSMALL, ha="center", va="bottom")
-    hollow = None
+    for (m, lab, dy), p in zip(PAIRS, perfect):
+        ax.plot([p, p], [-0.45, n - 0.5], color=INK, linewidth=1, linestyle=(0, (3, 3)), zorder=0.5)
+    for (m, lab, dy), p in zip(PAIRS, perfect):
+        ax.text(p, -0.5, f"{p:.0%}", color=INK, fontsize=MSMALL - 1, ha="center", va="bottom")
+    ax.text(sum(perfect) / len(perfect), -0.9, "perfect router", color=INK, fontsize=MSMALL, ha="center", va="bottom")
     for i, k in enumerate(keys):
-        ax.fill_between([0, 1], i - 0.32, i + 0.32, color=TRACK, lw=0, zorder=0)
+        ax.fill_between([0, top_x], i - 0.32, i + 0.32, color=TRACK, lw=0, zorder=0)
         for (m, lab, dy), run in zip(PAIRS, runs):
             if k not in run["rows"]:
                 continue
-            v, (lo, hi), t = shares(run, k)
+            t = run["rows"][k]["targets"]["0.1"]
+            v = t["saving"]
+            lo, hi = t.get("saving_ci90") or [v, v]
             ok = t["status"] == "ok"
             ax.plot([lo, hi], [i + dy, i + dy], color=INK3, linewidth=1.2, zorder=1)
             dot = ax.scatter([v], [i + dy], marker=m, s=60, zorder=3, linewidth=1.8,
                              color=ROUTER_INK if ok else BG, edgecolor=ROUTER_INK)
-            hollow = (v, i + dy) if not ok else hollow  # the lowest hollow mark gets the note
-            tip(dot, f"{name(k)}, {lab}: {pct(v)} of the possible saving ({pct(lo)} to {pct(hi)}), saving "
-                     f"{pct(t['saving'])}, {'meets 90% kept' if ok else t['status']}")
-    ax.fill_between([top, 1], -0.32, 0.32, color=INK3, alpha=0.25, lw=0, zorder=0)
-    # two callouts: the headroom past the best router, and what a hollow mark means
-    plots.callout(ax, f"about {fraction(1 - top)} of the\nsaving no router\nreaches yet", ((top + 1) / 2, -0.32),
-                  (1.0, -0.75), ha="right", va="bottom")
-    if hollow:
-        plots.callout(ax, "hollow: could\nmiss 90% kept", hollow, (0.64, hollow[1] + 0.05), va="center")
+            tip(dot, f"{name(k)}, {lab}: saves {pct(v)} of the bill ({pct(lo)} to {pct(hi)}), "
+                     f"{'meets 90% kept' if ok else t['status']}")
     wrap = lambda t: t if len(t) <= 17 else "\n".join(textwrap.wrap(t.replace(", ", " "), 17))
     ax.set_yticks(range(n)); ax.set_yticklabels([wrap(name(k)) for k in keys], color=INK, fontsize=MTEXT,
                                                 linespacing=1.1)

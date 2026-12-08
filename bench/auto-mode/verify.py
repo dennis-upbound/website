@@ -142,7 +142,7 @@ def stacked():
 
 
 FILLED = {"benchmark", "chart-curves", "chart-saving", "table-public", "chart-asking", "chart-agent", "table-agent"}  # fill.py
-BY_HAND = {"headline", "takes", "table-e2e", "e2e-preliminary", "retry-same", "cost", "summary", "nemotron"}  # written by hand from committed results
+BY_HAND = {"headline", "headline-attempt3", "e2e-attempt3", "retry-same", "nemotron"}  # written by hand from committed results
 
 
 def slots():
@@ -373,7 +373,7 @@ def shares_match(table):
     post = " ".join(POST.read_text().split())
     b = sum(mean[best]) / len(mean[best])  # as the chart's title words it: about half, a little over half, else rough
     most = "about half" if 0.45 <= b < 0.55 else "a little over half" if 0.55 <= b < 0.65 else f"about {word(b)}"
-    phrase = f"The best, {best}, gets {most} of it, and random routing about {word(sum(rnd) / len(rnd))}."
+    phrase = f"The best, {best}, saves {most} what a perfect router saves, and random routing about {word(sum(rnd) / len(rnd))} as much."
     check(phrase in post, f"post's results alt text says {phrase!r}")
 
 
