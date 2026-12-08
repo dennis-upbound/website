@@ -160,7 +160,7 @@ region), write SQL for each region's top 3 customers by total spend in 2026.
 
 </details>
 
-![The smoke-test requests sent with model: auto. With OTel-Decision 26B deciding, the four simple ones go to MiMo and the other six to Opus, with P(frontier) of 0.00 or 1.00 except 0.95 for the SQL query. With karpo 4B deciding, the same four go to MiMo, the SQL query (0.20) and the vague dashboard request (0.45) also go to MiMo, and four go to Opus.](/blog/auto-mode-on-modelplane/smoke-test.gif)
+![The smoke-test requests sent with model: auto, each showing the P(frontier) that OTel-Decision 26B and karpo 4B return and the model each one picks](/blog/auto-mode-on-modelplane/smoke-test.gif)
 
 | Decision model | Sent to Opus | Median decision time | Slowest |
 |---|---|---|---|
@@ -188,12 +188,16 @@ can. The regression rate is the share of tasks Opus solves that auto mode gets
 wrong, so keeping 90% means auto mode breaks under 1 in 10 of them. We report net pass rate
 only alongside, since tasks only MiMo solves would cancel out broken ones.
 
-Each router, fitted on requests where we know how both models did, predicts the chance that the cheap model fails where the strong one passes, and
-the strong model's extra cost, and ranks requests by their ratio. Ranking by
-failure alone came close to random on cost, because the strong model writes its
-longest answers where the cheap one fails. The threshold is the cheapest whose
-95% upper bound on regression rate, on validation data, meets the target
-([routing with safety guarantees](https://arxiv.org/abs/2603.14623)).
+Each router is fitted on requests where we know how both models did.
+
+- **Rank.** Requests are ranked by predicted regression risk per extra dollar:
+  the chance the cheap model fails where the strong one passes, over the strong
+  model's extra cost. Ranking by risk alone came close to random on cost,
+  because the strong model writes its longest answers where the cheap one
+  fails.
+- **Threshold.** The cheapest whose 95% upper bound on regression rate, on
+  validation data, meets the target
+  ([routing with safety guarantees](https://arxiv.org/abs/2603.14623)).
 
 | Type | Router | Signals | Runs on |
 |---|---|---|---|
@@ -202,13 +206,14 @@ longest answers where the cheap one fails. The threshold is the cheapest whose
 | Classifier | [Semantic Router](https://github.com/vllm-project/semantic-router) | Its ModernBERT category and embedding | CPU |
 | Baseline | Dataset only | Which dataset the request came from | CPU |
 | Decision model | karpo 4B, OTel-Decision 26B | Answer probabilities for our questions | One GPU |
+| Trained | karpo 4B probe, Qwen3-0.6B | A probe on karpo 4B's vectors, or a small model trained on the outcomes | One GPU |
 
 {/* AUTO:nemotron: if NVIDIA's Nemotron decision models are benchmarked, add them to the Decision model row above and to the results. Nothing visible until then. */}
 
 - **Random** sends a fixed share to the cheap model, tuned to the target. It's
   the floor, and [many routers do no better](https://arxiv.org/abs/2610.02762).
-- **Oracle** sends the cheap model only the items it would pass. No real router
-  can do better.
+- **Oracle** escalates only the requests the strong model passes and the cheap
+  model fails. No real router can do better.
 
 Live, the proxy reruns a share of MiMo conversations on Opus and serves the
 regression rate's 95% upper bound on `/metrics`. Rerunning more catches drift
@@ -221,9 +226,18 @@ sooner but costs more Opus tokens.
 [LLMRouterBench](https://arxiv.org/abs/2601.07206) records how 33 models did on
 over 400,000 items from 21
 [datasets](https://github.com/ynulihao/LLMRouterBench). It lacks MiMo and Opus,
-so we use Qwen2.5-Coder-7B-Instruct and gpt-5-chat, priced as MiMo on OpenRouter
-and Opus at list. Qwen is the best-scoring open model in MiMo's price band whose
-answers the benchmark rarely cuts off.
+so the pairs below stand in, priced as MiMo on OpenRouter and Opus at list. The
+main pair's cheap model is the best-scoring open model in MiMo's price band
+whose answers the benchmark rarely cuts off.
+
+{/* AUTO:benchmark */}
+| Pair | Cheap model | Strong model | Items | Strong model passes |
+|---|---|---|---|---|
+| Main | Qwen2.5-Coder-7B-Instruct | gpt-5-chat | 1,598 | 1,044 |
+| Second, full-size | deepseek-v3.1-terminus | gpt-5 | 9,095 | 4,351 |
+
+The quality targets leave out arenahard, whose labels are partial credit, which takes the main pair from 2,348 items to 1,598.
+{/* /AUTO:benchmark */}
 
 - **Items.** Those both models answered, deduplicated, without MMLU-Pro, which
   Semantic Router's classifier trained on.
@@ -241,12 +255,8 @@ answers the benchmark rarely cuts off.
   extra nine needs 10× the tasks: 30 for 90% kept, 300 for 99% and 3,000 for
   99.9%.
 
-{/* AUTO:benchmark */}
-The benchmark has 2,348 items. The quality targets use the 1,598 outside arenahard, whose labels are partial credit. The cheap model is Qwen2.5-Coder-7B-Instruct and the strong model is gpt-5-chat. The second pair, deepseek-v3.1-terminus to gpt-5, has 9,095 items without arenahard and MMLU-Pro, 4,351 of which gpt-5 passes.
-{/* /AUTO:benchmark */}
-
 {/* AUTO:chart-curves */}
-![Saving at 90% kept for each router on both benchmark pairs, 1,598 and 9,095 items, with 90% intervals, filled where the router meets the target, Random in red. A grey line per pair marks the Oracle, which knows which items the cheap model passes and sends only the rest to the strong model. It is the ceiling on saving.](/blog/auto-mode-on-modelplane/results.svg)
+![Saving at 90% kept for each router on both benchmark pairs, 1,598 and 9,095 items, with 90% intervals, filled where the router meets the target, Random in red and the Oracle as a grey line per pair.](/blog/auto-mode-on-modelplane/results.svg)
 
 <details>
 <summary>Cost against quality curves</summary>
@@ -263,7 +273,9 @@ The benchmark has 2,348 items. The quality targets use the 1,598 outside arenaha
 | 99% kept | not reached | karpo 4B, 4%, unresolved | not reached | 1% | 61% | 70% |
 | 99.9% kept | can't resolve | not reached | can't resolve | not reached | 61% | 70% |
 
-On the full-size pair (9,095 items), a checker reads each answer that Semantic Router leaves on the cheap model and sends the request to the strong model when it doubts the answer. The last column tries the cheap model on every request and escalates exactly its failures. It never regresses, so it saves the same at every target.
+At 99% kept, a karpo 4B checker more than doubles Semantic Router's saving, to 5% from 2%. At 90% kept the saving doesn't change, and no router reaches 99.9%.
+
+On the full-size pair (9,095 items), the checker reads each answer that Semantic Router leaves on the cheap model and sends the request to the strong model when it doubts the answer. The last column tries the cheap model on every request and escalates exactly its failures, so it never regresses and saves the same at every target.
 
 | Target | Semantic Router alone | + karpo 4B checker | + OTel-Decision 26B checker | Cheap first, perfect checker |
 |---|---|---|---|---|
@@ -296,10 +308,13 @@ Both checkers are poorly calibrated, with expected calibration error 0.32 for ka
 On the full-size second pair, Semantic Router and dataset only meet the 90%
 target, and the decision models and random are unresolved.
 
-Decision models also get narrow questions, which our
-[last post](/blog/decision-models-on-modelplane) found can beat asking for the
-decision directly. Their baseline is the direct question, asked as a choice, a
-yes/no and a score.
+{/* AUTO:chart-asking */}
+Narrow questions are no cheaper than asking for the decision directly. On the test split, the cost to recover 80% of the quality gap has a 90% interval that overlaps a direct question's for every way of asking, for karpo 4B and for OTel-Decision 26B.
+{/* /AUTO:chart-asking */}
+
+Our [last post](/blog/decision-models-on-modelplane) found narrow questions can
+beat asking for the decision directly, so decision models get the questions
+below as well as the direct question, asked as a choice, a yes/no and a score.
 
 <details>
 <summary>The questions</summary>
@@ -317,10 +332,6 @@ yes/no and a score.
 | `expert_time` | Would a skilled expert need more than ten minutes to do this well? |
 
 </details>
-
-{/* AUTO:chart-asking */}
-No way of asking is clearly better than the direct question. On the test split, every form's 90% interval overlaps a direct question's, for karpo 4B and for OTel-Decision 26B.
-{/* /AUTO:chart-asking */}
 
 ### SWE-bench Verified
 
@@ -387,8 +398,8 @@ Cost per request, the break-even request rate and the added latency: running.
 - **Billing.** Sending auto mode's Opus traffic to `ml-team/opus-sub` bills each
   developer's own Claude subscription, once the gateway's key moves to its own
   [header](https://github.com/modelplaneai/modelplane/issues/596).
-- **Verification.** Past 90%, a regression needs both a routing miss and a check
-  miss. Their rates multiply. Decision models can judge whether a failure is
+- **Verification.** With a checker, a regression happens only when routing
+  misses and the checker also misses. Decision models can judge whether a failure is
   cheap to catch, whether a retry is safe and whether the task succeeded, with
   routing's 95% upper bound as the retry threshold. Live, a Claude Code
   [`SubagentStop` hook](https://code.claude.com/docs/en/hooks) can run the check

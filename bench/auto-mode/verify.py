@@ -77,9 +77,9 @@ def claims():
         check(text in post and ok, f"post says {text!r} ({what})")
 
     check(not re.search(r"bert-ft|fine-tuned modernbert", post, re.I), "the post leaves out bert-ft")
-    says(f"The cheap model is {cheap}", pc[cheap]["cap_share_ours"] < 0.05 and pc[cheap]["open_weights"], "meets the cap and open-weights rules")
-    says(f"the strong model is {strong}", strong == "gpt-5-chat", "the strong stand-in")
-    says(f"The benchmark has {cv['n']:,} items", True, "items after dedup")
+    says(f"| Main | {cheap} | {strong} |", pc[cheap]["cap_share_ours"] < 0.05 and pc[cheap]["open_weights"] and strong == "gpt-5-chat",
+         "the cheap stand-in meets the cap and open-weights rules; the strong stand-in")
+    says(f"takes the main pair from {cv['n']:,} items to", True, "items after dedup")
     big = RES / "second-pair-n9095" / "nines.json"
     if big.exists():
         st = {k: v["targets"]["0.1"].get("status") for k, v in json.loads(big.read_text())["second pair"]["rows"].items()}

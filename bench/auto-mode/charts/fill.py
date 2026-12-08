@@ -134,8 +134,9 @@ def asking(pub):
         direct = [v for f, v in forms.items() if f.startswith("direct")]
         for f, v in forms.items():
             assert any(v["lo"] <= d["hi"] and d["lo"] <= v["hi"] for d in direct), f"{model} {f} separates from the direct question"
-    return ("No way of asking is clearly better than the direct question. On the test split, every form's 90% interval "
-            "overlaps a direct question's, for karpo 4B and for OTel-Decision 26B.")
+    return ("Narrow questions are no cheaper than asking for the decision directly. On the test split, the cost to recover "
+            "80% of the quality gap has a 90% interval that overlaps a direct question's for every way of asking, for "
+            "karpo 4B and for OTel-Decision 26B.")
 
 
 def ladder(pub):
@@ -173,9 +174,16 @@ def checker_table(pub):
     rows = sorted(ch["rows"].items())
     who = lambda r: r["label"].split(" + ")[1].replace(" checker", "")
     head = ["Target", "Semantic Router alone"] + [f"+ {who(r)} checker" for _, r in rows] + ["Cheap first, perfect checker"]
-    out = [f"On the full-size pair ({ch['n']:,} items), a checker reads each answer that Semantic Router leaves on the cheap "
-           "model and sends the request to the strong model when it doubts the answer. The last column tries the cheap model "
-           "on every request and escalates exactly its failures. It never regresses, so it saves the same at every target.", "",
+    kc = ch["rows"]["sr+karpo-4b"]["targets"]
+    assert kc["0.01"]["saving"] > 2 * sr["0.01"]["saving"], "the checker sentence says karpo more than doubles the saving"
+    assert round(kc["0.1"]["saving"], 6) == round(sr["0.1"]["saving"], 6), "the checker sentence says it adds nothing at 90%"
+    assert all(r["targets"]["0.001"]["status"] == "not reached" for _, r in rows), "the checker sentence says no router reaches 99.9%"
+    out = [f"At 99% kept, a karpo 4B checker more than doubles Semantic Router's saving, to {kc['0.01']['saving']:.0%} from "
+           f"{sr['0.01']['saving']:.0%}. At 90% kept the saving doesn't change, and no router reaches 99.9%.", "",
+           f"On the full-size pair ({ch['n']:,} items), the checker reads each answer that Semantic Router leaves on the "
+           "cheap model and sends the request to the strong model when it doubts the answer. The last column tries the cheap "
+           "model on every request and escalates exactly its failures, so it never regresses and saves the same at every "
+           "target.", "",
            "| " + " | ".join(head) + " |", "|" + "---|" * len(head)]
     for t, label in (("0.1", "90% kept"), ("0.01", "99% kept"), ("0.001", "99.9% kept")):
         out.append("| " + " | ".join([label, cell(sr[t])] + [cell(r["targets"][t]) for _, r in rows]
@@ -191,10 +199,12 @@ def checker_table(pub):
 def benchmark(pub):
     m, nn = pub["meta"], pub["nines"]
     f, s2 = nn["frozen pair"], (pub.get("nines_scaled") or nn)["second pair"]  # the full-size second pair when there is one
-    return (f"The benchmark has {m['n']:,} items. The quality targets use the {f['n']:,} outside {', '.join(f['excluded'])}, "
-            f"whose labels are partial credit. The cheap model is {m['cheap']} and the strong model is {m['strong']}. "
-            f"The second pair, {s2['pair']['cheap']} to {s2['pair']['strong']}, has {s2['n']:,} items without "
-            f"{', '.join(s2['excluded'])} and MMLU-Pro, {s2['n_strong_pass']:,} of which {s2['pair']['strong']} passes.")
+    return "\n".join([
+        "| Pair | Cheap model | Strong model | Items | Strong model passes |", "|---|---|---|---|---|",
+        f"| Main | {m['cheap']} | {m['strong']} | {f['n']:,} | {f['n_strong_pass']:,} |",
+        f"| Second, full-size | {s2['pair']['cheap']} | {s2['pair']['strong']} | {s2['n']:,} | {s2['n_strong_pass']:,} |",
+        "", f"The quality targets leave out {', '.join(f['excluded'])}, whose labels are partial credit, which takes the main "
+            f"pair from {m['n']:,} items to {f['n']:,}."])
 
 
 def image(name, alt):
@@ -236,7 +246,7 @@ def main():
     t = pathlib.Path(a.post).read_text()
     if pub.get("nines"):
         t = fill(t, "benchmark", benchmark(pub))
-        t = fill(t, "chart-curves", image("results", "Saving at 90% kept for each router on both benchmark pairs, 1,598 and 9,095 items, with 90% intervals, filled where the router meets the target, Random in red. A grey line per pair marks the Oracle, which knows which items the cheap model passes and sends only the rest to the strong model. It is the ceiling on saving.")
+        t = fill(t, "chart-curves", image("results", "Saving at 90% kept for each router on both benchmark pairs, 1,598 and 9,095 items, with 90% intervals, filled where the router meets the target, Random in red and the Oracle as a grey line per pair.")
                  + "\n\n<details>\n<summary>Cost against quality curves</summary>\n\n"
                  + image("pareto", "Share of the strong model's passes kept, on a log scale, against cost for karpo 4B and Semantic Router with 90% bootstrap bands, and Random. Dots mark each line's point at 90% kept. Diamonds mark the reference points.")
                  + "\n\n</details>")
