@@ -46,11 +46,11 @@
   <text x="116" y="428" class="sub" text-anchor="middle">predicted TTFT, ITL</text>
   <path d="M186,414 L198,414" fill="none" stroke="#B0AFCC" stroke-width="2" marker-end="url(#a-grey)"/>
   <rect x="200" y="384" width="140" height="60" rx="10" fill="#0A2A40" stroke="#2C5067" stroke-width="1.2"/>
-  <text x="270" y="409" class="title2" text-anchor="middle">Score</text>
+  <text x="270" y="409" class="title2" text-anchor="middle">Ask</text>
   <text x="270" y="428" class="sub" text-anchor="middle">decision model</text>
   <path d="M340,414 L352,414" fill="none" stroke="#B0AFCC" stroke-width="2" marker-end="url(#a-grey)"/>
   <rect x="354" y="384" width="140" height="60" rx="10" fill="#0A2A40" stroke="#2C5067" stroke-width="1.2"/>
-  <text x="424" y="409" class="title2" text-anchor="middle">Pick</text>
+  <text x="424" y="409" class="title2" text-anchor="middle">Score &amp; pick</text>
   <text x="424" y="428" class="sub" text-anchor="middle">fits maxLoss</text>
   <circle cx="200" cy="372" r="10" fill="#FFFFFF"/>
   <text x="200" y="376.5" class="step" text-anchor="middle">2</text>
