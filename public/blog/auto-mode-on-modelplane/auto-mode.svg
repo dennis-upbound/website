@@ -55,8 +55,8 @@
 
   <rect x="725" y="490" width="270" height="96" rx="12" fill="#183D54" stroke="#F3807B" stroke-width="2"/>
   <text x="860" y="520" class="title" text-anchor="middle">Claude Opus 5.5</text>
-  <text x="860" y="542" class="sub" text-anchor="middle">strong · on the caller's subscription</text>
-  <text x="860" y="568" class="res" text-anchor="middle">ModelEndpoint, no stored key</text>
+  <text x="860" y="542" class="sub" text-anchor="middle">frontier · Anthropic's API</text>
+  <text x="860" y="568" class="res" text-anchor="middle">ModelEndpoint</text>
 
   <!-- External -->
   <rect x="1070" y="250" width="150" height="96" rx="12" fill="#183D54" stroke="#9A5EFC" stroke-width="2"/>
@@ -85,7 +85,7 @@
   <!-- 3: model set -->
   <line x1="455" y1="240" x2="455" y2="436" stroke="#B0AFCC" stroke-width="2" marker-end="url(#a-grey)"/>
   <rect x="462" y="371" width="140" height="24" rx="12" fill="#0A2A40" stroke="#B0AFCC" stroke-width="1"/>
-  <text x="532" y="387.5" class="mono" fill="#ffffff" text-anchor="middle">mimo | opus-sub</text>
+  <text x="532" y="387.5" class="mono" fill="#ffffff" text-anchor="middle">mimo | opus</text>
 
   <!-- 4: forward -->
   <path d="M590,465 L640,465 Q650,465 650,455 L650,428 Q650,418 660,418 L721,418" fill="none" stroke="#35D0BA" stroke-width="2" marker-end="url(#a-green)"/>

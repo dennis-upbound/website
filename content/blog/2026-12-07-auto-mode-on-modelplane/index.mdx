@@ -1,5 +1,5 @@
 ---
-title: "How We Built Auto Mode on Modelplane"
+title: "Building Auto Mode on Modelplane"
 description: "A decision model picks MiMo or Claude Opus for each subagent, and we benchmarked the routers."
 date: "2026-12-07"
 authors:
@@ -22,17 +22,18 @@ model when it's good enough and a frontier one when it isn't, as
 [OpenRouter](https://openrouter.ai/blog/announcements/model-router-benchmarks/),
 [Cloudflare](https://blog.cloudflare.com/auto-router/) and
 [LiteLLM](https://docs.litellm.ai/blog/auto-router-cost-quality-benchmark) do.
-We built one for Modelplane and benchmarked routers for it, aiming to keep 90%
-of the tasks Opus solves.
+We built one for Modelplane and benchmarked routers for it. The target is 90%
+kept: auto mode still gets right 90% of the tasks Opus solves alone.
 
 {/* AUTO:headline */}
 
-Keeping 90% of the tasks the frontier model solves, our best routers get a little
-over half of the possible saving. Random routing gets about a fifth. Off-the-shelf
-decision models do no better than a trained classifier, and training our own
-or stacking them adds only a little, so about a third of the saving is still out
-of reach. To keep 99%, checking the cheap model's answer more than doubles the
-saving, to 5%. SWE-bench Verified results are still coming in.
+On a stand-in benchmark of bare questions, not agent tasks, our best routers get
+a little over half of the possible saving at 90% kept. Random routing gets about
+a fifth. Off-the-shelf decision models do no better than a trained classifier, a
+small model trained on our outcomes didn't beat random, and stacking adds only a
+little, so about a third of the saving is still unclaimed. To keep 99%,
+checking the cheap model's answer raises the saving from 2% to 5%. SWE-bench
+Verified results are still coming in.
 
 {/* /AUTO:headline */}
 
@@ -54,17 +55,16 @@ Code sessions call both through its
 |---|---|---|
 | `ml-team/mimo` | [MiMo-V2.6-Flash](https://huggingface.co/XiaomiMiMo/MiMo-V2.6-Flash-MOPD), a [ModelDeployment](https://docs.modelplane.ai/models/model-deployment/) | 2 RTX PRO 6000 |
 | `ml-team/opus` | Claude Opus 5.5, a [ModelEndpoint](https://docs.modelplane.ai/models/model-endpoint/) at Anthropic's API | Anthropic |
-| `ml-team/opus-sub` | The same model through a ModelEndpoint with no stored key, so each caller's own Claude login passes through | Anthropic |
 
-Auto mode rewrites `auto` to `ml-team/mimo` or an Opus service before routing.
+Auto mode rewrites `auto` to `ml-team/mimo` or `ml-team/opus` before routing.
 It belongs in the
 [fleet gateway](https://docs.modelplane.ai/platform/inference-gateway/) as an
 [Envoy external processor](https://www.envoyproxy.io/docs/envoy/latest/configuration/http/http_filters/ext_proc_filter),
 like vLLM Semantic Router. For now it's a
 [small proxy](https://github.com/modelplaneai/website/tree/main/bench/auto-mode/proxy).
 
-Planned: auto mode doesn't rely on the harness honouring a model setting. When
-a caller opts in with a header, the gateway treats any request it recognizes as
+Auto mode doesn't rely on the harness honouring a model setting. When a caller
+opts in with a header, the gateway treats any request it recognizes as
 a subagent, a conversation without the Task tool inside a session, as `auto`,
 whatever model it names.
 
@@ -75,14 +75,14 @@ prompt and a smaller tool set, so it gets its own pin, model and prompt cache. R
 because the decision model runs in vLLM's
 [batch invariance](https://docs.vllm.ai/en/stable/features/batch_invariance/)
 mode: 200 SWE-bench Verified tasks got the same answers scored alone and 32 at
-a time, shuffled. An optional shared pin store covers a fallback on one replica.
+a time, shuffled.
 
 ### Ask a decision model
 
 The router sends the first user message, trimmed to its first 2,000 and last
 6,000 tokens, to a [decision model](/blog/decision-models-on-modelplane), here
 [OTel-2.0-Decision-26B](https://huggingface.co/farbodtavakkoli/OTel-2.0-Decision-26B-A4B-4bit)
-(OTel-Decision), asking whether it needs a frontier model or a small, fast one.
+(OTel-Decision, unrelated to OpenTelemetry), asking whether it needs a frontier model or a small, fast one.
 If `frontier` gets 0.5 or more, the router picks Opus.
 
 <details>
@@ -108,8 +108,7 @@ If `frontier` gets 0.5 or more, the router picks Opus.
 
 </details>
 
-Planned: one [ModelService](https://docs.modelplane.ai/models/model-service/),
-`ml-team/decision`, serves every decision model. It holds the primary, a
+One ModelService, `ml-team/decision`, serves every decision model. It holds the primary, a
 failover tier by ModelService priority and candidates at a small ModelService
 weight. Each model's adapter returns a yes/no probability per question, and the
 router uses the threshold of the model that answered. New decision models start
@@ -193,27 +192,37 @@ The same runs with a router fitted on outcomes: running.
 
 ### Pick a model
 
-Routing has three layers, so each can change alone.
+Routing splits into layers that change independently.
 
 - **Estimators.** The decision models, behind one contract and listed in a
   [registry](https://github.com/modelplaneai/website/tree/main/bench/auto-mode/decision_models.yaml).
   A new decision model changes estimates only.
-- **Calibrator.** Planned: the stack plus history turns their answers into a
-  chance of success for each candidate model.
-- **Policy.** Planned: the router picks the candidate with the lowest expected
-  cost, which is price, plus a latency weight, plus a failure weight times the
-  cost of a failure. "Keep 90%" is one setting of it, and a new policy needs no
-  retraining.
+- **Calibrator.** The stack plus history turns their answers into a chance of
+  success for each candidate model.
+- **Policy.** The router picks the candidate with the lowest expected cost. A
+  new policy doesn't need retraining.
 
 ```yaml
-# policies.yaml (planned)
-human:
-  latency_weight: high
-  failure_weight: high     # conservative: the person is the checker
-long-horizon:
-  latency_weight: low
-  failure_weight: lower    # checkpoints catch misses
+# Routing policies for automode/policy.py. Adding one is one entry here.
+#
+# expected cost = price + latency_usd_per_s * latency_s
+#               + (failure_usd + failure_gap_multiple * price gap) * (1 - p_pass)
+
+# Today's router: frontier when P(frontier needed) >= the fitted rule's threshold.
+keep:
+  threshold: rule
+
+# Example weights, not tuned. They price a developer's minute at $1.50 ($90 an hour).
+human:                  # the person is the checker and is waiting on every answer
+  latency_usd_per_s: 0.025
+  failure_usd: 3.00     # about 2 minutes to notice a bad answer and redo it
+
+long-horizon:           # nobody waits; checkpoints catch most misses
+  latency_usd_per_s: 0.0
+  failure_usd: 0.50
 ```
+
+Today's keep-90% router is the `keep` policy exactly, and a test checks that.
 
 ### When it gets it wrong
 
@@ -231,39 +240,37 @@ of Opus's failures.
 The costly miss is a slow one, such as a MiMo subagent stalling for 30 minutes
 on work Opus finishes in 2.
 
-- **Stuck guard.** Planned: each MiMo-pinned conversation gets a budget of wall
+- **Stuck guard.** Each MiMo-pinned conversation gets a budget of wall
   time, turns and error streaks, set from Opus's p90 on the same work. On
   overrun the next request goes to Opus, and the conversation continues in
   place.
-- **Sticky escalation.** Planned: once a conversation escalates, through the
+- **Sticky escalation.** Once a conversation escalates, through the
   guard, a failed check or a user's redo, it stays on Opus for the rest of the
   session.
-- **Quality error budget.** Planned: escalations, redos and failed checks count
+- **Quality error budget.** Escalations, redos and failed checks count
   against a budget per tenant. Over budget, the router tightens its threshold,
   and each event becomes a training label.
 
-Planned: an opt-in header or a harness setting chooses the defaults for each
-kind of session.
+An opt-in header or a harness setting picks the policy for each kind of
+session.
 
-- **Human-driven.** The person is the checker. The threshold is conservative,
-  every answer shows `via`, and redo on Opus is one step.
-- **Long-horizon.** Nobody is watching. The planner stays on Opus, leaf work is
-  routed harder, and checks run at checkpoints.
+- **Human-driven.** A conservative threshold, `via` on every answer, and redo on
+  Opus in one step.
+- **Long-horizon.** The planner stays on Opus, leaf work is routed harder, and
+  checks run at checkpoints.
 
 ## Setting a quality target
 
 The operator sets a quality target and the router meets it as cheaply as it
 can. The regression rate is the share of tasks Opus solves that auto mode gets
-wrong, so keeping 90% means auto mode breaks under 1 in 10 of them. We report net pass rate
+wrong. We report net pass rate
 only alongside, since tasks only MiMo solves would cancel out broken ones.
 
 Each router is fitted on requests where we know how both models did.
 
 - **Rank.** Requests are ranked by predicted regression risk per extra dollar:
   the chance the cheap model fails where the frontier one passes, over the frontier
-  model's extra cost. Ranking by risk alone came close to random on cost,
-  because the frontier model writes its longest answers where the cheap one
-  fails.
+  model's extra cost.
 - **Threshold.** The cheapest whose 95% upper bound on regression rate, on
   validation data, meets the target
   ([routing with safety guarantees](https://arxiv.org/abs/2603.14623)).
@@ -274,7 +281,7 @@ Each router is fitted on requests where we know how both models did.
 | Embedding | [BGE](https://huggingface.co/BAAI/bge-small-en-v1.5) | A frozen embedding of the request | CPU |
 | Classifier | [Semantic Router](https://github.com/vllm-project/semantic-router) | Its ModernBERT category and embedding | CPU |
 | Baseline | Dataset only | Which dataset the request came from | CPU |
-| Decision model | karpo 4B, OTel-Decision 26B | Answer probabilities for our questions | One GPU |
+| Decision model | karpo 4B, OTel-Decision 26B | Answer probabilities for nine narrow questions (nine-question) or one direct question | One GPU |
 | Trained | karpo 4B probe, Qwen3-0.6B | A probe on karpo 4B's vectors, or a small model trained on the outcomes | One GPU |
 
 {/* AUTO:nemotron: if NVIDIA's Nemotron decision models are benchmarked, add them to the Decision model row above and to the results. Nothing visible until then. */}
@@ -289,13 +296,17 @@ regression rate's 95% upper bound on `/metrics`.
 
 ## Results
 
+We changed the model pair and the scoring after seeing test results, and the
+[preregistration](https://github.com/modelplaneai/website/tree/main/bench/auto-mode)
+records each change. Costs are list prices, with MiMo's stand-in at OpenRouter's
+price, not our GPU cost, and leave out cache reads and router and checker GPUs.
+
 ### LLMRouterBench
 
 [LLMRouterBench](https://arxiv.org/abs/2601.07206) records how 33 models did on
 over 400,000 items from 21
 [datasets](https://github.com/ynulihao/LLMRouterBench). It lacks MiMo and Opus,
-so the pairs below stand in, priced as MiMo on OpenRouter and Opus at list. The
-main pair's cheap model is the best-scoring open model in MiMo's price band
+so the pairs below stand in. The main pair's cheap model is the best-scoring open model in MiMo's price band
 whose answers the benchmark rarely cuts off.
 
 {/* AUTO:benchmark */}
@@ -311,11 +322,11 @@ The quality targets leave out arenahard, whose labels are partial credit, which 
   Semantic Router's classifier trained on.
 - **Intervals.** Nested cross-validation, with 90% bootstrap intervals
   resampled within each dataset.
-- **GPU router cost.** Measured throughput at 50% GPU load.
 - **Dataset-only baseline.** Datasets differ a lot in how often the cheap model
   fails, and agent traffic has no such label.
 - **Verdicts.** A router meets the target when the 90% interval on its held-out
-  regression rate stays under it, and is unresolved when it crosses. Not
+  regression rate stays under it. It's unresolved when the interval straddles
+  the target, so the data can't say either way. Not
   reached means only always frontier met the target on validation, in every fold.
 - **Sample size.** With no breaks in n tasks the frontier model solves, the 95%
   upper bound on regression rate is about
@@ -392,9 +403,9 @@ the stacks and random are unresolved.
 Narrow questions are no cheaper than asking for the decision directly. On the test split, the cost to recover 80% of the quality gap has a 90% interval that overlaps a direct question's for every way of asking, for karpo 4B and for OTel-Decision 26B.
 {/* /AUTO:chart-asking */}
 
-Our [last post](/blog/decision-models-on-modelplane) found narrow questions can
-beat asking for the decision directly, so decision models get the questions
-below as well as the direct question, asked as a choice, a yes/no and a score.
+The narrow questions come from our
+[last post](/blog/decision-models-on-modelplane), where they beat asking
+directly.
 
 <details>
 <summary>The questions</summary>
@@ -417,13 +428,13 @@ below as well as the direct question, asked as a choice, a yes/no and a score.
 
 We run Claude Code on [SWE-bench Verified](https://www.swebench.com/) tasks as
 [Inspect](https://inspect.aisi.org.uk/) evals, with the main conversation on
-Opus.
+Opus through Claude Code.
 
 - **Arms.** Subagents on Opus, on MiMo, or on `model: auto` at two thresholds,
   aiming at about 30% and 50% of subagents on Opus.
-- **Runs.** 50 tasks per arm, three times each, graded by each task's tests.
-- **Noise floor.** The share of tasks Opus passes in one run and fails in
-  another is a floor under any measured regression rate.
+- **Runs.** 60 tasks run twice, 120 runs per arm, graded by each task's tests.
+- **Noise floor.** The share of tasks Opus passes in one run and fails in the
+  other is a floor under any measured regression rate.
 
 {/* AUTO:table-e2e */}
 
@@ -434,8 +445,8 @@ Running.
 ### Our agent traffic
 
 We reran gradable subagent tasks from our agents in fresh worktrees, three times
-on MiMo and once on Opus. We test routers on kinds of task they weren't fitted
-on, and nobody opens the test set until the router is frozen.
+on MiMo and once on Opus. Each router is tested only on kinds of task it wasn't
+fitted on.
 
 {/* AUTO:chart-agent */}
 
@@ -462,11 +473,9 @@ Cost per request, the break-even request rate and the added latency: running.
 
 - **Subagents first.** Sessions set
   [`CLAUDE_CODE_SUBAGENT_MODEL=auto`](https://code.claude.com/docs/en/model-config)
-  so [subagents](https://code.claude.com/docs/en/sub-agents) route and the main
-  conversation stays on Opus.
-- **Subagent type.** In prompts you control, ask for general-purpose subagents,
-  which honour the setting. Claude Code's built-in Explore subagent sends the
-  main conversation's model.
+  so general-purpose [subagents](https://code.claude.com/docs/en/sub-agents)
+  route and the main conversation stays on Opus. Claude Code's built-in Explore
+  subagent ignores it, so name the subagent type in prompts you control.
 - **Check `via`.** Each response records its model in `via`. Check that
   the cheap model served subagents before trusting savings.
 - **Pinning.** Switching models mid-conversation discards the prompt cache, and
@@ -474,14 +483,11 @@ Cost per request, the break-even request rate and the added latency: running.
   twentieth of the fresh price ($0.20 against $4 per million tokens). So auto
   mode suits short subagents more than long sessions. Keeping a conversation on
   the replica with its cache needs
-  [session affinity](https://github.com/modelplaneai/modelplane/issues/693),
-  planned in Modelplane.
+  [session affinity](https://github.com/modelplaneai/modelplane/issues/693) in
+  Modelplane.
 - **Fallbacks.** A conversation too long for MiMo goes to Opus, even midway. So
   does one the router doesn't answer in 5 seconds, up to an hourly Opus spend
   cap per proxy replica, then MiMo.
-- **Billing.** Sending auto mode's Opus traffic to `ml-team/opus-sub` bills each
-  developer's own Claude subscription, after the planned move of the gateway's
-  key to its own [header](https://github.com/modelplaneai/modelplane/issues/596).
 - **Verification.** With a checker, a regression happens only when routing
   misses and the checker also misses. A Claude Code
   [`SubagentStop` hook](https://code.claude.com/docs/en/hooks) can run the check
@@ -494,10 +500,6 @@ Cost per request, the break-even request rate and the added latency: running.
 
 ## Caveats
 
-- **Exploratory benchmark.** We changed the model pair and the scoring after
-  seeing test results. The
-  [preregistration](https://github.com/modelplaneai/website/tree/main/bench/auto-mode)
-  records each change.
 - **Leakage.** The decision models' training data is unpublished and may
   include these datasets.
 - **Stand-in pair.** The benchmark has bare requests, not subagent tasks. Its
@@ -508,12 +510,18 @@ Cost per request, the break-even request rate and the added latency: running.
 - **One pair.** Each router learns one model pair, so swapping a model means
   refitting.
 
-## What's next
+## Not built yet
 
-The router moves into the fleet gateway once the gateway can route decision
-models, and the fallback cap becomes an
-[Agent Router](https://theagentrouter.ai/) quota. Then we refit the router on
-our own traffic and the Opus reruns, and add cache reads to its cost estimate.
+- Gateway-side subagent detection, opt-in by header.
+- The `ml-team/decision` ModelService, its adapters, shadow and canary.
+- The calibrator, and wiring the policy into the router: it's built and tested
+  offline only.
+- The stuck guard, sticky escalation and the quality error budget.
+- Picking the policy by header or harness setting.
+- Session affinity in Modelplane.
+- The router in the fleet gateway, once the gateway can route decision models,
+  with the fallback cap as an [Agent Router](https://theagentrouter.ai/) quota.
+- Refitting the router on our own traffic and the Opus reruns.
 
 ## Related work
 
@@ -521,12 +529,12 @@ our own traffic and the Opus reruns, and add cache reads to its cost estimate.
   preference data.
 - vLLM Semantic Router
   ([blog](https://vllm.ai/blog/2025-09-11-semantic-router),
-  [paper](https://arxiv.org/abs/2510.08731)) routes by ModernBERT category.
+  [paper](https://arxiv.org/abs/2510.08731)), the classifier above.
 - [Arch-Router](https://arxiv.org/abs/2506.16655) maps requests to
   operator-written policies.
 - NVIDIA's
   [LLM Router blueprint](https://developer.nvidia.com/blog/deploying-the-nvidia-ai-blueprint-for-cost-efficient-llm-routing/)
-  classified tasks and complexity, and now lives in NeMo Switchyard.
+  classified tasks and complexity, and is now part of NeMo Switchyard.
 - [RouterArena](https://arxiv.org/abs/2510.00202),
   [RouterBench](https://arxiv.org/abs/2403.12031) and LLMRouterBench compare
   routers on shared data.
