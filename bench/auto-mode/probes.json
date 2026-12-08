@@ -1,0 +1,10 @@
+{
+  "files": {
+    "features/karpo-4b-probe.jsonl.gz": {
+      "uri": "s3://modelplane-auto-mode-bench-5a0f23/probes/v1/karpo-4b-probe.jsonl.gz",
+      "version_id": "AtPqCJvRyLg4U05.fyhjSumuI6CKRmxW",
+      "sha256": "208bf605f4e55fd648d8e47ce37071d80c003108c1ad4dc01016eceed9c6a2d1",
+      "size": 14419501
+    }
+  }
+}

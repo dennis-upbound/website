@@ -11,7 +11,8 @@ It lives here while the post is in draft.
   `cpu_features.py` (prompt features, BGE, Semantic Router, bert-ft), with
   `config.yaml`, `splits.jsonl` (ids and prompt hashes), `data/` (labels, token
   counts and prompts from LLMRouterBench), `features/` (every router's stored
-  outputs, the karpo probe vectors and the trained Qwen3-0.6B's per-fold logits)
+  outputs and the trained Qwen3-0.6B's per-fold logits, plus the karpo probe
+  vectors that `make probes` fetches from S3, pinned in `probes.json`)
   and `checker/` (each checker's P(correct) on the cheap model's answers). `results/` holds their outputs; `PAIR.md` and
   `PREREGISTRATION.md` record the pair and every change. `make verify` reruns
   them, checks byte-identical outputs and checks the post's numbers.

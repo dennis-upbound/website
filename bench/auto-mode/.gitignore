@@ -1,1 +1,4 @@
 __pycache__/
+# fetched from S3 by fetch_probes.py (pinned in probes.json)
+.cache/
+features/karpo-4b-probe.jsonl.gz
