@@ -96,8 +96,8 @@ headless:                     # CI, batch, long-horizon agents: nobody is waitin
   maxLoss: 0.10
 ```
 
-`maxLoss` is a 95% upper bound on the share of frontier-solved tasks auto mode
-fails. The platform certifies each policy, and tenants can't loosen it.
+`maxLoss` is a 95% upper bound on the share of all tasks the frontier model
+solves and auto mode fails, net of the frontier model's own run-to-run noise. The platform certifies each policy, and tenants can't loosen it.
 `headless` is billed at a discount, so work nobody waits on costs less when
 it says so.
 
