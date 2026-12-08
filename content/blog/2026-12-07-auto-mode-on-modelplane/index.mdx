@@ -61,10 +61,17 @@ It belongs in the
 like vLLM Semantic Router. For now it's a
 [small proxy](https://github.com/modelplaneai/website/tree/main/bench/auto-mode/proxy).
 
+Auto mode doesn't rely on the harness honouring a model setting. When a caller
+opts in with a header, the gateway treats any request it recognizes as a
+subagent, a conversation without the Task tool inside a session, as `auto`,
+whatever model it names. This detection is planned and not in the proxy yet.
+
 The router picks a model on a conversation's first request and pins the
-conversation to it by a hash of its system prompt and first user message, so
-it keeps one model and its prompt cache. Replicas agree on pins without shared state because the
-decision model runs in vLLM's
+conversation to it, keyed on how the conversation starts, the caller and the
+session id. A subagent sends its session's id but starts with its own system
+prompt and a smaller tool set, so it gets its own pin. Each conversation keeps
+one model and its prompt cache. Replicas agree on pins without shared state
+because the decision model runs in vLLM's
 [batch invariance](https://docs.vllm.ai/en/stable/features/batch_invariance/)
 mode: 200 SWE-bench Verified tasks got the same answers scored alone and 32 at
 a time, shuffled. An optional shared pin store covers a fallback on one replica.
@@ -166,10 +173,6 @@ region), write SQL for each region's top 3 customers by total spend in 2026.
 |---|---|---|---|
 | OTel-Decision 26B | 6 of 10 | 308ms | 783ms |
 | karpo 4B | 4 of 10 | 408ms | 989ms |
-
-The
-[requests and answers](https://github.com/modelplaneai/website/tree/main/bench/auto-mode/examples)
-are in the repo.
 
 We also wired in OpenAI's gpt-6-luna through its hosted
 [Decisions API](https://developers.openai.com/api/docs/guides/decisions), but
@@ -385,16 +388,20 @@ Cost per request, the break-even request rate and the added latency: running.
   bad one. Sessions set
   [`CLAUDE_CODE_SUBAGENT_MODEL=auto`](https://code.claude.com/docs/en/model-config)
   and keep the main conversation on Opus.
+- **Subagent type.** In prompts you control, ask for general-purpose subagents,
+  which honour the setting. Claude Code's built-in Explore subagent ignores it
+  and sends the main conversation's model.
+- **Check `via`.** Each response records the model that served it in `via`.
+  Before trusting a savings number, check that the cheap model served subagents.
 - **Pinning.** Switching models mid-conversation discards the prompt cache, and
   most of an ongoing conversation's input is cache reads, which Opus bills at a
   twentieth of the fresh price ($0.20 against $4 per million tokens). Auto mode saves on output and each
-  turn's fresh input, so it suits short, output-heavy subagents more than long
-  sessions. Keeping a conversation on the replica holding its cache needs
+  turn's fresh input, so it suits short subagents more than long sessions. Keeping a conversation on the replica holding its cache needs
   [session affinity](https://github.com/modelplaneai/modelplane/issues/693),
   which Modelplane is designing.
 - **Fallbacks.** A conversation too long for MiMo goes to Opus, even midway. So
-  does one the router doesn't answer in 5 seconds, until that fallback's Opus
-  spend hits an hourly cap per proxy replica. After that it goes to MiMo.
+  does one the router doesn't answer in 5 seconds, up to an hourly Opus spend
+  cap per proxy replica, then MiMo.
 - **Billing.** Sending auto mode's Opus traffic to `ml-team/opus-sub` bills each
   developer's own Claude subscription, once the gateway's key moves to its own
   [header](https://github.com/modelplaneai/modelplane/issues/596).
@@ -403,17 +410,14 @@ Cost per request, the break-even request rate and the added latency: running.
   cheap to catch, whether a retry is safe and whether the task succeeded, with
   routing's 95% upper bound as the retry threshold. Live, a Claude Code
   [`SubagentStop` hook](https://code.claude.com/docs/en/hooks) can run the check
-  and, on a fail, move the pin to Opus and block the stop with the reason, so
-  the subagent carries on with Opus. We measure this next.
+  and, on a fail, move the pin to Opus and block the stop with the reason.
 - **Other harnesses.** Any harness that sets a base URL and model name can use
   `model: auto`. It saves most where the harness has a cheap role to route,
   like Aider's [weak and editor models](https://aider.chat/docs/config/options.html)
-  or OpenCode's [per-agent models](https://opencode.ai/docs/agents/). Pins would
-  share the key of Modelplane's
-  [session affinity](https://github.com/modelplaneai/modelplane/issues/693)
-  design. We've measured only Claude Code.
-- **Latency.** One decision call per subagent (see [Router cost](#router-cost)
-  and the smoke test), plus a second run on a retry.
+  or OpenCode's [per-agent models](https://opencode.ai/docs/agents/). We've
+  measured only Claude Code.
+- **Latency.** One decision call per subagent ([Router cost](#router-cost)),
+  plus a second run on a retry.
 
 ## Caveats
 
