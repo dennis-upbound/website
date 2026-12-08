@@ -10,6 +10,8 @@ Dataset only,Qwen2.5-Coder-7B-Instruct to gpt-5-chat,1598,0.196202,0.070887,0.26
 Random,Qwen2.5-Coder-7B-Instruct to gpt-5-chat,1598,0.116724,0.055195,0.182691,0.071839,unresolved
 Oracle,Qwen2.5-Coder-7B-Instruct to gpt-5-chat,1598,0.608828,,,0.0,reference
 karpo 4B,deepseek-v3.1-terminus to gpt-5,9095,0.375668,0.302992,0.449188,0.08274,unresolved
+"karpo 4B, probe",deepseek-v3.1-terminus to gpt-5,9095,0.364781,0.286506,0.41964,0.080211,unresolved
+"Qwen3-0.6B, trained on outcomes",deepseek-v3.1-terminus to gpt-5,9095,0.257743,0.207383,0.273876,0.085038,unresolved
 OTel-Decision 26B,deepseek-v3.1-terminus to gpt-5,9095,0.420183,0.357142,0.480625,0.079522,unresolved
 Semantic Router,deepseek-v3.1-terminus to gpt-5,9095,0.419587,0.353787,0.47274,0.081361,ok
 BGE embedding,deepseek-v3.1-terminus to gpt-5,9095,0.40426,0.323876,0.451173,0.087336,unresolved

@@ -62,73 +62,83 @@ L 281.657555 142.405714
 " clip-path="url(#pdacf3e50ee)" style="fill: none; stroke: #8b8aae; stroke-width: 1.4; stroke-linecap: square"/>
    </g>
    <g id="line2d_6">
+    <path d="M 266.214004 155.721758 
+L 324.87817 155.721758 
+" clip-path="url(#pdacf3e50ee)" style="fill: none; stroke: #8b8aae; stroke-width: 1.4; stroke-linecap: square"/>
+   </g>
+   <g id="line2d_7">
     <path d="M 182.611377 181.570549 
 L 233.153666 181.570549 
 " clip-path="url(#pdacf3e50ee)" style="fill: none; stroke: #8b8aae; stroke-width: 1.4; stroke-linecap: square"/>
    </g>
-   <g id="line2d_7">
+   <g id="line2d_8">
+    <path d="M 231.349245 194.886593 
+L 260.648721 194.886593 
+" clip-path="url(#pdacf3e50ee)" style="fill: none; stroke: #8b8aae; stroke-width: 1.4; stroke-linecap: square"/>
+   </g>
+   <g id="line2d_9">
     <path d="M 222.452724 220.735385 
 L 307.327478 220.735385 
 " clip-path="url(#pdacf3e50ee)" style="fill: none; stroke: #8b8aae; stroke-width: 1.4; stroke-linecap: square"/>
    </g>
-   <g id="line2d_8">
+   <g id="line2d_10">
     <path d="M 297.339051 234.051429 
 L 351.7506 234.051429 
 " clip-path="url(#pdacf3e50ee)" style="fill: none; stroke: #8b8aae; stroke-width: 1.4; stroke-linecap: square"/>
    </g>
-   <g id="line2d_9">
+   <g id="line2d_11">
     <path d="M 196.5074 259.90022 
 L 284.059043 259.90022 
 " clip-path="url(#pdacf3e50ee)" style="fill: none; stroke: #8b8aae; stroke-width: 1.4; stroke-linecap: square"/>
    </g>
-   <g id="line2d_10">
+   <g id="line2d_12">
     <path d="M 295.860704 273.216264 
 L 348.276154 273.216264 
 " clip-path="url(#pdacf3e50ee)" style="fill: none; stroke: #8b8aae; stroke-width: 1.4; stroke-linecap: square"/>
    </g>
-   <g id="line2d_11">
+   <g id="line2d_13">
     <path d="M 200.295141 299.065055 
 L 282.466129 299.065055 
 " clip-path="url(#pdacf3e50ee)" style="fill: none; stroke: #8b8aae; stroke-width: 1.4; stroke-linecap: square"/>
    </g>
-   <g id="line2d_12">
+   <g id="line2d_14">
     <path d="M 282.680721 312.381099 
 L 338.772871 312.381099 
 " clip-path="url(#pdacf3e50ee)" style="fill: none; stroke: #8b8aae; stroke-width: 1.4; stroke-linecap: square"/>
    </g>
-   <g id="line2d_13">
+   <g id="line2d_15">
     <path d="M 194.789344 338.22989 
 L 273.870124 338.22989 
 " clip-path="url(#pdacf3e50ee)" style="fill: none; stroke: #8b8aae; stroke-width: 1.4; stroke-linecap: square"/>
    </g>
-   <g id="line2d_14">
+   <g id="line2d_16">
     <path d="M 261.666158 351.545934 
 L 326.632798 351.545934 
 " clip-path="url(#pdacf3e50ee)" style="fill: none; stroke: #8b8aae; stroke-width: 1.4; stroke-linecap: square"/>
    </g>
-   <g id="line2d_15">
+   <g id="line2d_17">
     <path d="M 171.203648 377.394725 
 L 255.534212 377.394725 
 " clip-path="url(#pdacf3e50ee)" style="fill: none; stroke: #8b8aae; stroke-width: 1.4; stroke-linecap: square"/>
    </g>
-   <g id="line2d_16">
+   <g id="line2d_18">
     <path d="M 248.398929 390.710769 
 L 303.954379 390.710769 
 " clip-path="url(#pdacf3e50ee)" style="fill: none; stroke: #8b8aae; stroke-width: 1.4; stroke-linecap: square"/>
    </g>
-   <g id="line2d_17">
+   <g id="line2d_19">
     <path d="M 164.289125 416.55956 
 L 220.468962 416.55956 
 " clip-path="url(#pdacf3e50ee)" style="fill: none; stroke: #dc3c3d; stroke-width: 1.4; stroke-linecap: square"/>
    </g>
-   <g id="line2d_18">
+   <g id="line2d_20">
     <path d="M 192.060901 429.875604 
 L 225.458329 429.875604 
 " clip-path="url(#pdacf3e50ee)" style="fill: none; stroke: #dc3c3d; stroke-width: 1.4; stroke-linecap: square"/>
    </g>
    <g id="matplotlib.axis_1">
     <g id="xtick_1">
-     <g id="line2d_19"/>
+     <g id="line2d_21"/>
      <g id="text_1">
       <!-- 0% -->
       <g style="fill: #b0afcc" transform="translate(131.097531 459.45625) scale(0.11 -0.11)">
@@ -224,7 +234,7 @@ z
      </g>
     </g>
     <g id="xtick_2">
-     <g id="line2d_20"/>
+     <g id="line2d_22"/>
      <g id="text_2">
       <!-- 20% -->
       <g style="fill: #b0afcc" transform="translate(215.871391 459.45625) scale(0.11 -0.11)">
@@ -264,7 +274,7 @@ z
      </g>
     </g>
     <g id="xtick_3">
-     <g id="line2d_21"/>
+     <g id="line2d_23"/>
      <g id="text_3">
       <!-- 40% -->
       <g style="fill: #b0afcc" transform="translate(303.800875 459.45625) scale(0.11 -0.11)">
@@ -298,7 +308,7 @@ z
      </g>
     </g>
     <g id="xtick_4">
-     <g id="line2d_22"/>
+     <g id="line2d_24"/>
      <g id="text_4">
       <!-- 60% -->
       <g style="fill: #b0afcc" transform="translate(392.070672 459.45625) scale(0.11 -0.11)">
@@ -351,7 +361,7 @@ z
      </g>
     </g>
     <g id="xtick_5">
-     <g id="line2d_23"/>
+     <g id="line2d_25"/>
      <g id="text_5">
       <!-- 80% -->
       <g style="fill: #b0afcc" transform="translate(480.207266 459.45625) scale(0.11 -0.11)">
@@ -1043,7 +1053,7 @@ z
    </g>
    <g id="matplotlib.axis_2">
     <g id="ytick_1">
-     <g id="line2d_24"/>
+     <g id="line2d_26"/>
      <g id="text_7">
       <!-- karpo 4B -->
       <g style="fill: #ffffff" transform="translate(86.710969 115.227026) scale(0.11 -0.11)">
@@ -1099,7 +1109,7 @@ z
      </g>
     </g>
     <g id="ytick_2">
-     <g id="line2d_25"/>
+     <g id="line2d_27"/>
      <g id="text_8">
       <!-- karpo 4B, probe -->
       <g style="fill: #ffffff" transform="translate(50.008781 154.391861) scale(0.11 -0.11)">
@@ -1158,7 +1168,7 @@ z
      </g>
     </g>
     <g id="ytick_3">
-     <g id="line2d_26"/>
+     <g id="line2d_28"/>
      <g id="text_9">
       <!-- Qwen3-0.6B, -->
       <g style="fill: #ffffff" transform="translate(65.2455 186.901911) scale(0.11 -0.11)">
@@ -1319,7 +1329,7 @@ z
      </g>
     </g>
     <g id="ytick_4">
-     <g id="line2d_27"/>
+     <g id="line2d_29"/>
      <g id="text_10">
       <!-- OTel-Decision 26B -->
       <g style="fill: #ffffff" transform="translate(36.820812 232.721532) scale(0.11 -0.11)">
@@ -1414,7 +1424,7 @@ z
      </g>
     </g>
     <g id="ytick_5">
-     <g id="line2d_28"/>
+     <g id="line2d_30"/>
      <g id="text_11">
       <!-- Semantic Router -->
       <g style="fill: #ffffff" transform="translate(48.482531 271.886367) scale(0.11 -0.11)">
@@ -1465,7 +1475,7 @@ z
      </g>
     </g>
     <g id="ytick_6">
-     <g id="line2d_29"/>
+     <g id="line2d_31"/>
      <g id="text_12">
       <!-- BGE embedding -->
       <g style="fill: #ffffff" transform="translate(50.280344 311.051202) scale(0.11 -0.11)">
@@ -1534,7 +1544,7 @@ z
      </g>
     </g>
     <g id="ytick_7">
-     <g id="line2d_30"/>
+     <g id="line2d_32"/>
      <g id="text_13">
       <!-- Prompt features -->
       <g style="fill: #ffffff" transform="translate(50.594875 350.216037) scale(0.11 -0.11)">
@@ -1606,7 +1616,7 @@ z
      </g>
     </g>
     <g id="ytick_8">
-     <g id="line2d_31"/>
+     <g id="line2d_33"/>
      <g id="text_14">
       <!-- Dataset only -->
       <g style="fill: #ffffff" transform="translate(69.116125 389.380872) scale(0.11 -0.11)">
@@ -1626,7 +1636,7 @@ z
      </g>
     </g>
     <g id="ytick_9">
-     <g id="line2d_32"/>
+     <g id="line2d_34"/>
      <g id="text_15">
       <!-- Random -->
       <g style="fill: #ffffff" transform="translate(91.298312 428.545707) scale(0.11 -0.11)">
@@ -1766,7 +1776,20 @@ z
      <use xlink:href="#Inter-Regular-6d0" transform="translate(101.65625 0)"/>
     </g>
    </g>
-   <g id="tip3"><title>Qwen3-0.6B, trained on outcomes, 1,598 items: saving 13% (10% to 21%), unresolved</title>
+   <g id="tip3"><title>karpo 4B, probe, 9,095 items: saving 36% (29% to 42%), unresolved</title>
+    <g clip-path="url(#pdacf3e50ee)">
+     <use xlink:href="#mbd6085ba08" x="300.7051" y="155.721758" style="fill: #001d2f; stroke: #b0afcc; stroke-width: 1.8"/>
+    </g>
+   </g>
+   <g id="text_21">
+    <!-- 36% -->
+    <g style="fill: #b0afcc" transform="translate(330.16585 159.177569) scale(0.095 -0.095)">
+     <use xlink:href="#Inter-Regular-541"/>
+     <use xlink:href="#Inter-Regular-545" transform="translate(61.765625 0)"/>
+     <use xlink:href="#Inter-Regular-6d0" transform="translate(123.78125 0)"/>
+    </g>
+   </g>
+   <g id="tip4"><title>Qwen3-0.6B, trained on outcomes, 1,598 items: saving 13% (10% to 21%), unresolved</title>
     <defs>
      <path id="m1e5d362ef9" d="M 0 3.708099 
 C 0.983399 3.708099 1.926654 3.317391 2.622022 2.622022 
@@ -1784,7 +1807,7 @@ z
      <use xlink:href="#m1e5d362ef9" x="196.594646" y="181.570549" style="fill: #001d2f; stroke: #b0afcc; stroke-width: 1.8"/>
     </g>
    </g>
-   <g id="text_21">
+   <g id="text_22">
     <!-- 13% -->
     <g style="fill: #b0afcc" transform="translate(238.441346 185.02636) scale(0.095 -0.095)">
      <use xlink:href="#Inter-Regular-53e"/>
@@ -1792,12 +1815,25 @@ z
      <use xlink:href="#Inter-Regular-6d0" transform="translate(102.4375 0)"/>
     </g>
    </g>
-   <g id="tip4"><title>OTel-Decision 26B, 1,598 items: saving 30% (19% to 38%), meets 90% kept</title>
+   <g id="tip5"><title>Qwen3-0.6B, trained on outcomes, 9,095 items: saving 26% (21% to 27%), unresolved</title>
+    <g clip-path="url(#pdacf3e50ee)">
+     <use xlink:href="#mbd6085ba08" x="253.539876" y="194.886593" style="fill: #001d2f; stroke: #b0afcc; stroke-width: 1.8"/>
+    </g>
+   </g>
+   <g id="text_23">
+    <!-- 26% -->
+    <g style="fill: #b0afcc" transform="translate(265.936401 198.342404) scale(0.095 -0.095)">
+     <use xlink:href="#Inter-Regular-53f"/>
+     <use xlink:href="#Inter-Regular-545" transform="translate(60.984375 0)"/>
+     <use xlink:href="#Inter-Regular-6d0" transform="translate(123 0)"/>
+    </g>
+   </g>
+   <g id="tip6"><title>OTel-Decision 26B, 1,598 items: saving 30% (19% to 38%), meets 90% kept</title>
     <g clip-path="url(#pdacf3e50ee)">
      <use xlink:href="#m42a4a1fa9b" x="271.345257" y="220.735385" style="fill: #0aac23; stroke: #0aac23; stroke-width: 1.8"/>
     </g>
    </g>
-   <g id="text_22">
+   <g id="text_24">
     <!-- 30% -->
     <g style="fill: #b0afcc" transform="translate(312.615158 224.191195) scale(0.095 -0.095)">
      <use xlink:href="#Inter-Regular-541"/>
@@ -1805,12 +1841,12 @@ z
      <use xlink:href="#Inter-Regular-6d0" transform="translate(124.859375 0)"/>
     </g>
    </g>
-   <g id="tip5"><title>OTel-Decision 26B, 9,095 items: saving 42% (36% to 48%), unresolved</title>
+   <g id="tip7"><title>OTel-Decision 26B, 9,095 items: saving 42% (36% to 48%), unresolved</title>
     <g clip-path="url(#pdacf3e50ee)">
      <use xlink:href="#mbd6085ba08" x="325.117437" y="234.051429" style="fill: #001d2f; stroke: #b0afcc; stroke-width: 1.8"/>
     </g>
    </g>
-   <g id="text_23">
+   <g id="text_25">
     <!-- 42% -->
     <g style="fill: #b0afcc" transform="translate(357.03828 237.507239) scale(0.095 -0.095)">
      <use xlink:href="#Inter-Regular-542"/>
@@ -1818,12 +1854,12 @@ z
      <use xlink:href="#Inter-Regular-6d0" transform="translate(125.578125 0)"/>
     </g>
    </g>
-   <g id="tip6"><title>Semantic Router, 1,598 items: saving 26% (13% to 33%), unresolved</title>
+   <g id="tip8"><title>Semantic Router, 1,598 items: saving 26% (13% to 33%), unresolved</title>
     <g clip-path="url(#pdacf3e50ee)">
      <use xlink:href="#m1e5d362ef9" x="253.581296" y="259.90022" style="fill: #001d2f; stroke: #b0afcc; stroke-width: 1.8"/>
     </g>
    </g>
-   <g id="text_24">
+   <g id="text_26">
     <!-- 26% -->
     <g style="fill: #b0afcc" transform="translate(289.346723 263.35603) scale(0.095 -0.095)">
      <use xlink:href="#Inter-Regular-53f"/>
@@ -1831,7 +1867,7 @@ z
      <use xlink:href="#Inter-Regular-6d0" transform="translate(123 0)"/>
     </g>
    </g>
-   <g id="tip7"><title>Semantic Router, 9,095 items: saving 42% (35% to 47%), meets 90% kept</title>
+   <g id="tip9"><title>Semantic Router, 9,095 items: saving 42% (35% to 47%), meets 90% kept</title>
     <defs>
      <path id="m91eb39a26d" d="M -0 5.244044 
 L 5.244044 0 
@@ -1844,7 +1880,7 @@ z
      <use xlink:href="#m91eb39a26d" x="324.854816" y="273.216264" style="fill: #0aac23; stroke: #0aac23; stroke-width: 1.8"/>
     </g>
    </g>
-   <g id="text_25">
+   <g id="text_27">
     <!-- 42% -->
     <g style="fill: #b0afcc" transform="translate(353.563834 276.672074) scale(0.095 -0.095)">
      <use xlink:href="#Inter-Regular-542"/>
@@ -1852,12 +1888,12 @@ z
      <use xlink:href="#Inter-Regular-6d0" transform="translate(125.578125 0)"/>
     </g>
    </g>
-   <g id="tip8"><title>BGE embedding, 1,598 items: saving 25% (14% to 32%), unresolved</title>
+   <g id="tip10"><title>BGE embedding, 1,598 items: saving 25% (14% to 32%), unresolved</title>
     <g clip-path="url(#pdacf3e50ee)">
      <use xlink:href="#m1e5d362ef9" x="249.309291" y="299.065055" style="fill: #001d2f; stroke: #b0afcc; stroke-width: 1.8"/>
     </g>
    </g>
-   <g id="text_26">
+   <g id="text_28">
     <!-- 25% -->
     <g style="fill: #b0afcc" transform="translate(287.753809 302.520865) scale(0.095 -0.095)">
      <defs>
@@ -1899,12 +1935,12 @@ z
      <use xlink:href="#Inter-Regular-6d0" transform="translate(120.3125 0)"/>
     </g>
    </g>
-   <g id="tip9"><title>BGE embedding, 9,095 items: saving 40% (32% to 45%), unresolved</title>
+   <g id="tip11"><title>BGE embedding, 9,095 items: saving 40% (32% to 45%), unresolved</title>
     <g clip-path="url(#pdacf3e50ee)">
      <use xlink:href="#mbd6085ba08" x="318.101126" y="312.381099" style="fill: #001d2f; stroke: #b0afcc; stroke-width: 1.8"/>
     </g>
    </g>
-   <g id="text_27">
+   <g id="text_29">
     <!-- 40% -->
     <g style="fill: #b0afcc" transform="translate(344.060551 315.836909) scale(0.095 -0.095)">
      <use xlink:href="#Inter-Regular-542"/>
@@ -1912,12 +1948,12 @@ z
      <use xlink:href="#Inter-Regular-6d0" transform="translate(127.6875 0)"/>
     </g>
    </g>
-   <g id="tip10"><title>Prompt features, 1,598 items: saving 24% (12% to 30%), unresolved</title>
+   <g id="tip12"><title>Prompt features, 1,598 items: saving 24% (12% to 30%), unresolved</title>
     <g clip-path="url(#pdacf3e50ee)">
      <use xlink:href="#m1e5d362ef9" x="244.33799" y="338.22989" style="fill: #001d2f; stroke: #b0afcc; stroke-width: 1.8"/>
     </g>
    </g>
-   <g id="text_28">
+   <g id="text_30">
     <!-- 24% -->
     <g style="fill: #b0afcc" transform="translate(279.157804 341.685701) scale(0.095 -0.095)">
      <use xlink:href="#Inter-Regular-53f"/>
@@ -1925,12 +1961,12 @@ z
      <use xlink:href="#Inter-Regular-6d0" transform="translate(124.015625 0)"/>
     </g>
    </g>
-   <g id="tip11"><title>Prompt features, 9,095 items: saving 34% (28% to 42%), unresolved</title>
+   <g id="tip13"><title>Prompt features, 9,095 items: saving 34% (28% to 42%), unresolved</title>
     <g clip-path="url(#pdacf3e50ee)">
      <use xlink:href="#mbd6085ba08" x="291.256016" y="351.545934" style="fill: #001d2f; stroke: #b0afcc; stroke-width: 1.8"/>
     </g>
    </g>
-   <g id="text_29">
+   <g id="text_31">
     <!-- 34% -->
     <g style="fill: #b0afcc" transform="translate(331.920478 355.001745) scale(0.095 -0.095)">
      <use xlink:href="#Inter-Regular-541"/>
@@ -1938,12 +1974,12 @@ z
      <use xlink:href="#Inter-Regular-6d0" transform="translate(126.359375 0)"/>
     </g>
    </g>
-   <g id="tip12"><title>Dataset only, 1,598 items: saving 20% (7% to 26%), meets 90% kept</title>
+   <g id="tip14"><title>Dataset only, 1,598 items: saving 20% (7% to 26%), meets 90% kept</title>
     <g clip-path="url(#pdacf3e50ee)">
      <use xlink:href="#m42a4a1fa9b" x="226.422449" y="377.394725" style="fill: #0aac23; stroke: #0aac23; stroke-width: 1.8"/>
     </g>
    </g>
-   <g id="text_30">
+   <g id="text_32">
     <!-- 20% -->
     <g style="fill: #b0afcc" transform="translate(260.821892 380.850536) scale(0.095 -0.095)">
      <use xlink:href="#Inter-Regular-53f"/>
@@ -1951,12 +1987,12 @@ z
      <use xlink:href="#Inter-Regular-6d0" transform="translate(124.078125 0)"/>
     </g>
    </g>
-   <g id="tip13"><title>Dataset only, 9,095 items: saving 35% (25% to 37%), meets 90% kept</title>
+   <g id="tip15"><title>Dataset only, 9,095 items: saving 35% (25% to 37%), meets 90% kept</title>
     <g clip-path="url(#pdacf3e50ee)">
      <use xlink:href="#m91eb39a26d" x="295.473381" y="390.710769" style="fill: #0aac23; stroke: #0aac23; stroke-width: 1.8"/>
     </g>
    </g>
-   <g id="text_31">
+   <g id="text_33">
     <!-- 35% -->
     <g style="fill: #b0afcc" transform="translate(309.242059 394.16658) scale(0.095 -0.095)">
      <use xlink:href="#Inter-Regular-541"/>
@@ -1964,7 +2000,7 @@ z
      <use xlink:href="#Inter-Regular-6d0" transform="translate(121.09375 0)"/>
     </g>
    </g>
-   <g id="tip14"><title>Random, 1,598 items: saving 12% (6% to 18%), unresolved</title>
+   <g id="tip16"><title>Random, 1,598 items: saving 12% (6% to 18%), unresolved</title>
     <defs>
      <path id="meb0e9a9297" d="M 0 3.708099 
 C 0.983399 3.708099 1.926654 3.317391 2.622022 2.622022 
@@ -1982,7 +2018,7 @@ z
      <use xlink:href="#meb0e9a9297" x="191.401263" y="416.55956" style="fill: #dc3c3d; stroke: #dc3c3d; stroke-width: 1.8"/>
     </g>
    </g>
-   <g id="text_32">
+   <g id="text_34">
     <!-- 12% -->
     <g style="fill: #b0afcc" transform="translate(225.756642 420.015371) scale(0.095 -0.095)">
      <use xlink:href="#Inter-Regular-53e"/>
@@ -1990,7 +2026,7 @@ z
      <use xlink:href="#Inter-Regular-6d0" transform="translate(101.65625 0)"/>
     </g>
    </g>
-   <g id="tip15"><title>Random, 9,095 items: saving 16% (12% to 19%), unresolved</title>
+   <g id="tip17"><title>Random, 9,095 items: saving 16% (12% to 19%), unresolved</title>
     <defs>
      <path id="me9de04ce2a" d="M -0 5.244044 
 L 5.244044 0 
@@ -2003,7 +2039,7 @@ z
      <use xlink:href="#me9de04ce2a" x="208.803459" y="429.875604" style="fill: #dc3c3d; stroke: #dc3c3d; stroke-width: 1.8"/>
     </g>
    </g>
-   <g id="text_33">
+   <g id="text_35">
     <!-- 16% -->
     <g style="fill: #b0afcc" transform="translate(230.746009 433.331415) scale(0.095 -0.095)">
      <use xlink:href="#Inter-Regular-53e"/>
@@ -2012,7 +2048,7 @@ z
     </g>
    </g>
   </g>
-  <g id="text_34">
+  <g id="text_36">
    <!-- Neither off-the-shelf nor trained decision models beat Semantic Router -->
    <g style="fill: #ffffff" transform="translate(15.552 27.9) scale(0.135 -0.135)">
     <defs>
@@ -2603,7 +2639,7 @@ z
     <use xlink:href="#Outfit-Medium-68" transform="translate(3112.5 0)"/>
    </g>
   </g>
-  <g id="text_35">
+  <g id="text_37">
    <!-- Saving at 90% kept, with 90% intervals, on both benchmark pairs. -->
    <g style="fill: #b0afcc" transform="translate(15.552 49.915875) scale(0.105 -0.105)">
     <use xlink:href="#Inter-Regular-18d"/>
@@ -2787,7 +2823,7 @@ z
    </g>
   </g>
   <g id="legend_1">
-   <g id="line2d_33">
+   <g id="line2d_35">
     <path d="M 19.818 522.506285 
 L 30.318 522.506285 
 L 40.818 522.506285 
@@ -2809,7 +2845,7 @@ z
      <use xlink:href="#md2963003c4" x="30.318" y="522.506285" style="fill: #b0afcc; stroke: #b0afcc"/>
     </g>
    </g>
-   <g id="text_36">
+   <g id="text_38">
     <!-- 1,598 items -->
     <g style="fill: #b0afcc" transform="translate(43.968 526.181285) scale(0.105 -0.105)">
      <use xlink:href="#Inter-Regular-53e"/>
@@ -2825,7 +2861,7 @@ z
      <use xlink:href="#Inter-Regular-367" transform="translate(481.25 0)"/>
     </g>
    </g>
-   <g id="line2d_34">
+   <g id="line2d_36">
     <path d="M 110.541281 522.506285 
 L 121.041281 522.506285 
 L 131.541281 522.506285 
@@ -2842,7 +2878,7 @@ z
      <use xlink:href="#md96e2dcb11" x="121.041281" y="522.506285" style="fill: #b0afcc; stroke: #b0afcc; stroke-linejoin: miter"/>
     </g>
    </g>
-   <g id="text_37">
+   <g id="text_39">
     <!-- 9,095 items -->
     <g style="fill: #b0afcc" transform="translate(134.691281 526.181285) scale(0.105 -0.105)">
      <use xlink:href="#Inter-Regular-548"/>
@@ -2858,7 +2894,7 @@ z
      <use xlink:href="#Inter-Regular-367" transform="translate(500.1875 0)"/>
     </g>
    </g>
-   <g id="line2d_35">
+   <g id="line2d_37">
     <path d="M 203.253 522.506285 
 L 213.753 522.506285 
 L 224.253 522.506285 
@@ -2880,7 +2916,7 @@ z
      <use xlink:href="#m7de35f9f0f" x="213.753" y="522.506285" style="fill: #0aac23; stroke: #0aac23"/>
     </g>
    </g>
-   <g id="text_38">
+   <g id="text_40">
     <!-- meets 90% kept -->
     <g style="fill: #b0afcc" transform="translate(227.403 526.181285) scale(0.105 -0.105)">
      <use xlink:href="#Inter-Regular-2fe"/>
@@ -2899,7 +2935,7 @@ z
      <use xlink:href="#Inter-Regular-379" transform="translate(740.4375 0)"/>
     </g>
    </g>
-   <g id="line2d_36">
+   <g id="line2d_38">
     <path d="M 319.084406 522.506285 
 L 329.584406 522.506285 
 L 340.084406 522.506285 
@@ -2921,7 +2957,7 @@ z
      <use xlink:href="#m71df0ed5bf" x="329.584406" y="522.506285" style="fill: #001d2f; stroke: #b0afcc; stroke-width: 1.5"/>
     </g>
    </g>
-   <g id="text_39">
+   <g id="text_41">
     <!-- unresolved -->
     <g style="fill: #b0afcc" transform="translate(343.234406 526.181285) scale(0.105 -0.105)">
      <use xlink:href="#Inter-Regular-393"/>
