@@ -1,5 +1,5 @@
 flowchart TD
-  R[New session] --> D[Decide once:<br/>cheapest model certified for maxLoss]
+  R[New session] --> D[Pick once: lowest cost<br/>among rows certified for maxLoss]
   D --> P[Pin the session]
   P --> S[Serve every turn on the pinned model]
   S -- struggling --> U[Escalate up, never down]

@@ -6,6 +6,13 @@
 - **Resync to prototype 9303c45: committed** with this file. Room check, gateway placement, sequential
   fail-safe with live canary, and the `AUTO:sim` findings (marked simulated). `sources.py` and vale were
   clean, and `make verify` fails only on the pending slots `headline-attempt3` and `e2e-attempt3`.
+- **Resync to prototype 5c9cab6: committed** with this file. Part 1: cost function over one certified
+  table, the start-cheap break-even, client cost functions inside the operator's floor, candidate scope
+  and the whole-session arm, projected KV admission with hysteresis, per-tenant fail-safe; the eval-plugin
+  block and ModelService names dropped (header and internal names). Part 2: new "Simulating and proving
+  the design" section (sim numbers marked simulated, Lean proofs at a high level). Cover text now says
+  "cost function" and "frontier"; its 2.6× and 99% figures are older than the posts and need a check.
+  vale (on .md copies; the config skips .mdx), `sources.py`, lint and validate-posts are clean.
 - **Cleanup: not started.** Candidates, each to be checked with grep first:
   - public/blog/auto-mode-on-modelplane: `auto-mode.svg`, `pareto.*`, `lost.*`
   - `nines_charts.pareto` and the matching `verify.charts` name

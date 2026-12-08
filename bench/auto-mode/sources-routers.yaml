@@ -2,7 +2,7 @@
 # The no-secret-sauce rule holds here too: the Later items are named at concept level only.
 
 post: content/blog/2026-12-14-auto-mode-routers/index.mdx
-proto_rev: d33af54  # the prototype commit the post follows; a resync bumps it
+proto_rev: 5c9cab6  # the prototype commit the post follows; a resync bumps it
 
 filled_slots: [benchmark, chart-curves, chart-saving, table-public, chart-asking]
 
@@ -35,10 +35,19 @@ sections:
       - {file: "proto:docs/superpowers/specs/2026-12-08-auto-mode-goals-design.md", section: "Certification and the shadow check"}
       - {file: "proto:docs/superpowers/specs/2026-12-08-auto-mode-goals-design.md", section: "Modes and latency"}
       - {file: "proto:docs/superpowers/specs/2026-12-08-auto-mode-goals-design.md", section: "Approaches"}
+      - {file: "proto:docs/superpowers/specs/2026-12-08-auto-mode-goals-design.md", section: "Routing a session"}
+      - {file: "proto:e2e/ATTEMPT3.md", section: "Arms"}
   - post: Later, and what brings it in
     sources:
       - {file: "proto:docs/superpowers/specs/2026-12-08-auto-mode-goals-design.md", section: "Later, and what brings it in"}
+  - post: Simulating and proving the design
+    sources:
       - {file: "proto:docs/research/2026-12-08-router-sim.md"}
+      - {file: "proto:automode/sim/out/cost-functions/summary.md"}
+      - {file: "proto:proofs/AutoModeProofs/Router.lean"}
+      - {file: "proto:docs/superpowers/specs/2026-12-08-auto-mode-goals-design.md", section: "Routing a session"}
+      - {file: "proto:docs/superpowers/specs/2026-12-08-auto-mode-goals-design.md", section: "Policies and cost functions"}
+      - {file: "proto:docs/superpowers/specs/2026-12-08-auto-mode-goals-design.md", section: "References"}
   - post: Related work
     sources:
       - {file: "proto:docs/superpowers/specs/2026-12-08-auto-mode-goals-design.md", section: "References"}
@@ -47,7 +56,7 @@ sections:
       - {file: "bench:README.md"}
 
 omitted_parts:  # parts of used sections the post leaves out on purpose (not checked; for reviewers)
-  - "Later, and what brings it in: the calibrator, cost terms and minSaving, exploration and propensities, trajectory escalation, the CEL override, re-deciding sessions, batch APIs"
+  - "Later, and what brings it in: the calibrator, cost terms and minSaving, exploration and propensities, trajectory escalation, interactive admission on committed load, the CEL override, re-deciding sessions, batch APIs"
 
 names:
   - {post: "Opus", source: "proto:e2e/PREREG.md", find: "(`claude-opus-5-5`)"}
@@ -88,19 +97,31 @@ numbers:
   - post: "first 512 tokens"
     source: "bench:PAIR.md"
     find: "truncates at 512 tokens"
-  - post: "In our SWE-bench pilot that policy saved 28%"
+  - post: "sending every subagent to the cheap model cost 28% less"
     source: "proto:docs/superpowers/specs/2026-12-08-auto-mode-goals-design.md"
-    find: "and saved 28%"
+    find: "MiMo for every subagent cost 28% less"
   - post: "only 23 to 29% of tokens"
     source: "proto:docs/superpowers/specs/2026-12-08-auto-mode-goals-design.md"
     find: "Subagents hold only 23 to 29% of tokens"
-  # AUTO:sim, written by hand from the simulator note (every number simulated)
+  # AUTO:sim, written by hand from the simulator note and runs (every number simulated)
   - post: "a headless session takes 131 minutes against 6 on the frontier model"
     source: "proto:docs/research/2026-12-08-router-sim.md"
-    find: "A headless session takes 131 minutes against 6 on the frontier."
-  - post: "near 30 minutes at any load, for 16 to 34% more cost per passing task"
+    find: ["and a headless session takes 131 minutes", "| Frontier only | 1.313 | 0 | 6.7 / 10.2 s | 6 min |"]
+  - post: "at 13 to 16 minutes at any load, for 20 to 25% more cost per passing task"
     source: "proto:docs/research/2026-12-08-router-sim.md"
-    find: "headless wall time near 30 min at any load, for 16–34% more $/pass"
+    find: "wall time 13–16 min at any load, for 20–25% more $/pass"
+  - post: "past eviction for 25 and 6 of 240 minutes"
+    source: "proto:docs/superpowers/specs/2026-12-08-auto-mode-goals-design.md"
+    find: "for 25 and 6 of 240 minutes"
+  - post: "from 89% to 71% of sessions, and money, from 48% to 59% of the frontier bill, and the preferred pool still changed about 17 times an hour"
+    source: "proto:docs/superpowers/specs/2026-12-08-auto-mode-goals-design.md"
+    find: ["0.89 of sessions fell to 0.71", "0.48 of the frontier bill rose to 0.59", "about 17 times an hour"]
+  - post: "two cheap pools"
+    source: "proto:automode/sim/out/cost-functions/summary.md"
+    find: "share two cheap pools"
   - post: "about 12% of frontier spend in cache re-writes"
     source: "proto:docs/research/2026-12-08-router-sim.md"
-    find: "per-turn switching costs about 12% of frontier spend in cache re-writes"
+    find: "$64 of cache re-writes, 12% of frontier spend"
+  - post: "in Lean 4"
+    source: "proto:docs/superpowers/specs/2026-12-08-auto-mode-goals-design.md"
+    find: "Lean 4 proofs of simplified forms of the break-even rule"

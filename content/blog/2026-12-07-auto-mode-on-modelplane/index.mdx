@@ -1,6 +1,6 @@
 ---
 title: "Building Auto Mode on Modelplane"
-description: "Auto mode sends work to a cheap model when it can and bounds the loss with a dial. A fixed, certified policy gets the saving now, with no tuning."
+description: "Auto mode sends work to a cheap model when that is cheaper in expectation and bounds the loss with a dial. It picks by a cost function over one certified table, headless work first."
 date: "2026-12-07"
 authors:
   - name: "Dennis Ramdass"
@@ -30,17 +30,19 @@ the cheap model and Claude Opus 5.5 as the frontier model. Its goals:
   token and per-stream decode speed are no worse than the frontier model's.
 - **Headless work is cheap.** It runs at low priority, queued behind
   interactive work. Only cost and completion matter.
-- **Loss stays under a dial.** The share of frontier-solved tasks that auto mode
-  fails, measured after recovery, stays under `maxLoss`.
+- **Loss stays under a dial.** Loss is the share of tasks the frontier model
+  passes and auto mode fails, after recovery, net of the frontier model's own
+  run-to-run noise. A bound on it stays under `maxLoss`.
 - **The developer never sees routing.** The model and the reason go to metadata
   and metrics, for the operator.
 
 {/* AUTO:headline */}
 
-A fixed, certified policy gets the saving now. v1 sends headless work to a
-cheap model and bounds what it loses with a dial, so an operator doesn't tune
-anything. Learned routing comes later, and each step is measured against the
-same dial.
+Auto mode picks by a cost function: the cheapest certified way to serve a
+session, within bounds on loss and latency. The platform certifies candidates
+once, and every cost function chooses among them. A new policy doesn't need new
+runs. v1 gets headless work right first, since nobody waits on it and most of
+the saving is there.
 
 {/* /AUTO:headline */}
 
@@ -60,33 +62,27 @@ decision models. Then we ran Claude Code on SWE-bench Verified. Sending every
 subagent to MiMo cost 28% less than Opus with no measurable loss, and a
 decision model didn't improve on that.
 So v1 leaves the decision model out of the loop and puts its effort into the
-policy, recovery and the check on it.
+cost function, recovery and the check on both.
 
 ## v1 out of the box
 
 An operator turns auto mode on and gets this without configuring anything:
 
-- **Interactive sessions** pass a latency filter. Today's cheap model fails it,
-  so they run on the frontier model.
-- **Headless subagents** start on the cheap model while its pool has room,
-  otherwise on the frontier model, and move to the frontier model when they
-  struggle. The main loop stays on the frontier model.
-- **The dial** is `maxLoss: 0.10` for headless, certified by the platform on
-  SWE-bench.
-- **A shadow sample** reruns some cheap sessions on the frontier model. If a
-  sequential test on those pairs fails, new sessions go to the frontier model
-  until a canary of live cheap sessions passes the same test.
+- **Headless sessions** start on the cheap model when that is cheaper in
+  expectation, and move to the frontier model when they struggle. Their loss
+  stays under a `maxLoss` of 0.10, certified on SWE-bench.
+- **Interactive sessions** run on the frontier model until a cheap model passes
+  the latency filter. Today's doesn't, so v1 saves nothing on them.
+- **A shadow sample and a fail-safe** catch a bound that stops holding.
 - **The router logs each decision** with a decision model's score beside it,
   as data for the learned parts later.
 
-The candidates are the ModelServices a tenant may call, ordered by price. Here
-that's `ml-team/mimo`, MiMo on RTX PRO 6000 GPUs, and `ml-team/opus`, Opus
-at Anthropic's API. Prices come from each ModelService's GPU cost or list price.
+The candidates are the cheap models a tenant may call. Here that's MiMo on RTX
+PRO 6000 GPUs, against Opus at Anthropic's API.
 
-### Policy
+### Policies and cost functions
 
-Each objective has a policy with one dial, `maxLoss`. A request is
-`interactive` unless it says otherwise.
+Each objective has a policy with one dial, `maxLoss`.
 
 ```yaml
 # auto-policies.yaml (a Modelplane resource later; a file in the router now)
@@ -96,36 +92,55 @@ headless:                     # CI, batch, long-horizon agents: nobody is waitin
   maxLoss: 0.10
 ```
 
-`maxLoss` is a 95% upper bound on the share of all tasks the frontier model
-solves and auto mode fails, net of the frontier model's own run-to-run noise. The platform certifies each policy, and tenants can't loosen it.
-`headless` is billed at a discount, so work nobody waits on costs less when
-it says so.
+Certification produces one table. Each row is a candidate with the cost of a
+cheap session over a frontier one (c), the cost of a session that escalates
+(e), how often sessions escalate (p) and a bound on its loss. The default cost
+function is the expected cost, c + p·(e − c), and the frontier model is a row
+that costs exactly 1. So starting cheap pays only while the expected cost stays
+under 1. When an escalation costs the cheap attempt plus a full frontier run,
+that is p < 1 − c: a model at a third of the price can escalate up to two thirds
+of its sessions and still save.
+
+Clients can bring their own cost function, an expression over the same rows.
+It only ranks rows already within the bound. The operator's policy for each objective is a floor: no
+client policy loosens its `maxLoss` or drops its latency filter, and a request
+can tighten the dial but never loosen it. We made loss a bound rather than a
+weight because nobody can put a dollar price on a lost task.
 
 ### Routing a session
 
-An `interactive` session is decided once and pinned, because someone is
-waiting and a switch mid-session is a hidden retry. A `headless` session starts
-on the cheap model when its pool has room and escalates if it struggles,
-because nobody waits and a cheap first attempt costs only tokens. Each subagent is its own session with its own decision, so a
-search subagent can run cheap while the main loop stays on the frontier model.
-A pin only ever moves up. Modelplane's session affinity
+The router picks once per session and pins the start model, because a switch
+mid-session re-reads the whole context without the prompt cache. To pick, it
+drops the candidates that fail the policy's latency filter, keeps those
+certified within `maxLoss` whose pool has room, and takes the one the cost
+function ranks lowest. With none left, it takes the frontier model.
+
+![How auto mode routes a session: pick once, pin, serve, escalate up only.](/blog/auto-mode-on-modelplane/session-flow.svg)
+
+A pool has room while its projected memory use stays under the level its cost
+was measured at. Projected use counts what running sessions will still grow
+into, not only what they hold now. Past that level the prompt cache evicts
+and every turn re-reads its context, so sessions cost more than certification
+measured. A pool that closes reopens only some way below the level, so it doesn't flap.
+
+A candidate also has a scope: subagents only, or whole sessions. Each subagent
+is its own conversation with its own decision, so a search subagent can run
+cheap while the main loop stays on the frontier model. Whole-session
+scope routes the main loop too, which holds 70 to 77% of tokens, and needs
+its own certified row. Modelplane's session affinity
 ([modelplane#722](https://github.com/modelplaneai/modelplane/issues/722))
-places each session where its prompt cache is, and the model pin follows the
-same session.
-
-![How auto mode routes an interactive session: decide once, pin, serve, escalate up only.](/blog/auto-mode-on-modelplane/session-flow.svg)
-
-To decide, the router drops the candidates that fail the policy's latency
-filter and takes the cheapest one certified at `maxLoss` whose pool has room.
-With none left, it takes the frontier model.
+places each session where its prompt cache is, and the pin follows the same
+session.
 
 ### Where it runs
 
 The router runs in the fleet gateway, beside Envoy AI Gateway. It rewrites
 `model` before Envoy AI Gateway routes the request, so routing, auth and
 metering stay where they are. The decision follows from the request and the
-conversation history in it, so router replicas don't share state. History
-only grows, so once a session has escalated, every later turn escalates too.
+conversation history in it, and router replicas don't share state. History only
+grows, so once a session has escalated, every later turn escalates too. If the
+router is down, `auto` maps to the frontier model. An outage costs money,
+never quality.
 
 ### Recovery
 
@@ -133,7 +148,8 @@ Benchmarks count lost requests, but developers feel lost tasks. In our first
 SWE-bench run, 7 of the 22 runs auto mode lost against Opus hit the 30-minute
 limit with a MiMo subagent looping, at about 15× Opus's time. Only 2 finished
 silently with a wrong patch, so recovery matters more than the first pick. A
-session that struggles moves up to the frontier model with its context, never
+session moves up to the frontier model with its context when it outgrows the
+cheap model's context or its turn budget, or when it loops. It never moves
 down.
 
 ![Route once per session, serve every request, check downstream. Unchecked work is the risk.](/blog/auto-mode-on-modelplane/failure-flow.svg)
@@ -149,30 +165,19 @@ Whether retrying the same model fixes a miss, the samples are too small to say.
 The dial means something only if loss is measured on real work. Eval plugins
 supply those labels. A plugin is an
 [Inspect](https://inspect.aisi.org.uk/) task package whose solver runs the
-client's harness in a sandbox and whose scorer returns pass or fail. Our
-SWE-bench harness is the first.
+harness in a sandbox and whose scorer returns pass or fail. Our SWE-bench
+harness is the first, and v1 runs only the platform's plugins.
 
-```yaml
-# auto-evals.yaml (a Modelplane resource later)
-swe-bench:
-  package: auto_mode_swe            # an installed Python package or an image with it
-  task: auto_mode_swe
-  match: x-auto-task                # live sessions carry x-auto-task: swe-bench/<sample id>
-team-ci:
-  package: acme_ci_evals            # a client's own package
-  task: repo_tests
-  match: x-auto-task
-```
-
-- **Certification.** An offline job runs the eval tasks under auto mode and
-  under the frontier model alone, and certifies a candidate for a policy when
-  its loss stays under `maxLoss`. A new model or harness version starts
-  recertification.
+- **Certification.** An offline job runs each candidate on the eval tasks next
+  to the frontier model alone, and bounds each row's loss. Rows are tested in a
+  fixed order, stopping at the first that fails, so the cheapest-looking row
+  can't be one that passed by luck. Every policy reads this one table, and a new
+  model, serving profile or harness version starts recertification.
 - **Shadow check.** A sample of eval-tagged cheap sessions reruns on the
-  frontier model, and a sequential test on those pairs trips the fail-safe. It
-  clears on live sessions, not on recertifying against the fixed eval, which
-  can't see a drift in live traffic. For untagged sessions, escalation rates act as drift
-  alarms.
+  frontier model. When a sequential test on a tenant's pairs fails, that
+  tenant's new sessions go to the frontier model. It clears when a canary of
+  the tenant's live sessions passes the same test, never on recertifying against
+  the fixed eval, which can't see drift. For untagged sessions, escalation rates act as drift alarms.
 - **Scorers.** v1 uses tests only, since a model-graded scorer biases loss.
 
 ## Modes and latency
@@ -182,26 +187,25 @@ Each layer of how a request is handled has one owner:
 | Layer | What it answers | Set by |
 |---|---|---|
 | InferenceObjective | How long can this request wait in the queue? | The API key, lowered by a header |
-| Auto-mode policy | Which models may serve it, at what loss? | The operator, one policy per objective |
+| Auto-mode policy | Which models may serve it, at what loss? | The operator's floor per objective, and client policies within it |
 | Serving profile | How fast is each model right now? | Measured by the platform |
 
-A developer feels turn time. A 500-token answer takes about 4 s from Opus at
-127 tokens per second, and about 20 s from MiMo at 25. Per-stream speed, not
-capacity, is what lets interactive work save: more replicas cut queueing but
-leave each stream at 25 tokens per second. Faster GPUs, a different parallel
-layout or speculative decoding change per-stream speed. When serving gets
-faster, the router picks it up with no policy change. Until then, `interactive`
-keeps work on the frontier model.
+`headless` is billed at a discount, so work nobody waits on costs less when it says so.
+
+A developer feels turn time, about 4 s for a 500-token answer from Opus and 20 s
+from MiMo. Per-stream decode speed, not replica count, decides whether the
+cheap model passes the latency filter. Faster GPUs, a different parallel layout or speculative
+decoding raise it, and the filter then admits the cheap model with no policy
+change. Until then, `interactive` keeps work on the frontier model.
 
 ## SWE-bench results
 
 We run Claude Code on [SWE-bench Verified](https://www.swebench.com/) tasks as
 Inspect evals, with the main loop on Opus and only `general-purpose` subagents
-routed, since Explore subagents ignore the subagent model (Claude Code only,
-other harnesses untested). Attempt 3 compares Opus alone with MiMo,
-with and without recovery, and with a decision model, on 100 tasks run twice
-and extending to 200. A setup passes when a 95% upper bound on its loss is at
-most 0.10, the `headless` dial.
+routed, since Explore subagents ignore the subagent model. Attempt 3 compares Opus alone against MiMo subagents
+with and without recovery, a decision model, and an arm that also routes the
+main loop, on 100 tasks run twice and extending to 200. A setup passes when a 95%
+upper bound on its loss is at most 0.10, the `headless` dial.
 
 {/* AUTO:e2e-attempt3 */}
 
@@ -218,12 +222,10 @@ seen, so read it as a pilot.
 |---|---|---|---|---|
 | Opus | 109/120 | 54.93 | 100% | 90 / 185 s |
 | MiMo | 106/120 | 39.32 | 0% | 201 / 943 s |
-| `keep` 0.84 | 108/120 | 54.60 | 63% | 115 / 281 s |
+| `keep` 0.84 (decision model's pass score to stay on Opus) | 108/120 | 54.60 | 63% | 115 / 281 s |
 | `keep` 0.91 | 101/120 | 44.48 | 25% | 145 / 442 s |
 
-`keep` sent a subagent to Opus when a decision model's chance that it needed
-the frontier model passed a threshold fitted on outcomes, 0.84 or 0.91. Costs
-are list prices.
+Costs are list prices.
 
 MiMo for every subagent cost 28% less with no measurable loss (net −0.025, 95%
 CI −0.075 to +0.025), but took twice the median wall time. The decision model
@@ -233,8 +235,7 @@ subagents alone caps the saving.
 
 ## Modelplane alignment
 
-Modes reuse what the gateway is gaining. `interactive` and `headless` are
-InferenceObjectives that the endpoint picker's flow control queues
+`interactive` and `headless` are InferenceObjectives that the endpoint picker's flow control queues
 ([modelplane#614](https://github.com/modelplaneai/modelplane/issues/614)), and
 batch and async inference
 ([#706](https://github.com/modelplaneai/modelplane/issues/706),
@@ -243,13 +244,12 @@ definition.
 
 ## What's next
 
-v1 is built in steps, each keeping today's behaviour as the default: the
-routing core and presets, certification on SWE-bench (attempt 3 is its pilot),
-the gateway integration for headless keys, objectives and the latency filter
-for interactive keys, the shadow check and fail-safe, and logging the decision
-model's scores. After v1, learned routing and a richer
-cost function come in one at a time, each when the evidence calls for it and
-each measured against the same dial.
+We build v1 in steps, each keeping today's behaviour as the default. The
+routing core and certification on SWE-bench come first, then the gateway for
+headless keys, then interactive keys with the latency filter, and last the
+shadow check, fail-safe and decision-model logging. Attempt 3's whole-session arm decides how
+far v1 reaches past subagents. After v1, learned parts come in one at a
+time when the evidence calls for it, each measured against the same dial.
 
 ## Run it yourself
 
@@ -258,5 +258,5 @@ holds the auto router, recipes, questions, smoke test, Inspect tasks,
 preregistration and chart code.
 
 [What a router can and can't learn](/blog/auto-mode-routers) follows with the
-decision models we tested and why the cost function decides more of the saving
-than they do.
+decision models we tested, a simulation of this design and the math we checked
+by machine.

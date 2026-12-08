@@ -1,6 +1,6 @@
 ---
 title: "What a Router Can and Can't Learn"
-description: "The best request router we tested saves a little over half what a perfect router saves. The cost function decides more of the saving than the decision model does, and learned routing tightens it over time under the same dial."
+description: "The best request router we tested saves a little over half what a perfect router saves. The cost function and what is eligible decide more of the saving than the decision model does, and a simulation and machine-checked math show where the design holds."
 date: "2026-12-14"
 authors:
   - name: "Dennis Ramdass"
@@ -16,16 +16,18 @@ draft: true
 {/* bench/auto-mode/charts/fill.py fills the LLMRouterBench slots from committed results. The sim slot is written by hand. */}
 
 In [Building auto mode on Modelplane](/blog/auto-mode-on-modelplane), v1 of
-auto mode is a fixed policy. Headless subagents start on a cheap model while its
-pool has room and move to the frontier model when they struggle, and the platform certifies that auto
-mode loses no more of the frontier model's wins than a dial, `maxLoss`, allows.
-In our SWE-bench pilot that policy saved 28%, and a decision model didn't add to
-it. Here we look at what a learned router can add.
+auto mode picks by a cost function over one certified table. Headless sessions
+start on a cheap model when that is cheaper in expectation and move to the
+frontier model when they struggle, and the platform certifies that auto mode
+loses no more than a dial, `maxLoss`, allows. In our SWE-bench pilot, sending
+every subagent to the cheap model cost 28% less, and a decision model didn't
+add to it. Here we look at what a learned router can add, and at how we tested
+the design before building it.
 
-The cost function decides more of the saving than the decision model does. The
-cost function turns prices, latency and the loss dial into a pick, and a
-decision model's estimate would be one input to it. Learned routing tightens
-the cost function over time, under the same dial.
+The cost function and what's eligible decide more of the saving than the
+decision model does. A decision model would enter as one more candidate, cheap
+above a calibrated score, certified like the others and ranked by the same
+cost function under the same dial.
 
 ## Decision models as estimators
 
@@ -34,8 +36,7 @@ frontier model. We tried
 [OTel-2.0-Decision-26B](https://huggingface.co/farbodtavakkoli/OTel-2.0-Decision-26B-A4B-4bit)
 (OTel-Decision, unrelated to OpenTelemetry) and
 [karpo-decision](https://github.com/machinepulse-ai/karpo-decision) 4B
-(karpo), asking each whether a request needs a frontier model or a small,
-fast one.
+(karpo).
 
 ![Each decision model's chance that a request needs the frontier model, and where it sent the request.](/blog/auto-mode-on-modelplane/router-sees.svg)
 
@@ -243,9 +244,13 @@ means refitting the router.
 - **Certification holds the bound whatever picks the model.** A better
   decision model only moves more traffic to the cheap model at the same
   `maxLoss`, and a weaker one moves less without breaking the bound.
+- **Escalation sets the break-even.** Starting cheap pays only while the
+  expected cost, cheap attempts plus escalations, stays under the frontier
+  model's. A cheap model that escalates too often saves nothing however well
+  it's routed.
 - **What's eligible caps the saving.** In the SWE-bench pilot, subagents held
-  only 23 to 29% of tokens, so routing subagents alone caps the saving.
-  Interactive work saves nothing until a cheap model passes the latency filter.
+  only 23 to 29% of tokens, so routing subagents alone caps the saving. Our next
+  run adds an arm that routes the main loop too.
 - **Better labels and features gain more than a bigger classifier.** Dataset
   only matched the decision models, and every router we tried saved at most a
   little over half what a perfect router saves, in line with the plateau the
@@ -257,33 +262,51 @@ Each learned part stays out of v1 until the evidence calls for it:
 
 - **A decision model in the loop**, once its logged scores, replayed offline,
   save more than the fixed policy at the same `maxLoss`.
-- **A richer cost function** that prices caching, escalation and self-hosted
-  GPUs, once a second cheap candidate or a price gap makes list price misrank
-  them.
-- **Routing the main loop and whole sessions**, once certification covers
-  whole-session outcomes.
-- **Load-aware admission for interactive sessions**, once a cheap model
-  passes the interactive latency filter.
-- **Per-tenant dials** from a tenant's own eval plugins, once a tenant needs a
-  stricter dial.
+- **Richer row fields**, such as latency and a session's expected bill with
+  caching and self-hosted GPUs, once a client needs a trade the current fields
+  can't express.
+- **Routing interactive main loops**, once a cheap model passes the latency
+  filter and certifies on whole sessions.
+- **Tenant bounds** from a tenant's own eval plugins, once a tenant needs a stricter dial.
 - **Training on our own outcomes**, once enough whole-session labels are
   logged.
 
+## Simulating and proving the design
+
 {/* AUTO:sim */}
 
-We simulated the design to see where it breaks. Every number here is
-simulated, from assumed traffic and pool sizes, and none is measured.
+We simulated the design to see where it breaks, with the real routing code
+deciding. The numbers in this list are simulated from assumed traffic and pool
+sizes, and we measured none of them.
 
 - **Starting cheap needs a room check.** Sending every headless session to the
-  cheap pool fills its cache, so every turn re-reads its context and a headless
-  session takes 131 minutes against 6 on the frontier model. Checking the
-  pool's room first keeps headless sessions near 30 minutes at any load, for
-  16 to 34% more cost per passing task. v1 includes the check.
+  cheap pool fills its prompt cache, so every turn re-reads its context and a
+  headless session takes 131 minutes against 6 on the frontier model. Checking
+  the pool's room first keeps headless sessions at 13 to 16 minutes at any load,
+  for 20 to 25% more cost per passing task.
+- **The room check has to look ahead.** At peak load, admitting on the pool's
+  current memory use left the pools past eviction for 25 and 6 of 240 minutes.
+  Admitting on projected use, which counts what running sessions will still
+  grow into, kept them under for all of it. It cost cheap starts, which fell
+  from 89% to 71% of sessions, and money, from 48% to 59% of the frontier bill,
+  and the preferred pool still changed about 17 times an hour.
+- **Client cost functions stay inside the bound.** Clients with greedy,
+  cautious and changing cost functions shared two cheap pools. Each policy's
+  loss stayed under its `maxLoss`, and no running session moved when its client
+  switched policy.
 - **Pinning pays because of the prompt cache.** Switching models on every
   turn's score cost about 12% of frontier spend in cache re-writes, before any
   quality loss from switching.
 
 {/* /AUTO:sim */}
+
+The rules a bound depends on are small enough to prove, so we checked
+simplified forms of them in Lean 4. The proofs cover the break-even rule for
+starting cheap and the floor no policy can loosen. They also show that a tighter
+dial never makes a pick cheaper, that any cost function picks within the bound,
+and that testing rows in a fixed order caps the error across the whole table at
+one row's level. The memory check and the latency filter have no proofs, so we
+simulated them.
 
 ## Related work
 
