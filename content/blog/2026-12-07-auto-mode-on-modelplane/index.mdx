@@ -217,12 +217,21 @@ team-ci:
 
 ## Serving decides interactive savings
 
-Interactive savings depend on how fast the cheap model serves. Today MiMo
-serves about 25 tokens per second per stream, against about 127 for Opus. Until
-a cheap model meets the frontier model's latency and certifies for
-`interactive`, that preset keeps interactive work on the frontier model. The
-router reads each candidate's speed from the inference scheduler, so faster
-serving doesn't need a policy change.
+Each layer of how a request is handled has one owner:
+
+| Layer | What it answers | Set by |
+|---|---|---|
+| InferenceObjective | How long can this request wait in the queue? | The API key, lowered by a header |
+| Auto-mode policy | Which models may serve it, at what loss? | The operator, one policy per objective |
+| Serving profile | How fast is each model right now? | Measured by the platform |
+
+A developer feels turn time. A 500-token answer takes about 4 s from Opus at
+127 tokens per second, and about 20 s from MiMo at 25. Per-stream speed, not
+capacity, is what lets interactive work save: more replicas cut queueing but
+leave each stream at 25 tokens per second. Faster GPUs, a different parallel
+layout or speculative decoding change per-stream speed. When serving gets
+faster, the router picks it up with no policy change. Until then, `interactive`
+keeps work on the frontier model.
 
 ## Results
 

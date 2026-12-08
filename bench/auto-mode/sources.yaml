@@ -19,7 +19,7 @@
 #            link targets removed), `find` the text or texts it comes from in `source`
 # Slots fill.py writes (filled_slots) trace through fill.py to results/ and are left out here.
 
-proto_rev: 7bc5ce5  # the prototype commit the post follows; a resync bumps it
+proto_rev: 9443d7b  # the prototype commit the post follows; a resync bumps it
 
 filled_slots: [benchmark, chart-curves, chart-saving, table-public, chart-asking]
 
@@ -68,6 +68,7 @@ sections:
       - {file: "proto:docs/superpowers/specs/2026-12-08-auto-mode-goals-design.md", section: Eval plugins}
   - post: Serving decides interactive savings
     sources:
+      - {file: "proto:docs/superpowers/specs/2026-12-08-auto-mode-goals-design.md", section: Modes and latency}
       - {file: "proto:docs/superpowers/specs/2026-12-08-auto-mode-goals-design.md", section: Early experiments}
       - {file: "proto:docs/superpowers/specs/2026-12-08-auto-mode-goals-design.md", section: Goals}
       - {file: "proto:docs/superpowers/specs/2026-12-08-auto-mode-goals-design.md", section: Configuration}
@@ -115,6 +116,8 @@ blocks:
     source: "proto:docs/superpowers/specs/2026-12-08-auto-mode-goals-design.md"
 
 tables:
+  - header: "| Layer | What it answers | Set by |"
+    source: "proto:docs/superpowers/specs/2026-12-08-auto-mode-goals-design.md"
   - header: "| Subagents on | Pass | $ total | Subagent conversations to Opus | Wall median / p90 |"
     source: "proto:docs/superpowers/specs/2026-12-08-auto-mode-goals-design.md"
 
@@ -130,6 +133,9 @@ omitted:  # design-doc sections the post leaves out on purpose: how it's built, 
   - Degrees of freedom
   - Decisions for the builder
   - Left to the builder
+
+omitted_parts:  # parts of used sections the post leaves out on purpose (not checked; for reviewers)
+  - "Modes and latency: the objective header rules, the frozen baseline, admission and the stress cases"
 
 names:
   - {post: "Claude Opus 5.5", source: "proto:e2e/PREREG.md", find: "(`claude-opus-5-5`)"}
@@ -158,9 +164,12 @@ numbers:
     source: "proto:e2e/results/attempt2/report.md"
     find: ["keep 0.84 is", "keep 0.91 is"]
   # Serving
-  - post: "about 25 tokens per second per stream, against about 127 for Opus"
+  - post: "A 500-token answer takes about 4 s from Opus at 127 tokens per second, and about 20 s from MiMo at 25."
     source: "proto:docs/superpowers/specs/2026-12-08-auto-mode-goals-design.md"
-    find: "MiMo served about 25 tokens per second per stream under load, against about 127 for Opus"
+    find: "A 500-token answer takes about 4 s from Opus at 127 tokens per second, and about 20 s from MiMo at 25."
+  - post: "leave each stream at 25 tokens per second"
+    source: "proto:docs/superpowers/specs/2026-12-08-auto-mode-goals-design.md"
+    find: "leave each stream at 25 tokens per second"
   # SWE-bench Verified
   - post: "on 100 tasks run twice and extending to 200. A setup passes when a 95% upper bound on its loss is at most 0.10,"
     source: "proto:e2e/ATTEMPT3.md"
