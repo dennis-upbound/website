@@ -53,4 +53,5 @@ results: probes
 	BENCH_DIR="$(SCALED_DIR)" uv run -q waffle.py
 	for f in nines.json nines.md learning-curve.json learning-curve.svg waffle.json; do cp "$(SCALED_DIR)/results/$$f" results/second-pair-n9095/; done
 	uv run -q charts/concepts.py > /dev/null
+	cp results/router-sees.svg results/router-sees.png results/router-sees.csv ../../public/blog/auto-mode-on-modelplane/
 	uv run -q charts/fill.py --bench results --post $(POST) --assets ../../public/blog/auto-mode-on-modelplane

@@ -238,20 +238,23 @@ def concepts():
     opus = sum(r["model"] == "ml-team/opus" for v in smoke.values() for r in v)
     check(len(rows) == sum(len(v) for v in ans.values()) and sum(r["route"] == "Opus" for r in rows) == opus,
           f"router-sees: {len(rows)} request-model rows, {opus} routed to Opus as in smoke.json")
+    pub = REPO / "public/blog/auto-mode-on-modelplane"
+    check(all((pub / f"router-sees.{x}").read_bytes() == (RES / f"router-sees.{x}").read_bytes() for x in ("svg", "png", "csv")),
+          "router-sees: the copy in public/ is the one in results/")
     w = RES / "second-pair-n9095" / "waffle.json"
     if w.exists():
-        items = json.loads(w.read_text())["items"]
-        cells = list(csv.DictReader(open(RES / "waffle.csv")))
-        for panel, key in (("Random", "random"), ("Perfect router", "perfect")):
-            want = {"strong": sum(x[key] for x in items),
-                    "lost": sum(not x[key] and x["cheap"] < 1 and x["strong"] == 1 for x in items)}
-            got = {s: sum(c["panel"] == panel and c["state"] == s for c in cells) for s in want}
-            check(got == want and sum(c["panel"] == panel for c in cells) == len(items),
-                  f"waffle panel {panel}: {want['strong']} strong, {want['lost']} lost, as in the sample")
-        best = [c for c in cells if c["panel"].startswith("Best router")]
-        check(sum(c["state"] == "strong" for c in best) == sum(x["best"] for x in items) and len(best) == len(items),
-              "waffle panel Best router: strong count as in the sample")
-
+        panels = json.loads(w.read_text())["panels"]
+        cells = {(r["panel"], r["state"]): (int(r["squares"]), int(r["requests"])) for r in csv.DictReader(open(RES / "waffle.csv"))}
+        for key, panel in (("random", "Random"), ("best", "Our best router"), ("perfect", "Perfect router")):
+            c = panels[key]["counts"]
+            q = {k: 100 * v / sum(c.values()) for k, v in c.items()}  # largest remainder, recomputed here
+            sq = {k: int(v) for k, v in q.items()}
+            for k in sorted(q, key=lambda k: (-(q[k] - sq[k]), ("cheap", "lost", "strong").index(k)))[:100 - sum(sq.values())]:
+                sq[k] += 1
+            check(sum(sq.values()) == 100 and sq == panels[key]["squares"]
+                  and all(cells.get((panel, k)) == (sq[k], c[k]) for k in c),
+                  f"waffle {panel}: {sq['cheap']} cheap, {sq['lost']} lost, {sq['strong']} strong squares of 100, "
+                  f"largest remainder of {sum(c.values()):,} test requests")
 
 def shares_match(table):
     """The main figure plots saving at 90% kept over the pair's perfect-router saving: its table must hold exactly
@@ -268,7 +271,8 @@ def shares_match(table):
     check(ok and rows, f"results chart: every share is the saving over the possible saving ({len(rows)} dots)")
     pub = REPO / "public/blog/auto-mode-on-modelplane/results.csv"
     check(pub.exists() and pub.read_bytes() == table.read_bytes(), "the post's results chart table matches a fresh render")
-    words = [(0.2, "a fifth"), (0.25, "a quarter"), (1 / 3, "a third"), (0.5, "half"), (2 / 3, "two thirds"), (0.75, "three quarters")]
+    words = [(0.2, "a fifth"), (0.25, "a quarter"), (1 / 3, "a third"), (0.4, "two fifths"), (0.5, "half"),
+             (0.6, "three fifths"), (2 / 3, "two thirds"), (0.75, "three quarters")]
     word = lambda v: min(words, key=lambda f: abs(f[0] - v))[1]
     mean = {}
     for row in rows:

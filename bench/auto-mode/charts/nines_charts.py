@@ -20,7 +20,7 @@ colorblind check alone).
 import argparse, csv, json, pathlib
 import numpy as np
 import plots  # the site's surfaces, inks and fonts
-from plots import fraction, shares
+from plots import fraction, most_of, shares
 from plots import BAD, BG, GOOD, GRID, HEAD, INK, INK2, INK3, PCT, SMALL, TEXT, TITLE_FONT, W, bare, heading, name, plt
 
 SR_INK = "#9DB4C8"                # Semantic Router: light grey-blue, neither good nor bad
@@ -135,10 +135,14 @@ ROWS = plots.with_registry(["karpo-4b/nine", "karpo-4b/probe", "karpo-4b/ft", "q
 PAIRS = [("o", "1,598 items", -0.17), ("D", "9,095 items", 0.17)]  # marker, key label, row offset
 
 
+FIGURE = ["stack/xgb", "sr", "otel-26b/nine", "karpo-4b/nine", "qwen3-0.6b/ft", "dataset"]  # the main figure's rows;
+# every other router (new registry entries too) is in the raw table
+
+
 def mean_shares(runs):
-    """Each shown router's share of the possible saving at 90% kept, averaged over the pairs it ran on."""
+    """Each figure row's share of the possible saving at 90% kept, averaged over the pairs it ran on."""
     return {k: float(np.mean([shares(r, k)[0] for r in runs if k in r["rows"]]))
-            for k in ROWS if k != "random" and any(k in r["rows"] for r in runs)}
+            for k in FIGURE if any(k in r["rows"] for r in runs)}
 
 
 def results(runs, out, name_):
@@ -161,9 +165,9 @@ def results(runs, out, name_):
     rnd = [shares(r, "random")[0] for r in runs]
     lo_r, hi_r = min(rnd) - 0.01, max(rnd) + 0.01
     ax.axvspan(lo_r, hi_r, color=BAD, alpha=0.35, lw=0, zorder=0)
-    ax.text((lo_r + hi_r) / 2, -0.6, "Random", color=INK2, fontsize=SMALL - 1, ha="center", va="bottom")
+    ax.text((lo_r + hi_r) / 2, n - 0.47, "Random", color=INK2, fontsize=SMALL - 1, ha="center", va="bottom")
     for i, k in enumerate(keys):
-        ax.plot([0, 1], [i, i], color=GRID, linewidth=3, solid_capstyle="round", zorder=0)  # the possible saving
+        ax.plot([0, 1], [i, i], color="#0B2A3F", linewidth=9, solid_capstyle="butt", zorder=0)  # the possible saving
         for (m, lab, dy), run in zip(PAIRS, runs):
             if k not in run["rows"]:
                 continue
@@ -178,7 +182,7 @@ def results(runs, out, name_):
     ax.fill_between([top, 1], -0.34, 0.34, color=INK3, alpha=0.18, lw=0, zorder=0)
     ax.annotate("", xy=(top, -0.5), xytext=(1, -0.5), arrowprops=dict(arrowstyle="|-|,widthA=0.3,widthB=0.3",
                 color=INK2, lw=1))
-    ax.text(1, -0.62, f"headroom: about {fraction(1 - mean[best])} the saving no router reaches yet",
+    ax.text(1, -0.62, f"headroom: about {fraction(1 - top)} of the saving no router reaches yet",
             color=INK2, fontsize=SMALL - 1, ha="right", va="bottom")
     wrap = lambda t: t if len(t) <= 22 or ", " not in t else ",\n".join(t.rsplit(", ", 1))  # long names on two lines
     ax.set_yticks(range(n)); ax.set_yticklabels([wrap(name(k)) for k in keys], color=INK, fontsize=TEXT)
@@ -188,7 +192,7 @@ def results(runs, out, name_):
              Line2D([], [], marker="o", color="none", markerfacecolor=BG, markeredgecolor=INK2, markersize=7, markeredgewidth=1.5)]
     fig.legend(keyh, [lab for _, lab, _ in PAIRS] + ["meets 90% kept", "unresolved"], loc="lower left",
                bbox_to_anchor=(0.02, 0.01), ncol=4, frameon=False, labelcolor=INK2, fontsize=SMALL, handletextpad=0.3, columnspacing=1.0)
-    heading(fig, f"The best routers get about {fraction(mean[best])} the possible saving",
+    heading(fig, f"The best routers get {most_of(mean[best])} the possible saving",
             "Keeping 90% of what the strong model solves.\n"
             "100% is a router that knows which requests the cheap model handles.", 1 - 0.2 / H)
     save(fig, out, name_)

@@ -8,9 +8,9 @@ uv run charts/concepts.py [--out DIR]     # default: results/
 
   router-sees  the ten example requests (examples/examples.yaml) against each decision model's yes/no answers
                (examples/answers.json), and the route each model picked in the smoke test (examples/smoke.json)
-  waffle       100 real test requests of the 9,095-item pair (results/second-pair-n9095/waffle.json, from the
-               bench's waffle.py) in a 10 x 10 grid, three times: where Random, the best learned router and a
-               perfect router send each one at 90% kept
+  waffle       the 9,095-item pair's test requests (results/second-pair-n9095/waffle.json, from the bench's
+               waffle.py), each square 1% of them, three times: where Random, our best router and a perfect
+               router send them at 90% kept
 Each writes SVG, PNG and a CSV table view.
 """
 import csv, json, pathlib
@@ -21,7 +21,7 @@ from matplotlib.colors import LinearSegmentedColormap
 from matplotlib.patches import FancyBboxPatch
 
 import plots
-from plots import BAD, BG, GOOD, GRID, HEAD, INK, INK2, INK3, SMALL, TEXT, TITLE_FONT, W, fraction, heading, plt
+from plots import BAD, BG, GOOD, GRID, HEAD, INK, INK2, INK3, SMALL, TEXT, TITLE_FONT, W, heading, plt
 
 HERE = pathlib.Path(__file__).resolve().parent.parent
 OUT = HERE / "results"
@@ -89,40 +89,44 @@ def router_sees():
     return split
 
 
+NICE = sorted({(1, n) for n in (2, 3, 4, 5, 6, 8, 10, 12, 15, 20, 25, 30, 40, 50, 100)} |
+              {(a, b) for b in (3, 4, 5) for a in range(2, b)}, key=lambda f: f[0] / f[1])
+
+
+def in_words(p):
+    """A share of requests as a plain "about a in b"."""
+    if p == 0:
+        return "none"
+    a, b = min(NICE, key=lambda f: abs(f[0] / f[1] - p))
+    return f"about {a} in {b}"
+
+
 def waffle():
     W_ = json.loads((HERE / "results" / "second-pair-n9095" / "waffle.json").read_text())
-    it = W_["items"]
-    panels = [("random", "Random"), ("best", f"Best router: {plots.name(W_['best'])}"), ("perfect", "Perfect router")]
-    cs = sum(x["cost_strong"] for x in it)
-    saving = lambda r: 1 - sum(x["cost_strong"] if x[r] else x["cost_cheap"] for x in it) / cs
-    share = {r: saving(r) / saving("perfect") for r, _ in panels}
-    words = {r: "all of it" if share[r] > 0.97 else f"about {fraction(share[r])}" for r, _ in panels}
-    fig = plt.figure(figsize=(W, 4.4))
+    panels = [("random", "Random"), ("best", "Our best router"), ("perfect", "Perfect router")]
+    fig = plt.figure(figsize=(W, 5.0))
     rows = []
     for j, (r, label) in enumerate(panels):
-        ax = fig.add_axes([0.03 + j * 0.33, 0.27, 0.28, 0.28 * W / 4.4])
+        sq, c = W_["panels"][r]["squares"], W_["panels"][r]["counts"]
+        assert sum(sq.values()) == 100
+        ax = fig.add_axes([0.03 + j * 0.33, 0.3, 0.28, 0.28 * W / 5.0])
         ax.set_xlim(-0.6, 9.6); ax.set_ylim(9.6, -0.6); ax.set_aspect("equal"); ax.axis("off")
-        n = {"saved": 0, "lost": 0, "strong": 0}
-        for i, x in enumerate(it):
+        states = [st for st in ("cheap", "lost", "strong") for _ in range(sq[st])]
+        for i, st in enumerate(states):
             cx, cy = i % 10, i // 10
-            if x[r]:
-                state = "strong"
+            if st == "strong":
                 ax.add_patch(plt.Rectangle((cx - 0.4, cy - 0.4), 0.8, 0.8, facecolor="none", edgecolor=INK3, linewidth=1))
-            elif x["cheap"] < 1 and x["strong"] == 1:  # the strong model would have solved it: a lost task
-                state = "lost"
-                ax.add_patch(plt.Rectangle((cx - 0.4, cy - 0.4), 0.8, 0.8, facecolor=BAD, edgecolor=BAD, linewidth=1))
-                ax.plot([cx - 0.25, cx + 0.25], [cy - 0.25, cy + 0.25], color=BG, linewidth=1.6)
-                ax.plot([cx - 0.25, cx + 0.25], [cy + 0.25, cy - 0.25], color=BG, linewidth=1.6)
             else:
-                state = "saved"
-                ax.add_patch(plt.Rectangle((cx - 0.4, cy - 0.4), 0.8, 0.8, facecolor=GOOD, edgecolor=GOOD, linewidth=1))
-            n[state] += 1
-            rows.append([label, x["id"], cx, cy, state])
+                col = GOOD if st == "cheap" else BAD
+                ax.add_patch(plt.Rectangle((cx - 0.4, cy - 0.4), 0.8, 0.8, facecolor=col, edgecolor=col, linewidth=1))
+                if st == "lost":
+                    ax.plot([cx - 0.25, cx + 0.25], [cy - 0.25, cy + 0.25], color=BG, linewidth=1.6)
+                    ax.plot([cx - 0.25, cx + 0.25], [cy + 0.25, cy - 0.25], color=BG, linewidth=1.6)
+        n = sum(c.values())
         ax.text(4.5, -1.0, label, ha="center", va="bottom", fontsize=TEXT, color=INK)
-        ax.text(4.5, 10.2, f"saves {words[r]}" + (" of what's possible" if r == "random" else ""),
-                ha="center", va="top", fontsize=SMALL, color=INK2)
-        ax.text(4.5, 11.3, f"{n['saved']} cheap, {n['lost']} lost, {n['strong']} strong", ha="center", va="top",
-                fontsize=SMALL - 1.5, color=INK3)
+        ax.text(4.5, 10.2, f"sends {in_words((c['cheap'] + c['lost']) / n)}\nto the cheap model,\nloses {in_words(c['lost'] / n)}",
+                ha="center", va="top", fontsize=SMALL - 1, color=INK2, linespacing=1.4)
+        rows += [[label, st, sq[st], c[st]] for st in ("cheap", "lost", "strong")]
     from matplotlib.lines import Line2D
     keyh = [Line2D([], [], marker="s", color="none", markerfacecolor=GOOD, markeredgecolor=GOOD, markersize=9),
             Line2D([], [], marker="X", color="none", markerfacecolor=BAD, markeredgecolor=BAD, markersize=9),
@@ -130,13 +134,13 @@ def waffle():
     fig.legend(keyh, ["cheap model, nothing lost", "cheap model, a task lost", "strong model"], loc="lower left",
                bbox_to_anchor=(0.02, 0.0), ncol=3, frameon=False, labelcolor=INK2, fontsize=SMALL)
     heading(fig, "A perfect router sends far more requests to the cheap model, and loses none",
-            f"{W_['n']} real requests, the same in each panel. Each router keeps 90% of what the strong model solves.", 0.97)
+            "Each square is 1% of the benchmark's test requests.\nEach router keeps 90% of what the strong model solves.", 0.97)
     plots.save(fig, OUT, "waffle")
     with open(OUT / "waffle.csv", "w", newline="") as fh:
         w = csv.writer(fh)
-        w.writerow(["panel", "id", "column", "row", "state"])
+        w.writerow(["panel", "state", "squares", "requests"])
         w.writerows(rows)
-    return share, words
+    return {r: W_["panels"][r]["squares"] for r, _ in panels}
 
 
 if __name__ == "__main__":

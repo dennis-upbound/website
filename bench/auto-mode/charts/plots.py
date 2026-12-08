@@ -66,8 +66,13 @@ def name(k):
     return NAMES[k.replace(" +dataset", "").split("/")[0]] + (" + dataset" if plus else "")
 
 
-FRACTIONS = [(0.2, "a fifth"), (0.25, "a quarter"), (1 / 3, "a third"), (0.5, "half"), (2 / 3, "two thirds"),
-             (0.75, "three quarters")]
+FRACTIONS = [(0.2, "a fifth"), (0.25, "a quarter"), (1 / 3, "a third"), (0.4, "two fifths"), (0.5, "half"),
+             (0.6, "three fifths"), (2 / 3, "two thirds"), (0.75, "three quarters")]
+
+
+def most_of(v):
+    """A title's share in words: "about half", "a little over half", else the nearest rough fraction."""
+    return "about half" if 0.45 <= v < 0.55 else "a little over half" if 0.55 <= v < 0.65 else f"about {fraction(v)}"
 
 
 def fraction(v):
