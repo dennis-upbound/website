@@ -291,9 +291,6 @@ Each router is fitted on requests where we know how both models did.
 - **Oracle** escalates only the requests the frontier model passes and the cheap
   model fails. No real router can do better.
 
-Live, the proxy reruns a share of MiMo conversations on Opus and serves the
-regression rate's 95% upper bound on `/metrics`.
-
 ## Results
 
 We changed the model pair and the scoring after seeing test results, and the
@@ -322,8 +319,6 @@ The quality targets leave out arenahard, whose labels are partial credit, which 
   Semantic Router's classifier trained on.
 - **Intervals.** Nested cross-validation, with 90% bootstrap intervals
   resampled within each dataset.
-- **Dataset-only baseline.** Datasets differ a lot in how often the cheap model
-  fails, and agent traffic has no such label.
 - **Verdicts.** A router meets the target when the 90% interval on its held-out
   regression rate stays under it. It's unresolved when the interval straddles
   the target, so the data can't say either way. Not
@@ -371,6 +366,15 @@ On the full-size pair (9,095 items), the checker reads each answer that Semantic
 
 Both checkers are poorly calibrated, with expected calibration error 0.32 for karpo 4B and 0.37 for OTel-Decision 26B. At the 99%-kept threshold the checkers still accept 5% (karpo 4B) and 7% (OTel-Decision 26B) of the cheap model's failures they see. The karpo 4B checker's own GPU time is not in these savings: it adds about 1% of the 99%-kept saving, leaving 5%.
 {/* /AUTO:chart-saving */}
+
+The lost tenth is hard to spot: on the full-size pair, every lost cheap answer
+is complete and plausible but wrong. HLE's expert questions and tau2's
+multi-step tool tasks account for two thirds of the loss, and SimpleQA, about half the
+benchmark, loses none. A checker catches 77 of 82 misses, but re-sending them
+costs most of the saving (87%). In auto mode the Opus main loop and the tests
+check subagent output, so the risky case is an unattended run that nothing checks,
+which the `throughput` policy's checkpoints and the
+[escalation items](#when-it-gets-it-wrong) cover.
 
 {/* AUTO:table-public */}
 <details>
