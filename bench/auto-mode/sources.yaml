@@ -63,7 +63,7 @@ sections:
       - {file: "proto:docs/superpowers/specs/2026-12-08-auto-mode-goals-design.md", section: "Failure flow"}
       - {file: "proto:docs/superpowers/specs/2026-12-08-auto-mode-goals-design.md", section: "Routing a session"}
       - {file: "proto:e2e/results/attempt2/report.md"}
-  - post: Certification and the shadow check
+  - post: Certification and drift
     sources:
       - {file: "proto:docs/superpowers/specs/2026-12-08-auto-mode-goals-design.md", section: "Certification and the shadow check"}
       - {file: "proto:docs/superpowers/specs/2026-12-08-auto-mode-goals-design.md", section: "Routing a session"}

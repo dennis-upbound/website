@@ -163,7 +163,7 @@ Whether retrying the same model fixes a miss, the samples are too small to say.
 
 {/* /AUTO:retry-same */}
 
-### Certification and the shadow check
+### Certification and drift
 
 The dial means something only if loss is measured on real work. Eval plugins
 supply those labels. A plugin is an
@@ -171,16 +171,26 @@ supply those labels. A plugin is an
 harness in a sandbox and whose scorer returns pass or fail. Our SWE-bench
 harness is the first, and v1 runs only the platform's plugins.
 
-- **Certification.** An offline job runs each candidate on the eval tasks next
-  to the frontier model alone, and bounds each row's loss. Rows are tested in a
-  fixed order, stopping at the first that fails, so the cheapest-looking row
-  can't be one that passed by luck. Every policy reads this one table, and a new
-  model, serving profile or harness version starts recertification.
-- **Shadow check.** A sample of eval-tagged cheap sessions reruns on the
-  frontier model. When a sequential test on a tenant's pairs fails, that
-  tenant's new sessions go to the frontier model. It clears when a canary of
-  the tenant's live sessions passes the same test, never on recertifying against
-  the fixed eval, which can't see drift. For untagged sessions, escalation rates act as drift alarms.
+Certification is offline. A job runs each candidate on the eval tasks next to
+the frontier model alone, and bounds each row's loss. Rows are tested in a fixed
+order, stopping at the first that fails, so the cheapest-looking row can't be
+one that passed by luck. Every policy reads this one table.
+
+A certified bound is only as good as the eval's match to live work. Each row
+below is a change after certification and auto mode's response to it.
+
+| What changes | What catches it | What auto mode does |
+|---|---|---|
+| A model, its serving profile or the harness version | The table's key, which includes all of them | Recertifies the affected rows |
+| A tenant's work drifts from the eval | Shadow check: a sample of eval-tagged cheap sessions reruns on the frontier model, and a sequential test runs on each tenant's pairs | Sends that tenant's new sessions to the frontier model until a canary of its live sessions passes the same test |
+| Untagged traffic drifts | Escalation and deadline-miss rates against their certified levels | Raises a drift alarm |
+| Evidence accumulates | Recertification on more samples narrows the bounds | Lets the operator tighten `maxLoss` ([Part 2](/blog/auto-mode-routers)) |
+
+Recertifying against the fixed eval never clears the fail-safe, since that eval
+can't see drift. The bound is stated as certified on SWE-bench. A tenant whose
+work looks nothing like it needs its own eval plugin, which waits for tenant
+bounds.
+
 - **Scorers.** v1 uses tests only, since a model-graded scorer biases loss.
 
 ## Objectives
