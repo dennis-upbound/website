@@ -184,7 +184,7 @@ The same runs with a router fitted on outcomes: running.
 
 The operator sets a quality target and the router meets it as cheaply as it
 can. The regression rate is the share of tasks Opus solves that auto mode gets
-wrong, so keeping 90% means a regression rate under 10%. We report net pass rate
+wrong, so keeping 90% means auto mode breaks under 1 in 10 of them. We report net pass rate
 only alongside, since tasks only MiMo solves would cancel out broken ones.
 
 Each router, fitted on requests where we know how both models did, predicts the chance that the cheap model fails where the strong one passes, and
@@ -236,8 +236,9 @@ answers the benchmark rarely cuts off.
   reached means only always strong met the target on validation, in every fold.
 - **Sample size.** With no breaks in n tasks the strong model solves, the 95%
   upper bound on regression rate is about
-  [3/n](https://en.wikipedia.org/wiki/Rule_of_three_(statistics)). So 90% kept
-  needs 30 such tasks, 99% needs 300 and 99.9% needs 3,000.
+  [3/n](https://en.wikipedia.org/wiki/Rule_of_three_(statistics)). So each
+  extra nine needs 10× the tasks: 30 for 90% kept, 300 for 99% and 3,000 for
+  99.9%.
 
 {/* AUTO:benchmark */}
 The benchmark has 2,348 items. The quality targets use the 1,598 outside arenahard, whose labels are partial credit. The cheap model is Qwen2.5-Coder-7B-Instruct and the strong model is gpt-5-chat. The second pair, deepseek-v3.1-terminus to gpt-5, has 9,095 items without arenahard and MMLU-Pro, 4,351 of which gpt-5 passes.
@@ -363,8 +364,8 @@ Cost per request, the break-even request rate and the added latency: running.
   [`CLAUDE_CODE_SUBAGENT_MODEL=auto`](https://code.claude.com/docs/en/model-config)
   and keep the main conversation on Opus.
 - **Pinning.** Switching models mid-conversation discards the prompt cache, and
-  most of an ongoing conversation's input is cache reads, which Opus bills at
-  $0.20 per million tokens against $4 fresh. Auto mode saves on output and each
+  most of an ongoing conversation's input is cache reads, which Opus bills at a
+  twentieth of the fresh price ($0.20 against $4 per million tokens). Auto mode saves on output and each
   turn's fresh input, so it suits short, output-heavy subagents more than long
   sessions. Keeping a conversation on the replica holding its cache needs
   [session affinity](https://github.com/modelplaneai/modelplane/issues/693),
@@ -401,7 +402,8 @@ Cost per request, the break-even request rate and the added latency: running.
 - **Leakage.** The decision models' training data is unpublished and may
   include these datasets.
 - **Stand-in pair.** The benchmark has bare requests, not subagent tasks. Its
-  cheap model passes 24% of items to gpt-5-chat's 66%, a wider gap than we
+  cheap model passes just over a third as many items as gpt-5-chat, 24% to
+  66%, a wider gap than we
   expect between MiMo and Opus.
 - **Different inputs.** The CPU encoders see only a request's first 512 tokens.
 - **One pair.** Each router learns one model pair, so swapping a model means

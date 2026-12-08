@@ -88,7 +88,8 @@ def claims():
              st["sr"] == st["dataset"] == "ok" and all(st[k] == "unresolved" for k in ("karpo-4b/nine", "otel-26b/nine", "random")),
              "statuses at 90% kept, 9,095 items")
     says("with 90% bootstrap intervals", True, "every bootstrap interval in results/ is 90%")
-    says(f"passes {p(qc)} of items to gpt-5-chat's {p(qs)}", True, f"pass rates {qc:.4f} and {qs:.4f}")
+    says(f"passes just over a third as many items as gpt-5-chat, {p(qc)} to {p(qs)}", 1 / 3 < qc / qs < 0.4,
+         f"pass rates {qc:.4f} and {qs:.4f}")
     tt = json.loads((RES / "threshold-transfer.json").read_text())["summary"]
     for k, ms in tt.items():
         check(ms["quantile"]["directions"] == 20 and ("raw" in ms) == k.endswith("/nine"),
