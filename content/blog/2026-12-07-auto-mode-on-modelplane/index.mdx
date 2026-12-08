@@ -75,8 +75,8 @@ conversation starts, the caller and the session id, so a subagent, with its own
 system prompt and smaller tool set, gets its own pin. Replicas agree on pins without shared state
 because the decision model runs in vLLM's
 [batch invariance](https://docs.vllm.ai/en/stable/features/batch_invariance/)
-mode: 200 SWE-bench Verified tasks got the same answers scored alone and 32 at
-a time, shuffled.
+mode, which gave 200 SWE-bench Verified tasks the same answers alone and 32 at a
+time.
 
 ### Ask a decision model
 
@@ -243,8 +243,7 @@ on work Opus finishes in 2.
 
 - **Stuck guard.** Each MiMo-pinned conversation gets a budget of wall
   time, turns and error streaks, set from Opus's p90 on the same work. On
-  overrun the next request goes to Opus, and the conversation continues in
-  place.
+  overrun the conversation moves to Opus in place.
 - **Sticky escalation.** Once a conversation escalates, through the
   guard, a failed check or a user's redo, it stays on Opus for the rest of the
   session.
@@ -323,11 +322,10 @@ The quality targets leave out arenahard, whose labels are partial credit, which 
   regression rate stays under it. It's unresolved when the interval straddles
   the target, so the data can't say either way. Not
   reached means only always frontier met the target on validation, in every fold.
-- **Sample size.** With no breaks in n tasks the frontier model solves, the 95%
-  upper bound on regression rate is about
-  [3/n](https://en.wikipedia.org/wiki/Rule_of_three_(statistics)). So each
-  extra nine needs 10× the tasks: 30 for 90% kept, 300 for 99% and 3,000 for
-  99.9%.
+- **Sample size.** With no breaks in n frontier passes, the regression rate's
+  95% bound is about
+  [3/n](https://en.wikipedia.org/wiki/Rule_of_three_(statistics)), so each
+  extra nine needs 10× the tasks: 30, 300, then 3,000.
 
 {/* AUTO:chart-curves */}
 ![Each router's saving at 90% kept, as a share of the most any router could save, on both benchmark pairs (1,598 and 9,095 requests), with 90% intervals. The best, XGBoost stack, gets a little over half of it, and random routing about a fifth. Filled dots meet the target and hollow dots are unresolved.](/blog/auto-mode-on-modelplane/results.svg)
@@ -344,6 +342,14 @@ The quality targets leave out arenahard, whose labels are partial credit, which 
 
 Counted by requests, our best router looks close to Random because both must
 keep 90%. The gap that matters is the one to the perfect router.
+
+Dataset only, which just knows which benchmark a request came from, ranks
+requests as well as the decision models (ROC AUC 0.66) and meets the target. The
+honest gain is each router's margin over it: about a quarter and an eighth of
+the possible saving for the XGBoost stack on the two pairs, and a tenth for
+Semantic Router
+([gain-vs-dataset.csv](/blog/auto-mode-on-modelplane/gain-vs-dataset.csv)).
+Agent traffic has no dataset label, so dataset only isn't available live.
 
 {/* AUTO:chart-saving */}
 | Target | Best single decision model, 1,598 items | Best single decision model, 9,095 items | Random, 1,598 items | Random, 9,095 items | Oracle, 1,598 items | Oracle, 9,095 items |
@@ -408,8 +414,7 @@ Narrow questions are no cheaper than asking for the decision directly. On the te
 {/* /AUTO:chart-asking */}
 
 The narrow questions come from our
-[last post](/blog/decision-models-on-modelplane), where they beat asking
-directly.
+[last post](/blog/decision-models-on-modelplane).
 
 <details>
 <summary>The questions</summary>
@@ -465,9 +470,6 @@ Running. The set is small and from one team: read it for direction.
 
 ### Router cost
 
-A GPU router must save more than it costs, against Semantic Router's classifier
-on a CPU.
-
 {/* AUTO:cost */}
 
 Cost per request, the break-even request rate and the added latency: running.
@@ -496,8 +498,7 @@ Cost per request, the break-even request rate and the added latency: running.
   [`SubagentStop` hook](https://code.claude.com/docs/en/hooks) can run the check
   and, on a fail, escalate the conversation.
 - **Other harnesses.** Any harness that sets a base URL and model name can use
-  `model: auto`. It saves most where the harness has a cheap role to route,
-  like Aider's [weak and editor models](https://aider.chat/docs/config/options.html)
+  `model: auto`, saving most where it has a cheap role, like Aider's [weak and editor models](https://aider.chat/docs/config/options.html)
   or OpenCode's [per-agent models](https://opencode.ai/docs/agents/).
 
 ## Caveats
@@ -540,14 +541,9 @@ Cost per request, the break-even request rate and the added latency: running.
 - NVIDIA's
   [LLM Router blueprint](https://developer.nvidia.com/blog/deploying-the-nvidia-ai-blueprint-for-cost-efficient-llm-routing/)
   classified tasks and complexity, and is now part of NeMo Switchyard.
-- [RouterArena](https://arxiv.org/abs/2510.00202),
-  [RouterBench](https://arxiv.org/abs/2403.12031) and LLMRouterBench compare
-  routers on shared data.
 - [Conformal Arbitrage](https://arxiv.org/abs/2506.00911) and
   [routing to surrogates with safety guarantees](https://arxiv.org/abs/2603.14623)
   set a threshold that keeps bad outcomes under a budget.
-- A [hybrid evaluation of four routers](https://arxiv.org/abs/2608.14641)
-  compares routing per task and per session, the choice pinning makes.
 
 ## Run it yourself
 
