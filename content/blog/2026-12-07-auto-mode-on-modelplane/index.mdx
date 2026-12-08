@@ -84,7 +84,7 @@ PRO 6000 GPUs, against Opus at Anthropic's API.
 Each objective has a policy with one dial, `maxLoss`.
 
 ```yaml
-# auto-policies.yaml (a Modelplane resource later; a file in the router now)
+# auto-policies.yaml: the operator's policies, the floor
 interactive:                  # someone is waiting
   maxLoss: 0.05
 headless:                     # CI, batch, long-horizon agents: nobody is waiting
@@ -165,11 +165,10 @@ Whether retrying the same model fixes a miss, the samples are too small to say.
 
 ### Certification and drift
 
-The dial means something only if loss is measured on real work. Eval plugins
-supply those labels. A plugin is an
-[Inspect](https://inspect.aisi.org.uk/) task package whose solver runs the
-harness in a sandbox and whose scorer returns pass or fail. Our SWE-bench
-harness is the first, and v1 runs only the platform's plugins.
+The dial means something only if loss is measured on real work. Evals supply
+those labels. An eval is a Kubernetes Job that runs an agent harness on tasks
+with a model and reports pass or fail per task. Our SWE-bench harness, an
+[Inspect](https://inspect.aisi.org.uk/) task whose tests score it, is the first.
 
 Certification is offline. A job runs each candidate on the eval tasks next to
 the frontier model alone, and bounds each row's loss. Rows are tested in a fixed
@@ -202,12 +201,29 @@ loss.
 ### Bring your own eval
 
 The bound above is certified on SWE-bench, and a tenant's work may look nothing
-like it. So a tenant controls its dial with its own eval. The interface is a
-Kubernetes Job: the tenant supplies a container image with its dataset, harness
-and tests, and tags its live sessions with that eval. The platform runs the
-image in the tenant's namespace with the gateway URL, a model and sample IDs,
-and reads back pass or fail per sample. It computes every bound from those
-labels. A Modelplane or Crossplane API can register the image later.
+like it. So a tenant controls its dial with its own eval, a Crossplane
+composite resource whose runs are Jobs in the tenant's namespace:
+
+```yaml
+apiVersion: auto.modelplane.ai/v1alpha1
+kind: AutoEval
+metadata: {name: acme-ci, namespace: acme}
+spec:
+  image: registry.acme.dev/acme-ci-eval:1.4   # its tasks, harness and checks
+  task: acme-ci                               # live sessions carry x-auto-task: acme-ci/<sample id>
+  tasks: {format: open-harness-bench, path: tasks/ci}
+  harness:                                    # HarnessConfig fields, or an Open Harness Bench agent
+    context: {skillRef: {name: acme-ci-skill, path: skills/acme-ci.md}}
+    execution: {iterations: 5, trials: 1, timeoutSeconds: 1800}
+  runs:                                       # the certifier and the shadow check add these
+  - {name: mimo-b1, model: ml-team/mimo, samples: [ci-101, ci-102]}
+```
+
+Tasks can use [Open Harness Bench](https://github.com/OutcomeRouter/open)'s
+format, with visible and withheld checks, or Inspect's. Each Job gets the
+gateway URL, a model and sample IDs, and prints pass or fail per sample. The
+platform computes every bound from those labels. Tenant policies are composite
+resources too, `AutoPolicy`, under the same floor.
 
 Certification then adds rows for that tenant, and a candidate starts cheap for
 it only while both the platform's row and the tenant's are within `maxLoss`. A
@@ -215,7 +231,7 @@ tenant eval can only tighten. An easy one buys nothing. The tenant sets its own
 `maxLoss` at or below the operator's and tightens it as its own rows narrow.
 The shadow check reruns its sessions under its own eval, so drift is measured
 on its work. Its certification and shadow runs bill to it and run in its
-namespace. v1 runs only platform plugins, and tenant evals come next.
+namespace. v1 runs only the platform's evals, and tenant evals come next.
 
 ## Objectives
 

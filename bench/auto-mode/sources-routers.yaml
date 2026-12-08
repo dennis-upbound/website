@@ -2,7 +2,7 @@
 # The no-secret-sauce rule holds here too: the Later items are named at concept level only.
 
 post: content/blog/2026-12-14-auto-mode-routers/index.mdx
-proto_rev: a64e8db  # the prototype commit the post follows; a resync bumps it
+proto_rev: 7a94959  # the prototype commit the post follows; a resync bumps it
 
 filled_slots: [benchmark, chart-curves, chart-saving, table-public, chart-asking]
 
