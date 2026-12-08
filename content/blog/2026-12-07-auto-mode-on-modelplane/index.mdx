@@ -27,14 +27,11 @@ of the tasks Opus solves.
 
 {/* AUTO:headline */}
 
-On LLMRouterBench at 90% kept, the best learned router saves about 2.6 times
-what random routing does: 31% against 12%, and 42% against 16% on a second
-model pair. At 99% it saves 3% at most, and our samples can't show 99.9%. Off
-the shelf, decision models don't beat Semantic Router's trained classifier. An
-oracle saves 61 to 70%, so next we fine-tune a decision model on these outcomes.
-Past 90%, savings must come from checking the cheap model's answer and retrying.
-A perfect check keeps everything and saves about 17 to 18%. SWE-bench Verified
-is running.
+Keeping 90% of the tasks the strong model solves, our best router saves 2.6×
+what random routing does. Aim higher and there's almost nothing left to save.
+Off-the-shelf decision models are no better than a small trained classifier. A
+perfect router would save over half the bill, so next we fine-tune a decision
+model. SWE-bench Verified results are still coming in.
 
 {/* /AUTO:headline */}
 
