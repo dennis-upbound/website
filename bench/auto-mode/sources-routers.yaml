@@ -2,7 +2,7 @@
 # The no-secret-sauce rule holds here too: the Later items are named at concept level only.
 
 post: content/blog/2026-12-14-auto-mode-routers/index.mdx
-proto_rev: a2a9129  # the prototype commit the post follows; a resync bumps it
+proto_rev: 9303c45  # the prototype commit the post follows; a resync bumps it
 
 filled_slots: [benchmark, chart-curves, chart-saving, table-public, chart-asking]
 
@@ -38,7 +38,7 @@ sections:
   - post: Later, and what brings it in
     sources:
       - {file: "proto:docs/superpowers/specs/2026-12-08-auto-mode-goals-design.md", section: "Later, and what brings it in"}
-      - {file: "proto:docs/research/2026-12-08-router-stress-test.md"}
+      - {file: "proto:docs/research/2026-12-08-router-sim.md"}
   - post: Related work
     sources:
       - {file: "proto:docs/superpowers/specs/2026-12-08-auto-mode-goals-design.md", section: "References"}
@@ -94,3 +94,13 @@ numbers:
   - post: "only 23 to 29% of tokens"
     source: "proto:docs/superpowers/specs/2026-12-08-auto-mode-goals-design.md"
     find: "Subagents hold only 23 to 29% of tokens"
+  # AUTO:sim, written by hand from the simulator note (every number simulated)
+  - post: "a headless session takes 131 minutes against 6 on the frontier model"
+    source: "proto:docs/research/2026-12-08-router-sim.md"
+    find: "A headless session takes 131 minutes against 6 on the frontier."
+  - post: "near 30 minutes at any load, for 16 to 34% more cost per passing task"
+    source: "proto:docs/research/2026-12-08-router-sim.md"
+    find: "headless wall time near 30 min at any load, for 16–34% more $/pass"
+  - post: "about 12% of frontier spend in cache re-writes"
+    source: "proto:docs/research/2026-12-08-router-sim.md"
+    find: "per-turn switching costs about 12% of frontier spend in cache re-writes"

@@ -21,7 +21,7 @@
 # Slots fill.py writes (filled_slots) trace through fill.py to results/ and are left out here.
 
 post: content/blog/2026-12-07-auto-mode-on-modelplane/index.mdx
-proto_rev: a2a9129  # the prototype commit the post follows; a resync bumps it
+proto_rev: 9303c45  # the prototype commit the post follows; a resync bumps it
 
 filled_slots: []  # the bench slots are in the routers post
 
@@ -52,6 +52,10 @@ sections:
     sources:
       - {file: "proto:docs/superpowers/specs/2026-12-08-auto-mode-goals-design.md", section: "Routing a session"}
       - {file: "proto:docs/superpowers/specs/2026-12-08-auto-mode-goals-design.md", section: "Sessions and affinity"}
+  - post: Where it runs
+    sources:
+      - {file: "proto:docs/superpowers/specs/2026-12-08-auto-mode-goals-design.md", section: "Where it runs"}
+      - {file: "proto:docs/superpowers/specs/2026-12-08-auto-mode-goals-design.md", section: "Sessions and affinity"}
   - post: Recovery
     sources:
       - {file: "proto:docs/superpowers/specs/2026-12-08-auto-mode-goals-design.md", section: "Failure flow"}
@@ -73,7 +77,7 @@ sections:
       - {file: "proto:e2e/ATTEMPT3.md", section: "Arms"}
       - {file: "proto:e2e/ATTEMPT3.md", section: "Primary analysis"}
       - {file: "proto:e2e/results/attempt2/report.md"}
-      - {file: "proto:automode/policies.yaml"}
+      - {file: "proto:automode/cost_later.yaml"}
   - post: Modelplane alignment
     sources:
       - {file: "proto:docs/superpowers/specs/2026-12-08-auto-mode-goals-design.md", section: "Modelplane alignment"}
@@ -111,8 +115,9 @@ omitted:  # design-doc sections this post leaves out on purpose
 
 omitted_parts:  # parts of used sections the post leaves out on purpose (not checked; for reviewers)
   - "v1 out of the box: the policy file's slo and objective fields, and the harness setup"
-  - "Modes and latency: the objective header rules, the frozen baseline and its hysteresis"
-  - "Routing a session: the escalation triggers, the respawn rule, the spend cap and frontier back-off"
+  - "Modes and latency: the objective header rules, the frozen baseline and its hysteresis, the simulated discount"
+  - "Where it runs: ext_proc mechanics and the core module"
+  - "Routing a session: the KV-memory target behind the room check, the escalation triggers, the respawn rule, the spend cap and frontier back-off"
   - "Sessions and affinity: the keyed session hash, the pin store and pin expiry"
   - "Failure flow: error codes and retry rules; the post's diagram keeps the three phases"
   - "Certification and the shadow check: the bound's method and the threshold artifact's keys"

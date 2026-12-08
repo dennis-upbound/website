@@ -16,8 +16,8 @@ draft: true
 {/* bench/auto-mode/charts/fill.py fills the LLMRouterBench slots from committed results. The sim slot is written by hand. */}
 
 In [Building auto mode on Modelplane](/blog/auto-mode-on-modelplane), v1 of
-auto mode is a fixed policy. Headless subagents start on a cheap model and move
-to the frontier model when they struggle, and the platform certifies that auto
+auto mode is a fixed policy. Headless subagents start on a cheap model while its
+pool has room and move to the frontier model when they struggle, and the platform certifies that auto
 mode loses no more of the frontier model's wins than a dial, `maxLoss`, allows.
 In our SWE-bench pilot that policy saved 28%, and a decision model didn't add to
 it. Here we look at what a learned router can add.
@@ -262,8 +262,8 @@ Each learned part stays out of v1 until the evidence calls for it:
   them.
 - **Routing the main loop and whole sessions**, once certification covers
   whole-session outcomes.
-- **Load-aware admission**, once a cheap model passes the interactive latency
-  filter.
+- **Load-aware admission for interactive sessions**, once a cheap model
+  passes the interactive latency filter.
 - **Per-tenant dials** from a tenant's own eval plugins, once a tenant needs a
   stricter dial.
 - **Training on our own outcomes**, once enough whole-session labels are
@@ -271,7 +271,17 @@ Each learned part stays out of v1 until the evidence calls for it:
 
 {/* AUTO:sim */}
 
-Simulating the design under load: running.
+We simulated the design to see where it breaks. Every number here is
+simulated, from assumed traffic and pool sizes, and none is measured.
+
+- **Starting cheap needs a room check.** Sending every headless session to the
+  cheap pool fills its cache, so every turn re-reads its context and a headless
+  session takes 131 minutes against 6 on the frontier model. Checking the
+  pool's room first keeps headless sessions near 30 minutes at any load, for
+  16 to 34% more cost per passing task. v1 includes the check.
+- **Pinning pays because of the prompt cache.** Switching models on every
+  turn's score cost about 12% of frontier spend in cache re-writes, before any
+  quality loss from switching.
 
 {/* /AUTO:sim */}
 

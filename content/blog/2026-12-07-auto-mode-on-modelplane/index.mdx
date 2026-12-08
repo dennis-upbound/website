@@ -68,12 +68,14 @@ An operator turns auto mode on and gets this without configuring anything:
 
 - **Interactive sessions** pass a latency filter. Today's cheap model fails it,
   so they run on the frontier model.
-- **Headless subagents** start on the cheap model and move to the frontier
-  model when they struggle. The main loop stays on the frontier model.
+- **Headless subagents** start on the cheap model while its pool has room,
+  otherwise on the frontier model, and move to the frontier model when they
+  struggle. The main loop stays on the frontier model.
 - **The dial** is `maxLoss: 0.10` for headless, certified by the platform on
   SWE-bench.
-- **A shadow sample** reruns some cheap sessions on the frontier model. If the
-  measured loss breaks the dial, new sessions go to the frontier model.
+- **A shadow sample** reruns some cheap sessions on the frontier model. If a
+  sequential test on those pairs fails, new sessions go to the frontier model
+  until a canary of live cheap sessions passes the same test.
 - **The router logs each decision** with a decision model's score beside it,
   as data for the learned parts later.
 
@@ -103,8 +105,8 @@ it says so.
 
 An `interactive` session is decided once and pinned, because someone is
 waiting and a switch mid-session is a hidden retry. A `headless` session starts
-on the cheap model and escalates if it struggles, because nobody waits and a
-cheap first attempt costs only tokens. Each subagent is its own session with its own decision, so a
+on the cheap model when its pool has room and escalates if it struggles,
+because nobody waits and a cheap first attempt costs only tokens. Each subagent is its own session with its own decision, so a
 search subagent can run cheap while the main loop stays on the frontier model.
 A pin only ever moves up. Modelplane's session affinity
 ([modelplane#722](https://github.com/modelplaneai/modelplane/issues/722))
@@ -114,8 +116,16 @@ same session.
 ![How auto mode routes an interactive session: decide once, pin, serve, escalate up only.](/blog/auto-mode-on-modelplane/session-flow.svg)
 
 To decide, the router drops the candidates that fail the policy's latency
-filter and takes the cheapest one certified at `maxLoss`. With none certified,
-it takes the frontier model.
+filter and takes the cheapest one certified at `maxLoss` whose pool has room.
+With none left, it takes the frontier model.
+
+### Where it runs
+
+The router runs in the fleet gateway, beside Envoy AI Gateway. It rewrites
+`model` before Envoy AI Gateway routes the request, so routing, auth and
+metering stay where they are. The decision follows from the request and the
+conversation history in it, so router replicas don't share state. History
+only grows, so once a session has escalated, every later turn escalates too.
 
 ### Recovery
 
@@ -159,8 +169,9 @@ team-ci:
   its loss stays under `maxLoss`. A new model or harness version starts
   recertification.
 - **Shadow check.** A sample of eval-tagged cheap sessions reruns on the
-  frontier model. While the measured loss breaks the dial, new sessions go to
-  the frontier model. For untagged sessions, escalation rates act as drift
+  frontier model, and a sequential test on those pairs trips the fail-safe. It
+  clears on live sessions, not on recertifying against the fixed eval, which
+  can't see a drift in live traffic. For untagged sessions, escalation rates act as drift
   alarms.
 - **Scorers.** v1 uses tests only, since a model-graded scorer biases loss.
 
@@ -232,10 +243,11 @@ definition.
 
 ## What's next
 
-v1 is built in steps, each keeping today's behaviour as the default: the policy
-file and presets, escalation, certification on SWE-bench (attempt 3 is its
-pilot), objectives and the latency filter, the shadow check and fail-safe, and
-logging the decision model's scores. After v1, learned routing and a richer
+v1 is built in steps, each keeping today's behaviour as the default: the
+routing core and presets, certification on SWE-bench (attempt 3 is its pilot),
+the gateway integration for headless keys, objectives and the latency filter
+for interactive keys, the shadow check and fail-safe, and logging the decision
+model's scores. After v1, learned routing and a richer
 cost function come in one at a time, each when the evidence calls for it and
 each measured against the same dial.
 
