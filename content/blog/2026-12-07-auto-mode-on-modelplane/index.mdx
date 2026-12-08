@@ -226,14 +226,15 @@ Today's keep-90% router is the `keep` policy exactly, and a test checks that.
 
 ### When it gets it wrong
 
-Benchmarks count lost requests, but developers feel lost tasks. Auto mode
-routes subagents and keeps the main loop on Opus, which reviews their output.
+Benchmarks count lost requests, but developers feel lost tasks.
 
 {/* AUTO:e2e-preliminary */}
 
-On SWE-bench Verified so far (preliminary, 107 of 120 runs), the cheaper
-setting fails about 1 in 18 of the runs Opus solves, and solves about 1 in 27
-of Opus's failures.
+The main agent is always Opus, and only subagents are routed. On SWE-bench
+Verified so far (preliminary, 107 of 120 runs), `keep` at threshold 0.91 fails
+about 1 in 18 of the runs Opus solves, and solves about 1 in 27 of Opus's
+failures. Subagents on MiMo don't differ measurably in quality from Opus
+(paired p ≈ 0.5). The case rests on cost and time.
 
 {/* /AUTO:e2e-preliminary */}
 
@@ -429,8 +430,9 @@ We run Claude Code on [SWE-bench Verified](https://www.swebench.com/) tasks as
 [Inspect](https://inspect.aisi.org.uk/) evals, with the main conversation on
 Opus through Claude Code.
 
-- **Arms.** Subagents on Opus, on MiMo, or on `model: auto` at two thresholds,
-  aiming at about 30% and 50% of subagents on Opus.
+- **Arms.** Subagents on Opus, on MiMo, or on `model: auto` under the `keep`
+  policy at two points on one dial: threshold 0.84 sends more to Opus, and
+  threshold 0.91 is cheaper.
 - **Runs.** 60 tasks run twice, 120 runs per arm, graded by each task's tests.
 - **Noise floor.** The share of tasks Opus passes in one run and fails in the
   other is a floor under any measured regression rate.
@@ -521,6 +523,7 @@ Cost per request, the break-even request rate and the added latency: running.
 - The router in the fleet gateway, once the gateway can route decision models,
   with the fallback cap as an [Agent Router](https://theagentrouter.ai/) quota.
 - Refitting the router on our own traffic and the Opus reruns.
+- Running SWE-bench under `latency` and `throughput`.
 
 ## Related work
 
