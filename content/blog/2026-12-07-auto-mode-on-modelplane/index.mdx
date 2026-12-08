@@ -213,11 +213,11 @@ keep:
   threshold: rule
 
 # Example weights, not tuned. They price a developer's minute at $1.50 ($90 an hour).
-human:                  # the person is the checker and is waiting on every answer
+latency:                # someone is waiting: interactive sessions
   latency_usd_per_s: 0.025
   failure_usd: 3.00     # about 2 minutes to notice a bad answer and redo it
 
-long-horizon:           # nobody waits; checkpoints catch most misses
+throughput:             # nobody is waiting: batch and async work, checked at the end
   latency_usd_per_s: 0.0
   failure_usd: 0.50
 ```
@@ -251,13 +251,12 @@ on work Opus finishes in 2.
   against a budget per tenant. Over budget, the router tightens its threshold,
   and each event becomes a training label.
 
-An opt-in header or a harness setting picks the policy for each kind of
-session.
+An opt-in header or a harness setting picks the policy.
 
-- **Human-driven.** A conservative threshold, `via` on every answer, and redo on
-  Opus in one step.
-- **Long-horizon.** The planner stays on Opus, leaf work is routed harder, and
-  checks run at checkpoints.
+- **`latency`.** Interactive work with someone waiting: a conservative
+  threshold, `via` on every answer and redo on Opus in one step.
+- **`throughput`.** Batch and async work, checked at the end. Long-horizon
+  agents use it unless someone is watching.
 
 ## Setting a quality target
 
