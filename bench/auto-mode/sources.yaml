@@ -19,7 +19,7 @@
 #            link targets removed), `find` the text or texts it comes from in `source`
 # Slots fill.py writes (filled_slots) trace through fill.py to results/ and are left out here.
 
-proto_rev: 2d2f936  # the prototype commit the post follows; a resync bumps it
+proto_rev: a2a9129  # the prototype commit the post follows; a resync bumps it
 
 filled_slots: [benchmark, chart-curves, chart-saving, table-public, chart-asking]
 
@@ -27,51 +27,44 @@ sections:
   - post: intro
     sources:
       - {file: "proto:docs/superpowers/specs/2026-12-08-auto-mode-goals-design.md", section: Goals}
+      - {file: "proto:docs/superpowers/specs/2026-12-08-auto-mode-goals-design.md", section: Intent}
       - {file: "proto:docs/superpowers/specs/2026-12-08-auto-mode-goals-design.md", section: Early experiments}
   - post: What building it taught us
     sources:
       - {file: "proto:docs/superpowers/specs/2026-12-08-auto-mode-goals-design.md", section: Early experiments}
-      - {file: "proto:docs/superpowers/specs/2026-12-08-auto-mode-goals-design.md", section: Better routing under the same bound}
+      - {file: "proto:docs/superpowers/specs/2026-12-08-auto-mode-goals-design.md", section: "Later, and what brings it in"}
       - {file: "proto:docs/superpowers/specs/2026-12-08-auto-mode-goals-design.md", section: Intent}
       - {file: "bench:results/nines.json"}
       - {file: "bench:results/second-pair-n9095/nines.json"}
       - {file: "proto:e2e/results/attempt2/report.md"}
-  - post: Design
+  - post: v1 out of the box
     sources:
-      - {file: "proto:docs/superpowers/specs/2026-12-08-auto-mode-goals-design.md", section: Configuration}
+      - {file: "proto:docs/superpowers/specs/2026-12-08-auto-mode-goals-design.md", section: v1 out of the box}
       - {file: "proto:e2e/ATTEMPT3.md", section: MiMo serving profile}
-      - {file: "proto:docs/superpowers/specs/2026-12-08-auto-mode-goals-design.md", section: Routing a session}
   - post: Policy
     sources:
-      - {file: "proto:docs/superpowers/specs/2026-12-08-auto-mode-goals-design.md", section: Configuration}
-      - {file: "proto:docs/superpowers/specs/2026-12-08-auto-mode-goals-design.md", section: Decisions for the builder}
+      - {file: "proto:docs/superpowers/specs/2026-12-08-auto-mode-goals-design.md", section: v1 out of the box}
+      - {file: "proto:docs/superpowers/specs/2026-12-08-auto-mode-goals-design.md", section: Modes and latency}
+      - {file: "proto:docs/superpowers/specs/2026-12-08-auto-mode-goals-design.md", section: Certification and the shadow check}
   - post: Routing a session
     sources:
       - {file: "proto:docs/superpowers/specs/2026-12-08-auto-mode-goals-design.md", section: Routing a session}
       - {file: "proto:docs/superpowers/specs/2026-12-08-auto-mode-goals-design.md", section: Sessions and affinity}
-      - {file: "proto:docs/superpowers/specs/2026-12-08-auto-mode-goals-design.md", section: The steps}
-      - {file: "proto:docs/superpowers/specs/2026-12-08-auto-mode-goals-design.md", section: Approaches}
-      - {file: "proto:docs/superpowers/specs/2026-12-08-auto-mode-goals-design.md", section: Decisions for the builder}
   - post: Recovery
     sources:
-      - {file: "proto:docs/superpowers/specs/2026-12-08-auto-mode-goals-design.md", section: The steps}
-      - {file: "proto:e2e/results/attempt2/report.md"}
-  - post: Decision models
-    sources:
+      - {file: "proto:docs/superpowers/specs/2026-12-08-auto-mode-goals-design.md", section: Failure flow}
       - {file: "proto:docs/superpowers/specs/2026-12-08-auto-mode-goals-design.md", section: Routing a session}
-      - {file: "proto:automode/policies.yaml"}
-      - {file: "bench:examples/smoke.json"}
-      - {file: "bench:examples/answers.json"}
-  - post: Evals as the source of truth
+      - {file: "proto:e2e/results/attempt2/report.md"}
+  - post: Certification and the shadow check
     sources:
-      - {file: "proto:docs/superpowers/specs/2026-12-08-auto-mode-goals-design.md", section: Certification}
-      - {file: "proto:docs/superpowers/specs/2026-12-08-auto-mode-goals-design.md", section: Eval plugins}
+      - {file: "proto:docs/superpowers/specs/2026-12-08-auto-mode-goals-design.md", section: Certification and the shadow check}
+      - {file: "proto:docs/superpowers/specs/2026-12-08-auto-mode-goals-design.md", section: Routing a session}
+      - {file: "proto:docs/superpowers/specs/2026-12-08-auto-mode-goals-design.md", section: Risks}
   - post: Serving decides interactive savings
     sources:
       - {file: "proto:docs/superpowers/specs/2026-12-08-auto-mode-goals-design.md", section: Modes and latency}
       - {file: "proto:docs/superpowers/specs/2026-12-08-auto-mode-goals-design.md", section: Early experiments}
       - {file: "proto:docs/superpowers/specs/2026-12-08-auto-mode-goals-design.md", section: Goals}
-      - {file: "proto:docs/superpowers/specs/2026-12-08-auto-mode-goals-design.md", section: Configuration}
       - {file: "bench:results/policies.json"}
   - post: Results
     sources:
@@ -82,6 +75,13 @@ sections:
       - {file: "proto:e2e/ATTEMPT3.md", section: Arms}
       - {file: "proto:e2e/ATTEMPT3.md", section: Primary analysis}
       - {file: "proto:e2e/results/attempt2/report.md"}
+  - post: Decision models
+    sources:
+      - {file: "proto:docs/superpowers/specs/2026-12-08-auto-mode-goals-design.md", section: v1 out of the box}
+      - {file: "proto:automode/policies.yaml"}
+      - {file: "proto:e2e/results/attempt2/report.md"}
+      - {file: "bench:examples/smoke.json"}
+      - {file: "bench:examples/answers.json"}
   - post: "LLMRouterBench: how good the estimators are"
     sources:
       - {file: "proto:docs/superpowers/specs/2026-12-08-auto-mode-goals-design.md", section: Early experiments}
@@ -92,15 +92,14 @@ sections:
       - {file: "bench:results/second-pair-n9095/lost.json"}
       - {file: "bench:results/waffle.json"}
       - {file: "bench:results/cv.md"}
-  - post: How it learns
-    sources:
-      - {file: "proto:docs/superpowers/specs/2026-12-08-auto-mode-goals-design.md", section: How it learns}
   - post: Modelplane alignment
     sources:
       - {file: "proto:docs/superpowers/specs/2026-12-08-auto-mode-goals-design.md", section: Modelplane alignment}
-  - post: Not built yet
+  - post: What's next
     sources:
       - {file: "proto:docs/superpowers/specs/2026-12-08-auto-mode-goals-design.md", section: Build order}
+      - {file: "proto:docs/superpowers/specs/2026-12-08-auto-mode-goals-design.md", section: "Later, and what brings it in"}
+      - {file: "proto:docs/superpowers/specs/2026-12-08-auto-mode-goals-design.md", section: Approaches}
   - post: Related work
     sources:
       - {file: "proto:docs/superpowers/specs/2026-12-08-auto-mode-goals-design.md", section: References}
@@ -128,26 +127,24 @@ diagrams:
 covered: ["proto:docs/superpowers/specs/2026-12-08-auto-mode-goals-design.md"]
 
 omitted:  # design-doc sections the post leaves out on purpose: how it's built, not what it does
-  - Certification            # the method; the post says only that thresholds are certified per tenant
-  - Risks
-  - Degrees of freedom
-  - Decisions for the builder
   - Left to the builder
 
 omitted_parts:  # parts of used sections the post leaves out on purpose (not checked; for reviewers)
-  - "Modes and latency: the objective header rules, the frozen baseline, admission and the stress cases"
-  - "Configuration: minSaving and the other fields beyond the presets and maxLoss"
-  - "Modes and latency: headless pricing mechanics, the interactive quota per key, committed-load admission"
-  - "Sessions and affinity: the HMAC session key, pin expiry and re-decision points"
-  - "The steps: the cost formula, minSaving, escalation triggers, fail-safe and spend-cap mechanics"
-  - "Certification: scorer agreement, the threshold artifact's keys and recertification triggers"
-  - "How it learns: the decision model running always on as an observer, exploration and off-policy evaluation"
+  - "v1 out of the box: the policy file's slo and objective fields, and the harness setup"
+  - "Modes and latency: the objective header rules, the frozen baseline and its hysteresis"
+  - "Routing a session: the escalation triggers, the respawn rule, the spend cap and frontier back-off"
+  - "Sessions and affinity: the keyed session hash, the pin store and pin expiry"
+  - "Failure flow: error codes and retry rules; the post's diagram keeps the three phases"
+  - "Certification and the shadow check: the bound's method and the threshold artifact's keys"
+  - "Later, and what brings it in: the cost terms, minSaving, exploration and propensities, trajectory escalation, the CEL override, re-deciding sessions, batch APIs"
+  - "Risks: label cost, shift from evals, wall time"
 
 names:
   - {post: "Claude Opus 5.5", source: "proto:e2e/PREREG.md", find: "(`claude-opus-5-5`)"}
   - {post: "RTX PRO 6000", source: "proto:e2e/ATTEMPT3.md", find: "gpu: rtx-pro-6000"}
   - {post: "SWE-bench attempt 3", source: "proto:e2e/ATTEMPT3.md", find: "# SWE-bench attempt 3"}
   - {post: "Attempt 3", source: "proto:e2e/ATTEMPT3.md", find: "# SWE-bench attempt 3"}
+  - {post: "attempt 3 is its pilot", source: "proto:docs/superpowers/specs/2026-12-08-auto-mode-goals-design.md", find: "The third SWE-bench attempt"}
 
 numbers:
   # What building it taught us, LLMRouterBench
@@ -166,7 +163,7 @@ numbers:
   - post: "The 0.5 threshold is an untrained demo setting."
     source: "bench:proxy/proxy.py"
     find: 'THRESHOLD = float(E("THRESHOLD", "0.5"))'
-  - post: "such as 0.84 or 0.91 on SWE-bench"
+  - post: "on outcomes, 0.84 or 0.91."
     source: "proto:e2e/results/attempt2/report.md"
     find: ["keep 0.84 is", "keep 0.91 is"]
   # Serving

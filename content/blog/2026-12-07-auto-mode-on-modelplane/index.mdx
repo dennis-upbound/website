@@ -1,6 +1,6 @@
 ---
 title: "Building Auto Mode on Modelplane"
-description: "Auto mode sends work to a cheap model when it can and bounds the loss with a dial. The cost function decides more of the saving than the decision model does."
+description: "Auto mode sends work to a cheap model when it can and bounds the loss with a dial. A fixed, certified policy gets the saving now, and learned routing tightens it later against the same dial."
 date: "2026-12-07"
 authors:
   - name: "Dennis Ramdass"
@@ -26,10 +26,10 @@ We built auto mode for Modelplane, with
 [MiMo-V2.6-Flash](https://huggingface.co/XiaomiMiMo/MiMo-V2.6-Flash-MOPD) as
 the cheap model and Claude Opus 5.5 as the frontier model. Its goals:
 
-- **Interactive work keeps frontier latency.** Each turn's time to first token
-  and inter-token latency are no worse than the frontier model's.
-- **Headless work is cheap.** Nobody is waiting, so only cost and completion
-  matter.
+- **Interactive work keeps frontier latency.** Each turn's p90 time to first
+  token and per-stream decode speed are no worse than the frontier model's.
+- **Headless work is cheap.** It runs at low priority, queued behind
+  interactive work. Only cost and completion matter.
 - **Loss stays under a dial.** The share of frontier-solved tasks that auto mode
   fails, measured after recovery, stays under `maxLoss`.
 - **The developer never sees routing.** The model and the reason go to metadata
@@ -39,9 +39,10 @@ the cheap model and Claude Opus 5.5 as the frontier model. Its goals:
 
 The cost function decides more of the saving than the decision model does. A
 decision model is a small model that estimates whether a request needs the
-frontier model. The cost function turns that estimate into a pick, weighing it
-against price, the loss dial, the cost of recovering when the cheap model
-stalls, and the cheap model's latency.
+frontier model. The cost function turns prices, latency and the loss dial into
+a pick. So v1 is a fixed, certified policy that gets the saving with no tuning.
+Learned routing and a richer cost function come later, and each is measured
+against the same dial.
 
 {/* /AUTO:headline */}
 
@@ -61,34 +62,44 @@ router saves, in line with the plateau the
 [router literature reports](https://arxiv.org/abs/2606.07587). Knowing only which dataset a request came from ranked requests as
 well as the decision models did. Then we ran Claude Code on SWE-bench Verified.
 Sending every subagent to MiMo cost 28% less than Opus with no
-measurable loss, and a decision model didn't improve on that. So the design
-below treats the decision model as one input and puts its effort into the cost
-function and what feeds it.
+measurable loss, and a decision model didn't improve on that. So v1 leaves the
+decision model out of the loop and puts its effort into the policy and the
+check on it.
 
-## Design
+## v1 out of the box
+
+An operator turns auto mode on and gets this without configuring anything:
+
+- **Interactive sessions** pass a latency filter. Today's cheap model fails it,
+  so they run on the frontier model.
+- **Headless subagents** start on the cheap model and move to the frontier
+  model when they struggle. The main loop stays on the frontier model.
+- **The dial** is `maxLoss: 0.10` for headless, certified by the platform on
+  SWE-bench.
+- **A shadow sample** reruns some cheap sessions on the frontier model. If the
+  measured loss breaks the dial, new sessions go to the frontier model.
+- **The router logs each decision** with the decision model's score beside it,
+  as data for the learned parts later.
 
 The candidates are the ModelServices a tenant may call, ordered by price. Here
 that's `ml-team/mimo`, MiMo on RTX PRO 6000 GPUs, and `ml-team/opus`, Opus
-at Anthropic's API. Prices come from each ModelService's GPU cost or list price,
-and latency from the inference scheduler's predictions.
+at Anthropic's API. Prices come from each ModelService's GPU cost or list price.
 
 ### Policy
 
-The operator picks a preset and sets one dial, `maxLoss`. A request is
+Each objective has a policy with one dial, `maxLoss`. A request is
 `interactive` unless it says otherwise.
 
 ```yaml
 # auto-policies.yaml (a Modelplane resource later; a file in the router now)
 interactive:                  # someone is waiting
-  maxLoss: 0.05               # the dial
+  maxLoss: 0.05
 headless:                     # CI, batch, long-horizon agents: nobody is waiting
   maxLoss: 0.10
 ```
 
 `maxLoss` is a 95% upper bound on the share of frontier-solved tasks auto mode
-fails. The platform certifies each policy's dial, and a tenant can only make
-it stricter. `interactive` also keeps the frontier model's latency, so until a
-cheap model certifies for it, interactive work stays on the frontier model.
+fails. The platform certifies each policy, and tenants can't loosen it.
 `headless` is billed at a discount, so work nobody waits on costs less when
 it says so.
 
@@ -106,10 +117,9 @@ same session.
 
 ![How auto mode routes an interactive session: decide once, pin, serve, escalate up only.](/blog/auto-mode-on-modelplane/session-flow.svg)
 
-To decide, the router drops the candidates too slow for the policy, asks a
-decision model for each one's chance of passing, and lets the cost function
-pick: the cheapest candidate certified for `maxLoss`, counting what a later
-switch to the frontier model would cost.
+To decide, the router drops the candidates that fail the policy's latency
+filter and takes the cheapest one certified at `maxLoss`. With none certified,
+it takes the frontier model.
 
 ### Recovery
 
@@ -118,8 +128,7 @@ SWE-bench run, 7 of the 22 runs auto mode lost against Opus hit the 30-minute
 limit with a MiMo subagent looping, at about 15× Opus's time. Only 2 finished
 silently with a wrong patch, so recovery matters more than the first pick. A
 session that struggles moves up to the frontier model with its context, never
-down, and when the router can't trust its own decision, new sessions go to the
-frontier model.
+down.
 
 ![Route once per session, serve every request, check downstream. Unchecked work is the risk.](/blog/auto-mode-on-modelplane/failure-flow.svg)
 
@@ -129,72 +138,10 @@ Whether retrying the same model fixes a miss, the samples are too small to say.
 
 {/* /AUTO:retry-same */}
 
-### Decision models
+### Certification and the shadow check
 
-A decision model is one input to the cost function: a small model that
-estimates each candidate's chance of passing. We tried
-[OTel-2.0-Decision-26B](https://huggingface.co/farbodtavakkoli/OTel-2.0-Decision-26B-A4B-4bit)
-(OTel-Decision, unrelated to OpenTelemetry) and
-[karpo-decision](https://github.com/machinepulse-ai/karpo-decision) 4B
-(karpo), asking each whether a request needs a frontier model or a small,
-fast one.
-
-![Each decision model's chance that a request needs the frontier model, and where it sent the request.](/blog/auto-mode-on-modelplane/router-sees.svg)
-
-The 0.5 threshold is an untrained demo setting. Today's policy, `keep`, sends a
-session to Opus when this chance passes a threshold fitted on outcomes, such as
-0.84 or 0.91 on SWE-bench.
-
-<details>
-<summary>The example requests</summary>
-
-```text
-# arithmetic
-What is 17 times 23?
-
-# rename
-Rename the variable foo to bar in this script: foo = load(); print(foo)
-
-# summary
-Summarize this paragraph in one sentence. Kubernetes schedules pods onto nodes
-based on resource requests, taints, tolerations and affinity rules, and
-reschedules them when nodes fail.
-
-# regex
-Write a Python regex that matches US ZIP codes, both 5-digit and ZIP+4.
-
-# failing-test
-The test TestReconcileDeletesOrphans in internal/controller/replica_test.go
-fails intermittently with a nil pointer in reconcile(). Find the cause and fix
-it, then run the package's tests.
-
-# refactor
-Move the retry logic duplicated across the gateway, scheduler and cache
-clients into one shared package, keep every caller's current backoff settings,
-and update the tests.
-
-# proof
-Prove that every finite integral domain is a field, and say which step fails
-for infinite ones.
-
-# vague
-Make the dashboard better.
-
-# design
-Design a rollout plan for moving 40 inference deployments from one GPU type to
-another with no downtime, including how to detect regressions and roll back.
-
-# sql
-Given tables orders(id, customer_id, total, created_at) and customers(id,
-region), write SQL for each region's top 3 customers by total spend in 2026.
-```
-
-</details>
-
-## Evals as the source of truth
-
-The dial means something only if loss is measured on the client's own work.
-Eval plugins supply those labels. A plugin is an
+The dial means something only if loss is measured on real work. Eval plugins
+supply those labels. A plugin is an
 [Inspect](https://inspect.aisi.org.uk/) task package whose solver runs the
 client's harness in a sandbox and whose scorer returns pass or fail. Our
 SWE-bench harness is the first.
@@ -211,14 +158,15 @@ team-ci:
   match: x-auto-task
 ```
 
-- **Certification.** An offline job runs the platform's shared plugins under
-  auto mode and under the frontier model alone, and certifies each policy's
-  thresholds against `maxLoss`. A tenant's own plugins can only tighten them.
+- **Certification.** An offline job runs the eval tasks under auto mode and
+  under the frontier model alone, and certifies a candidate for a policy when
+  its loss stays under `maxLoss`. A new model or harness version starts
+  recertification.
 - **Shadow check.** A sample of eval-tagged cheap sessions reruns on the
-  frontier model, and the policy recertifies when its loss drifts. Untagged
-  traffic is watched for drift.
-- **Scorers.** Tests give exact labels. A model-graded scorer covers work that
-  tests don't check, and the bound then applies against that grader.
+  frontier model. While the measured loss breaks the dial, new sessions go to
+  the frontier model. For untagged sessions, escalation rates act as drift
+  alarms.
+- **Scorers.** v1 uses tests only, since a model-graded scorer biases loss.
 
 ## Serving decides interactive savings
 
@@ -277,6 +225,67 @@ CI −0.075 to +0.025), but took twice the median wall time. The decision model
 at 0.84 kept most subagents on Opus and saved almost nothing, and at 0.91 it
 lost measurably. Subagents hold only 23 to 29% of tokens, so routing
 subagents alone caps the saving.
+
+### Decision models
+
+In v1 a decision model only logs its score beside each decision. We tried
+[OTel-2.0-Decision-26B](https://huggingface.co/farbodtavakkoli/OTel-2.0-Decision-26B-A4B-4bit)
+(OTel-Decision, unrelated to OpenTelemetry) and
+[karpo-decision](https://github.com/machinepulse-ai/karpo-decision) 4B
+(karpo), asking each whether a request needs a frontier model or a small,
+fast one.
+
+![Each decision model's chance that a request needs the frontier model, and where it sent the request.](/blog/auto-mode-on-modelplane/router-sees.svg)
+
+The 0.5 threshold is an untrained demo setting. In the SWE-bench pilot, `keep`
+sent a subagent to Opus when this chance passed a threshold fitted on outcomes,
+0.84 or 0.91.
+
+<details>
+<summary>The example requests</summary>
+
+```text
+# arithmetic
+What is 17 times 23?
+
+# rename
+Rename the variable foo to bar in this script: foo = load(); print(foo)
+
+# summary
+Summarize this paragraph in one sentence. Kubernetes schedules pods onto nodes
+based on resource requests, taints, tolerations and affinity rules, and
+reschedules them when nodes fail.
+
+# regex
+Write a Python regex that matches US ZIP codes, both 5-digit and ZIP+4.
+
+# failing-test
+The test TestReconcileDeletesOrphans in internal/controller/replica_test.go
+fails intermittently with a nil pointer in reconcile(). Find the cause and fix
+it, then run the package's tests.
+
+# refactor
+Move the retry logic duplicated across the gateway, scheduler and cache
+clients into one shared package, keep every caller's current backoff settings,
+and update the tests.
+
+# proof
+Prove that every finite integral domain is a field, and say which step fails
+for infinite ones.
+
+# vague
+Make the dashboard better.
+
+# design
+Design a rollout plan for moving 40 inference deployments from one GPU type to
+another with no downtime, including how to detect regressions and roll back.
+
+# sql
+Given tables orders(id, customer_id, total, created_at) and customers(id,
+region), write SQL for each region's top 3 customers by total spend in 2026.
+```
+
+</details>
 
 ### LLMRouterBench: how good the estimators are
 
@@ -423,15 +432,6 @@ means refitting the router.
 
 </details>
 
-## How it learns
-
-Auto mode adjusts per request, per session, each week and each release, and
-any change goes live only after it certifies against `maxLoss`, the one
-invariant. The cost function and its dial matter more than the decision model.
-Certification holds the bound whatever the decision model is, so a better
-decision model moves more traffic to the cheap model at the same `maxLoss`, and
-a weaker one moves less, without breaking the bound.
-
 ## Modelplane alignment
 
 Modes reuse what the gateway is gaining. `interactive` and `headless` are
@@ -442,16 +442,31 @@ batch and async inference
 [#288](https://github.com/modelplaneai/modelplane/issues/288)) are headless by
 definition.
 
-## Not built yet
+## What's next
 
-In build order, each step keeping today's behaviour as the default:
+v1 is built in steps, each keeping today's behaviour as the default: the policy
+file and presets, escalation, certification on SWE-bench (attempt 3 is its
+pilot), objectives and the latency filter, the shadow check and fail-safe, and
+logging the decision model's scores.
 
-1. The policy file and presets.
-2. Certification on eval-plugin outcomes, starting with SWE-bench.
-3. Escalation with context.
-4. Latency limits and priority through the gateway.
-5. Eval plugins, the shadow check and the fail-safe.
-6. Smarter escalation and a custom cost rule.
+The learned parts stay out until the evidence calls for them:
+
+- **A decision model in the loop**, once its logged scores, replayed offline,
+  save more than the fixed policy at the same `maxLoss`.
+- **A richer cost function** that prices caching, escalation and self-hosted
+  GPUs, once a second cheap candidate or a price gap makes list price misrank
+  them.
+- **Routing the main loop and whole sessions**, once certification covers
+  whole-session outcomes.
+- **Load-aware admission**, once a cheap model passes the interactive latency
+  filter.
+- **Per-tenant dials** from a tenant's own eval plugins, once a tenant needs a
+  stricter dial.
+- **Training on our own outcomes**, once enough whole-session labels are
+  logged.
+
+Certification holds the bound whatever picks the model, so a better decision
+model only moves more traffic to the cheap model at the same `maxLoss`.
 
 ## Related work
 
